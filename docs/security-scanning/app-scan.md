@@ -3,7 +3,7 @@ title: "Run an App Scan"
 sidebar_label: "App Scan (DAST)"
 sidebar_position: 2.1
 description: "Run a graded, authenticated DAST assessment of one web application or API — login, exclusions, second user, session checks, retest — and read what it proved."
-new_in: 1.4.0
+new_in: 1.5.0
 ---
 
 # Run an App Scan
@@ -131,6 +131,19 @@ Each assessment records what the deployment pins and what each tool actually ran
 - **HTTP 422 when you start the scan** — the target, login, probe or token URL is a refused address (see [Before you begin](#before-you-begin)). Nothing was created.
 - **A tool was stalled or timed out** — see [Time limits and stalled tools](#time-limits-and-stalled-tools).
 - More in [Scanning Troubleshooting](./troubleshooting.md#web-api--host-scans).
+
+## Action Required {#action-required}
+
+**Where:** App Scan → **Action Required** tab.
+
+A daily monitor lists the web targets that aren't being tested well:
+
+- internet-facing web endpoints that **no App Scan target covers**;
+- targets **never scanned**, **failing**, **stalled**, or **unscheduled**;
+- targets whose last completed scan is older than `APP_SCAN_COVERAGE_STALE_DAYS` (30);
+- authenticated targets whose **login failed** on `APP_SCAN_AUTH_FAIL_RUNS` (2) finished scans in a row.
+
+Each item resolves on its own once a later run shows the gap closed. Thresholds are optional `.env` settings (defaults shown). See [Proactive Monitoring](../introduction/proactive-monitoring.md) for how the list, notifications and reminders work.
 
 ## Next steps
 

@@ -3,6 +3,7 @@ title: "AI Discovery, AIBOM & Testing"
 sidebar_label: "AI Discovery, AIBOM & Testing"
 sidebar_position: 4
 description: "Know what AI you actually run — discovery of AI services in your cloud inventory and LLM configuration, an AI bill of materials folded from the SBOMs the platform already generates, EU AI Act / NIST AI RMF risk-tier classification, and an OWASP LLM01 prompt-injection test suite."
+new_in: 1.5.0
 ---
 
 # AI Discovery, AIBOM & Testing
@@ -71,6 +72,18 @@ This prompt-injection suite is part of AI Governance and available on every depl
 :::note[Permissions and scope]
 Discovery, classification, the AIBOM and prompt tests need **Manage Assessments**. The AIBOM reads only your team's SBOMs; discovery reads only your team's inventory and configuration.
 :::
+
+## Action Required {#action-required}
+
+**Where:** AI Governance → **Coverage** tab.
+
+A daily AI-SPM monitor lists:
+
+- AI resources found in your cloud accounts that are **not registered**;
+- registered models **never assessed**;
+- high or critical AI-SPM alerts (a high-risk classification, a prompt-injection compromise) **open longer than** `AI_SPM_HIGH_RISK_PENDING_DAYS` (14).
+
+Each item resolves on its own once a later run shows the gap closed. Thresholds are optional `.env` settings (defaults shown). See [Proactive Monitoring](../introduction/proactive-monitoring.md) for how the list, notifications and reminders work.
 
 ## Related
 

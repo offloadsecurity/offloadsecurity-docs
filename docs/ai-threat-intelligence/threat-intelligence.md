@@ -3,6 +3,7 @@ title: "Threat Intelligence"
 sidebar_label: "Threat Intelligence"
 sidebar_position: 1
 description: "Eight built-in feeds normalised into indicators and matched against your findings and assets automatically, a threat-intelligence lens over your open CVEs (CISA KEV, EPSS, exploitation, actors, IOC matches), a MITRE ATT&CK matrix built from your Wazuh and alert telemetry, threat landscape reports, STIX 2.1 / CSV import and export, and indicator aging."
+new_in: 1.5.0
 ---
 
 # Threat Intelligence
@@ -119,6 +120,15 @@ The **risk level** is the highest indicator severity in the period. It shows *N/
 ## Threat actors, campaigns, hunting queries and alert rules
 
 The data model also holds **threat actors** (with TLP classification and ATT&CK techniques), **campaigns** attributed to them, saved **hunting queries** and **alert rules** that raise an alert when a matching indicator arrives. They are managed over the API today (`/api/enhanced-threat-intelligence/…`, see [API](./api.md#threat-intelligence)); the tabs are not shown in the UI. Actors and campaigns you record appear as signals in Vuln Prioritization and on the ATT&CK matrix.
+
+## Action Required {#action-required}
+
+A daily monitor lists:
+
+- enabled feeds that are **failing**, or **stale**: no successful update for `THREAT_INTEL_FEED_STALE_HOURS` (48), or twice the feed's own refresh interval if that is longer;
+- IOC matches still **pending triage** `THREAT_INTEL_TRIAGE_HOURS` (24) after detection, one item per asset or indicator.
+
+Each item resolves on its own once a later run shows the gap closed. Thresholds are optional `.env` settings (defaults shown). See [Proactive Monitoring](../introduction/proactive-monitoring.md) for how the list, notifications and reminders work.
 
 ## Related
 

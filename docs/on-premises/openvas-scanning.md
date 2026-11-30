@@ -3,6 +3,7 @@ title: "OpenVAS Vulnerability Scanning"
 sidebar_label: "OpenVAS Scanning"
 sidebar_position: 5
 description: "Connect Greenbone / OpenVAS over GMP, start, stop, create, edit, delete and schedule OpenVAS scans from the platform, run authenticated (credentialed) scans with a login result per host, scan endpoints from Endpoint 360 and track OpenVAS coverage, and import the results into Vulnerability Management, correlated with Wazuh and rolled into a network VAPT report."
+new_in: 1.5.0
 ---
 
 # OpenVAS Vulnerability Scanning
@@ -200,6 +201,21 @@ Connect with **Gmp Host** = the `OPENVAS_BIND` address and port 9390. The first 
 | Answers | What is happening on the hosts I manage | What is exposed and unpatched on everything on the network |
 | Needs | An agent per host | Network reach (and credentials for depth) |
 | Into the platform | Agents, alerts, host CVEs, login anomalies, SCA failures | Latest report per task as network findings, correlated with Wazuh agents; scans started from the platform record each host's login result |
+
+## Action Required {#action-required}
+
+**Where:** Infra Command Center, in the OpenVAS view.
+
+A daily monitor checks your Greenbone scanner and the hosts it should cover. It uses one read-only session per team:
+
+- the scanner is **unreachable**, or its **login is rejected**;
+- an NVT, SCAP or CERT **feed** is older than `OPENVAS_FEED_STALE_DAYS` (7);
+- a scan **task keeps failing**;
+- a host was **never scanned**, or its last covering scan is older than `OPENVAS_COVERAGE_STALE_DAYS` (30).
+
+If the scanner can't be reached, its hosts show **Not assessed**, not clean.
+
+Each item resolves on its own once a later run shows the gap closed. Thresholds are optional `.env` settings (defaults shown). See [Proactive Monitoring](../introduction/proactive-monitoring.md) for how the list, notifications and reminders work.
 
 ## Related
 

@@ -3,6 +3,7 @@ title: "SBOM & Licences"
 sidebar_label: "SBOM & Licences"
 sidebar_position: 4
 description: "Generate or upload SBOMs, see licence families and obligations, enforce a versioned SCA policy pack, get a fix plan, and export commit-pinned CycloneDX, SPDX, VEX and NOTICE files you can verify later."
+new_in: 1.5.0
 ---
 
 # SBOM & Licences
@@ -85,6 +86,20 @@ Packs only ever make a rule *more* blocking, never less. The pack in force is ch
 :::tip[Customer SBOM requests]
 When a customer asks for an SBOM, download the CycloneDX or SPDX document, the VEX and the Notices file for the release commit, and attach the CSV export as the vulnerability detail. All come from the same report — the Snapshot panel names the commit they describe — and each download's SHA-256 is recorded so the customer's copy can be verified later.
 :::
+
+## Action Required {#action-required}
+
+**Where:** Code Command Center, in the SBOM and licenses view.
+
+A daily SBOM coverage monitor lists supply-chain gaps:
+
+- a scanned repository or image with **no SBOM**;
+- an SBOM older than `SBOM_COVERAGE_STALE_DAYS` (30);
+- a component with a **CISA KEV** CVE;
+- a component whose license falls in a **denied category**: `SBOM_LICENSE_DENY_CATEGORIES`, by default `network_copyleft,strong_copyleft,commercial_restrictive`;
+- a **deprecated or unmaintained** component.
+
+Each item resolves on its own once a later run shows the gap closed. Thresholds are optional `.env` settings (defaults shown). See [Proactive Monitoring](../../introduction/proactive-monitoring.md) for how the list, notifications and reminders work.
 
 ## Related
 

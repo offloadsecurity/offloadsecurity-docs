@@ -4,6 +4,7 @@ sidebar_label: "DPDP Act (India)"
 sidebar_position: 7
 description: "A beta module for India's Digital Personal Data Protection Act 2023 and Rules 2025 plus CERT-In directions: readiness against 22 rule-level controls with the penalty provisions at risk, DPIAs with maker-checker approval, Significant Data Fiduciary classification, vendor (processor) due diligence, breach records with the 72-hour DPB and 6-hour CERT-In clocks, and a sealed, verifiable audit pack."
 status: beta
+new_in: 1.5.0
 ---
 
 # DPDP Act (India)
@@ -127,6 +128,23 @@ Audit writes are best-effort: if one fails, the action is still saved and the fa
 Packs are sealed with an **HMAC-SHA256** under a server-held key, so someone with database access cannot reseal an altered pack. **Verify integrity** recomputes the seal and reports the reason when it fails, distinguishing tampering, a pack from an earlier format (plain SHA-256), and a pack sealed under a different key. The key is `DPDP_AUDIT_SIGNING_KEY`, or one derived from the platform's `SECRET_KEY` when that is unset; rotating it makes older packs report "signed under a different key". A pack whose stored events are incomplete is refused rather than served.
 
 The **retention policy** enforces the Rule 8(3) floor of **365 days** for processing logs (set longer, never shorter) and records data residency.
+
+## Action Required {#action-required}
+
+A daily DPDP monitor lists:
+
+- **breach reports near or past due**: the CERT-In report (6 hours) and the Data Protection Board report (72 hours). Warnings start `DPDP_CERT_IN_WARNING_HOURS` (2) and `DPDP_DPB_WARNING_HOURS` (24) before each deadline;
+- breaches where **Data Principals haven't been notified**;
+- **DPIAs** and **vendor assessments** expiring within `DPDP_ACTION_EXPIRY_WARN_DAYS` (30);
+- processing activities with **no lawful basis**.
+
+Breach items remind at 1, 7 and 30 days (`DPDP_BREACH_REMINDER_DAYS`); the others at 7, 30 and 90 days.
+
+:::note
+The DPDP rule citations shown in breach and DPIA records still need confirmation by counsel.
+:::
+
+Each item resolves on its own once a later run shows the gap closed. Thresholds are optional `.env` settings (defaults shown). See [Proactive Monitoring](../introduction/proactive-monitoring.md) for how the list, notifications and reminders work.
 
 ## Related
 

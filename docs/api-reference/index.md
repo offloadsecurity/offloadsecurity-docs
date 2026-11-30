@@ -40,7 +40,7 @@ export OFFLOAD_API_KEY="osk_xxxxxxxxxxxxxxxxxxxx"   # see Authentication
 
 ## Published OpenAPI reference {#openapi-reference}
 
-The **[API reference](pathname:///api/reference/?version=1.4.1-beta.8)** lists every operation an API key can call in this release, generated from the platform at the release tag, with the key scope each one needs (`x-offload-api-key-scope`). It is the contract for integrations: the operations in it are the ones the docs and the API-key scope checks cover. Download the schema for Postman, Insomnia or code generation: [`openapi/1.4.1-beta.8.json`](pathname:///api/openapi/1.4.1-beta.8.json). The version menu at the top of the reference switches between releases.
+The **[API reference](pathname:///api/reference/?version=1.5.0-beta.1)** lists every operation an API key can call in this release, generated from the platform at the release tag, with the key scope each one needs (`x-offload-api-key-scope`). It is the contract for integrations: the operations in it are the ones the docs and the API-key scope checks cover. Download the schema for Postman, Insomnia or code generation: [`openapi/1.4.1-beta.8.json`](pathname:///api/openapi/1.4.1-beta.8.json). The version menu at the top of the reference switches between releases.
 
 Routes that are not in it are the web interface's internal API. They accept only a signed-in session and can change between releases without notice.
 

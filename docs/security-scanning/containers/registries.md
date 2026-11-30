@@ -2,6 +2,7 @@
 title: "Registries"
 sidebar_label: "Registries"
 sidebar_position: 1
+new_in: 1.5.0
 description: "Connect AWS ECR, Google Artifact Registry and Azure Container Registry through a connected cloud account, sync and browse images, scan them in bulk, on a schedule or on push, and track drift between syncs."
 ---
 
@@ -45,6 +46,7 @@ Pull permission is required to scan: `ecr:GetAuthorizationToken` + read (inside 
    - **Scan Schedule (cron)** — recorded on the registry and shown on its card. To run scans on your own cron, set it with **Edit schedule** on the card after saving (see [Scheduled scans](#scheduled-scans)).
    - **Auto-scan images detected by push webhooks/polling** — sync only discovers; this setting decides whether new images are scanned.
    - **Notify when new images are detected.**
+   - **After each sync, scan the newest image of every repository** (only images not scanned yet). Off by default; see [Scan the newest images](#scan-the-newest-images).
 4. **Test Connection**, then save.
 5. Select **Sync** on the registry card to list its repositories and images.
 
@@ -65,6 +67,14 @@ Saved registries persist across sessions and appear on the Coverage tab. Each sa
 ![Browsing a registry: repository list for the ACR registry with tag counts, sizes, push dates and a Scan Existing Images action](/img/screenshots/security-scanning/ctr-registry-images.webp)
 
 Registry totals are complete: the vulnerability summary and repository list cover every image and repository in the registry, and a sync that could not read part of a registry stores a warning with how many parts were affected. (Before 1.4.0 both views stopped silently at 1,000.)
+
+### Scan the newest images {#scan-the-newest-images}
+
+Large registries hold years of old tags. From 1.5.0 you can scan only the newest images of each repository:
+
+- **Scan jobs:** in **New Scan Job**, choose **Latest** and how many images per repository (1 to 50) instead of **All matching images** (still the default). Images are ranked by push time, and tagged images come before untagged digests (including ECR's `untagged-<digest>` placeholders). The newest images are picked first and then any already scanned are skipped, so an older image never takes the place of a scanned new one. Over the API, schedules take the same choice (`selection: latest` with `latest_per_repository`). Jobs started this way show a **latest N / repo** badge.
+- **Scan latest after sync** (per registry, **off by default**): after every sync, the newest unscanned image of each repository is scanned. Turn it on in the registry's automation settings or with the **Scan latest after sync** toggle on its card. It adds scan-worker load, so turn it on per registry. Registries saved before 1.5.0 stay off until you turn it on. A sync is never marked failed because this scan could not start, and a registry whose previous job is still running is skipped. Jobs started this way show an **auto (after sync)** badge.
+- **Google Artifact Registry** is listed newest first, so when a repository holds more than the 10,000 images a sync reads, the oldest pushes are the ones left out.
 
 ## Keeping registries current
 
