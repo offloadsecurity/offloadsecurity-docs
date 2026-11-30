@@ -3,6 +3,7 @@ title: "Compliance Posture"
 sidebar_label: "Compliance Posture"
 sidebar_position: 1
 description: "The live compliance picture: implementation score per active framework, gap analysis down to the control, a Statement of Applicability per framework, manual overrides with justification, framework activation, control test cadence, cloud-check coverage, evidence sources and SCF control search."
+new_in: 1.5.0
 ---
 
 # Compliance Posture
@@ -89,6 +90,17 @@ This panel shows, per cloud provider, how many Prowler checks have a **reviewed 
 - **Evidence per Framework**: distinct current evidence items linked to each active framework's controls; inactive frameworks are collapsed.
 - **SCF domains (34)**: the catalog's domains; the [Evidence Hub](./evidence-hub.md) breaks coverage down by these.
 - **Search controls**: text search across the SCF catalog (control name, SCF ID, description), filterable by framework and domain; each result shows its status for your team and the frameworks it maps to.
+
+## Action Required {#action-required}
+
+A daily compliance monitor lists what will weaken your next audit:
+
+- **stale evidence**, collected more than `COMPLIANCE_EVIDENCE_MAX_AGE_DAYS` (90) ago, or **missing** evidence;
+- controls **never assessed**;
+- **failing** evidence collectors and evidence schedules;
+- active frameworks **not scored** by a compliance assessment for `COMPLIANCE_ASSESSMENT_MAX_AGE_DAYS` (7). The compliance refresh normally runs every 4 hours.
+
+Each item resolves on its own once a later run shows the gap closed. Thresholds are optional `.env` settings (defaults shown). See [Proactive Monitoring](../introduction/proactive-monitoring.md) for how the list, notifications and reminders work.
 
 ## Related
 

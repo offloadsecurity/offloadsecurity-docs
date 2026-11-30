@@ -2,7 +2,7 @@
 title: "Data Collection Health"
 sidebar_label: "Data Collection Health"
 sidebar_position: 11
-new_in: 1.4.0
+new_in: 1.5.0
 description: "See which connected sources — cloud accounts, Kubernetes clusters, container registries, threat feeds, integrations and the GitHub App — have stopped delivering data, why, and how to restore them."
 ---
 
@@ -47,6 +47,22 @@ Each impaired source carries a **category** saying why — `credentials`, `permi
 ## Alerts and recovery times
 
 Every **15 minutes** a background check records each source's state for every team. When a source becomes **lost**, one alert is raised; when it is restored, the restoration is recorded. From these transitions the platform measures *time to detect* and *time to restore*; the panel shows them, and `GET /api/capability-health/recovery?days=30` returns them. A loss that was already present the first time a source was observed is not counted toward detection time.
+
+## Action Required {#action-required}
+
+**Where:** the Integrations page and, for platform admins, **System Health** in the [platform-admin console](../authentication/platform-admin-console.md).
+
+An hourly monitor turns platform-health problems into Action Required items:
+
+- **failing** integrations, notification channels and SIEM forwarding;
+- **stale or degraded** integrations;
+- **Docker unavailable**, **scanner images missing**, or a **scan lane offline**;
+- a **queue backlog**: more than `PLATFORM_HEALTH_QUEUE_BACKLOG` (500) messages waiting in one queue;
+- backups **failing or unverified**.
+
+Reminders for these items default to 1, 7 and 30 days (`PLATFORM_HEALTH_REMINDER_DAYS`).
+
+Each item resolves on its own once a later run shows the gap closed. Thresholds are optional `.env` settings (defaults shown). See [Proactive Monitoring](../introduction/proactive-monitoring.md) for how the list, notifications and reminders work.
 
 ## API
 

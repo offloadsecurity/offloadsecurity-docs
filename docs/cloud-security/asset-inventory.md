@@ -3,6 +3,7 @@ title: "Cloud Asset Inventory"
 sidebar_label: "Asset Inventory"
 sidebar_position: 10
 description: "A live, normalized catalog of every resource discovered across your AWS, GCP and Azure accounts — searchable, filterable, exportable, and the map that Attack Path Analysis is built on."
+new_in: 1.5.0
 ---
 
 # Cloud Asset Inventory
@@ -99,6 +100,16 @@ The inventory shows assets discovered for your **active team**. Switch teams fro
 **Deleted resources** are marked deleted when a cloud scan of their account completes successfully and no longer sees them (on AWS, only for the regions that scan covered), disappear from the list and counts, and are purged 30 days later. **Refresh Assets** does not remove deleted resources, and a failed or partial scan removes nothing. Deleted assets can be listed over the API with `GET /api/unified-cloud-security/assets?status=deleted`.
 
 **Short-lived resource types** — compute snapshots, Kubernetes pods, ReplicaSets and Jobs, Cloud Run executions and similar — are not stored at all.
+
+## Action Required {#action-required}
+
+A daily asset inventory monitor lists:
+
+- internet-exposed or production assets with **no owner or no criticality** set;
+- active assets that discovery **hasn't seen** for `ASSET_ACTION_NOT_SEEN_DAYS` (7);
+- **new assets with no scanner result**: discovered within `ASSET_ACTION_NEW_DAYS` (14), and still not named by any scanner `ASSET_ACTION_NEW_GRACE_DAYS` (2) after discovery. These are grouped per cloud account.
+
+Each item resolves on its own once a later run shows the gap closed. Thresholds are optional `.env` settings (defaults shown). See [Proactive Monitoring](../introduction/proactive-monitoring.md) for how the list, notifications and reminders work.
 
 ## Related
 

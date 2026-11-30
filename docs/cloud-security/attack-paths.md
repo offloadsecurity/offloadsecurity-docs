@@ -3,6 +3,7 @@ title: "Attack Path Analysis"
 sidebar_label: "Attack Path Analysis"
 sidebar_position: 11
 description: "Explore the security graph built from your cloud, identity, container and Kubernetes data, find attack paths and toxic combinations mapped to MITRE ATT&CK, check any node's blast radius, and find the fixes that cut the most paths."
+new_in: 1.5.0
 ---
 
 # Attack Path Analysis
@@ -91,6 +92,16 @@ During an incident, search for the compromised asset in **Graph Explorer** (or p
 - **"the graph has no entry point …"** — Nothing in the graph is internet-exposed and no external principal exists. Check that cloud scans ran, and that network reachability and identity analysis have run for the accounts.
 - **"This analysis was stored before full path sets were kept …"** — Run the analysis again to list every path.
 - **Identity edges missing or old** — If identity analysis did not complete for an account, its edges are from an older run or missing; Cloud Security → **IAM Analysis** shows the last attempt's outcome.
+
+## Action Required {#action-required}
+
+A daily attack-path monitor lists:
+
+- **open critical paths to data stores**. A path that has been open for `ATTACK_PATH_UNWORKED_DAYS` (7) with nobody acknowledging it or assigned is ranked higher;
+- paths that **grew** since the last analysis;
+- attack-path analysis that is **missing**, or older than `ATTACK_PATH_ANALYSIS_STALE_DAYS` (7).
+
+Each item resolves on its own once a later run shows the gap closed. Thresholds are optional `.env` settings (defaults shown). See [Proactive Monitoring](../introduction/proactive-monitoring.md) for how the list, notifications and reminders work.
 
 ## Related
 

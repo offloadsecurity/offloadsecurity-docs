@@ -3,6 +3,7 @@ title: "Deployment & Operations"
 sidebar_label: "Deployment & Operations"
 sidebar_position: 1
 description: "Install and run the platform inside your network — prerequisites and sizing, the one-file installer or a manual Docker Compose install, first-run setup and encryption keys, TLS, upgrades, memory and worker sizing, encrypted backups, data retention, audit-trail integrity, health endpoints, the environment variables that matter on-premises, and exactly what needs outbound access."
+new_in: 1.5.0
 ---
 
 # Deployment & Operations
@@ -50,13 +51,13 @@ There are two ways to install: the **one-file installer**, which does every step
 
 ### One-file installer (recommended)
 
-From 1.4.1, each release ships one self-contained script, `offload-install-<tag>.sh` (for example `offload-install-1.4.1-beta.8.sh`), attached to the GitHub release with its SHA-256. It carries the deploy files from that release's tag: both compose files, `.env.example`, the Docker socket proxy configuration (`haproxy.cfg` and `create_guard.lua`) and the monitoring configuration for the optional observability overlay.
+From 1.4.1, each release ships one self-contained script, `offload-install-<tag>.sh` (for example `offload-install-1.5.0-beta.1.sh`), attached to the GitHub release with its SHA-256. It carries the deploy files from that release's tag: both compose files, `.env.example`, the Docker socket proxy configuration (`haproxy.cfg` and `create_guard.lua`) and the monitoring configuration for the optional observability overlay.
 
 **What you need:** an x86-64 Ubuntu, Debian or RHEL server with root access, a DNS name that already points at the server, ports 80 and 443 open, and a GitHub user with a `read:packages` token for `ghcr.io` (from onboarding). There is no IP-only mode: the UI is served on 80 / 443 for the domain.
 
 ```bash
-sha256sum offload-install-1.4.1-beta.8.sh      # compare with the release page
-sudo bash offload-install-1.4.1-beta.8.sh --domain security.example.com
+sha256sum offload-install-1.5.0-beta.1.sh      # compare with the release page
+sudo bash offload-install-1.5.0-beta.1.sh --domain security.example.com
 ```
 
 | Option | Purpose |
@@ -116,7 +117,7 @@ From 1.4.0 the platform never keeps these keys in MongoDB, which holds the ciphe
 
 | Variable | Purpose |
 | --- | --- |
-| `GHCR_OWNER` · `IMAGE_TAG` | Which images to pull. Both are **required** — `IMAGE_TAG` is the release you run (e.g. `1.4.1-beta.8`); there is no `latest` default, so an install never drifts onto an unreleased build |
+| `GHCR_OWNER` · `IMAGE_TAG` | Which images to pull. Both are **required** — `IMAGE_TAG` is the release you run (e.g. `1.5.0-beta.1`); there is no `latest` default, so an install never drifts onto an unreleased build |
 | `DOCKER_GID` | The host's docker group ID (`stat -L -c '%g' /var/run/docker.sock`), so the restricted Docker socket proxy the scan workers use can open the socket. The installer sets it on every run; a manual install defaults to 996, which is wrong on many hosts |
 | `REDIS_PASSWORD` · `MONGO_ROOT_PASSWORD` · `SECRET_KEY` · `WEBHOOK_SECRET` | Required; compose refuses to start without them |
 | `CLOUD_ENCRYPTION_KEY` · `INTEGRATION_ENCRYPTION_KEY` | Fernet keys that encrypt stored credentials — from the setup wizard or generated yourself. See [Encryption keys](#encryption-keys) |
@@ -157,7 +158,7 @@ Set `DOMAIN_NAME` (and `PUBLIC_APP_URL=https://…`) and the front end serves 44
 
 ## Upgrades
 
-Releases are image tags (`1.4.0`, `1.4.1-beta.8`, …). Read the [release notes](../release-notes/index.md) for the target version first — its **Upgrade notes** list any `.env` changes and new services — and use the documentation for that version (version selector, top right). Take a backup first.
+Releases are image tags (`1.4.0`, `1.4.1-beta.13`, `1.5.0-beta.1`, …). Read the [release notes](../release-notes/index.md) for the target version first — its **Upgrade notes** list any `.env` changes and new services — and use the documentation for that version (version selector, top right). Take a backup first.
 
 ### Upgrade with the installer
 
@@ -177,7 +178,7 @@ On an existing install it:
 ### Upgrade by hand
 
 ```bash
-# in .env: IMAGE_TAG=<new version>, e.g. IMAGE_TAG=1.4.1-beta.8
+# in .env: IMAGE_TAG=<new version>, e.g. IMAGE_TAG=1.5.0-beta.1
 docker compose -f docker-compose.client.yml pull
 docker compose -f docker-compose.client.yml up -d
 ```
@@ -202,6 +203,13 @@ A `.env` copied from an `.env.example` before 1.4.0 pins the old short retention
 - **API-key IP allowlists.** CI/CD keys with an IP allowlist are now checked on `/api/cicd/*`. Behind the bundled nginx, set `TRUSTED_PROXIES` first, or allowlisted keys get 403. See [Client addresses behind nginx](#client-addresses-behind-nginx).
 - **Log volume drops.** `LOG_LEVEL` defaults to `ERROR`, so `docker compose logs` shows failures only. Set `LOG_LEVEL=INFO` when you need lifecycle lines.
 - **Blank `.env` lines heal.** Optional settings left as `NAME=` now fall back to their defaults; the workaround from the 1.4.0 docs (commenting them out) is no longer needed, and it does no harm if you applied it.
+
+### Upgrading to 1.5.0
+
+- **No compose change and no migration.** Pull and `up -d` as usual, or run the installer.
+- **New notifications.** Eleven new [proactive monitors](../introduction/proactive-monitoring.md) run on `celery-maintenance-worker`: ten daily and one hourly (platform health). Each team's first run sends one summary per module, then only new gaps notify. Their thresholds are optional `.env` settings listed blank in `.env.example`.
+- **`/api/health` reports the release** (`1.5.0-beta.1`). On 1.4.1 betas it reported `1.4.0`.
+- **Report timeout.** Report downloads get their own, longer timeout. See [Request timeouts](#request-timeouts).
 
 ## Memory and worker sizing
 
@@ -341,6 +349,19 @@ Every mutating API call is appended to a per-team, hash-chained audit trail; com
 
   Without a witness, verify says so in its `disclosures`.
 
+## Request timeouts {#request-timeouts}
+
+The API cancels a request that runs past its tier's limit and returns 504. All of these are optional `.env` settings (commented out in `.env.example`):
+
+| Tier | Settings | Default |
+| --- | --- | --- |
+| Default | `REQUEST_TIMEOUT_SECONDS` | 30 s |
+| Slow paths | `REQUEST_TIMEOUT_SLOW_SECONDS` | 600 s |
+| Upload-heavy paths (ZIP, OpenAPI and Postman uploads) | `REQUEST_TIMEOUT_UPLOAD_SECONDS` | 900 s |
+| Report generation (from 1.5.0) | `REQUEST_TIMEOUT_REPORT_SOFT_SECONDS` · `REQUEST_TIMEOUT_REPORT_SECONDS` | 500 s soft · 870 s hard |
+
+The report tier covers report files the browser waits for: `/api/reports/`, the consolidated findings report (`/api/vulnerabilities/findings/report`), the per-scan code report export, `/api/export/`, the executive dashboard PDF, compliance audit exports and reports, the threat landscape report, and the Kubernetes compliance report. Past the **soft** limit a request keeps running and is logged as over budget; at the **hard** limit it is cancelled. Keep the hard limit under nginx's `/api/` `proxy_read_timeout` (900 s), so the browser gets the API's 504 rather than a dropped connection. Before 1.5.0, the consolidated findings report and the per-scan code report export had the 30-second default.
+
 ## API worker processes
 
 The backend runs one API process by default (`WEB_CONCURRENCY=1`), so one slow PDF render or aggregation can delay other requests. `WEB_CONCURRENCY=auto` (`min(4, CPU limit)` — 2 with the shipped `cpus: '2.0'`) or an explicit count runs several uvicorn workers; schedulers stay leader-elected to one process and shared state (rate limits, MFA challenges, scan bookkeeping) lives in Redis. Each worker is a full copy of the app (~0.5–1 GB): keep `WEB_CONCURRENCY` × 1 GB under the backend's 4 GB memory limit. Multi-worker mode is built but has not been validated on every deployment shape — enable it deliberately and watch memory after `docker compose -f docker-compose.client.yml up -d backend`.
@@ -440,5 +461,5 @@ For reference, on a demo server:
 
 - [Platform Administration](../authentication/platform-administration.md) — the administrator account, Platform Setup, menu settings.
 - [Production configuration](../adoption/production-configuration.md) — tuning and hardening checklist.
-- [Release notes 1.4.1-beta.8](../release-notes/v1-4-1-beta-8.md) — upgrade notes for the current release; earlier betas and [1.4.0](../release-notes/v1-4-0.md) are listed in the [release notes](../release-notes/index.md).
+- [Release notes 1.5.0-beta.1](../release-notes/v1-5-0-beta-1.md) — upgrade notes for the current release; earlier betas and [1.4.0](../release-notes/v1-4-0.md) are listed in the [release notes](../release-notes/index.md).
 - [Troubleshooting & FAQ](./troubleshooting.md) — the failures operators actually hit.
