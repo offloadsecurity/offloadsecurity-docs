@@ -104,6 +104,7 @@ const sidebars: SidebarsConfig = {
       link: {type: 'doc', id: 'release-notes/index'},
       // Newest first. Add each release's page here when it is cut.
       items: [
+        'release-notes/v1-5-0-beta-3',
         'release-notes/v1-5-0-beta-1',
         'release-notes/v1-4-1-beta-13',
         'release-notes/v1-4-1-beta-12',
