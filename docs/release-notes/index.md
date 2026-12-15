@@ -10,7 +10,9 @@ Each platform release is a version number (`MAJOR.MINOR.PATCH`) and a matching s
 
 | Version | Released | Type | Notes |
 | --- | --- | --- | --- |
-| **1.5.0-beta.1** (latest) | 30 November 2026 | Pre-release | [1.5.0-beta.1 release notes](./v1-5-0-beta-1.md) |
+| **1.5.0-beta.3** (latest) | TBD at release cut | Pre-release | [1.5.0-beta.3 release notes](./v1-5-0-beta-3.md) |
+| 1.5.0-beta.2 | 3 December 2026 | Pre-release | [GitHub release](https://github.com/offloadsecurity/offload-cspm/releases/tag/v1.5.0-beta.2) |
+| 1.5.0-beta.1 | 30 November 2026 | Pre-release | [1.5.0-beta.1 release notes](./v1-5-0-beta-1.md) |
 | 1.4.1-beta.13 | 28 November 2026 | Pre-release | [1.4.1-beta.13 release notes](./v1-4-1-beta-13.md) |
 | 1.4.1-beta.12 | 28 November 2026 | Pre-release | [1.4.1-beta.12 release notes](./v1-4-1-beta-12.md) |
 | 1.4.1-beta.11 | 23 November 2026 | Pre-release | [1.4.1-beta.11 release notes](./v1-4-1-beta-11.md) |
