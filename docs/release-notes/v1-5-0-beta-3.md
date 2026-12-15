@@ -2,22 +2,24 @@
 title: "1.5.0-beta.3 Release Notes"
 sidebar_label: "1.5.0-beta.3"
 slug: "/release-notes/1.5.0-beta.3"
-description: "Offload Security 1.5.0-beta.3 (pre-release): fixes from the December 2026 enterprise code review and VAPT. Tighter sign-in, roles and API access, scans that no longer report clean when they did not finish, safer findings and compliance data, and safer deploys and upgrades."
+description: "Offload Security 1.5.0-beta.3 (15 December 2026, pre-release): fixes from the December 2026 enterprise code review and VAPT. Tighter sign-in, roles and API access, scans that no longer report clean when they did not finish, safer findings and compliance data, and safer deploys and upgrades."
 ---
 
 # 1.5.0-beta.3 Release Notes
 
-**Released:** TBD at release cut · **Type:** Pre-release · **Image tag:** `1.5.0-beta.3` · **Previous pre-release:** [1.5.0-beta.2](https://github.com/offloadsecurity/offload-cspm/releases/tag/v1.5.0-beta.2) · **Built on:** 1.4.0
+**Released:** 15 December 2026 · **Type:** Pre-release · **Image tag:** `1.5.0-beta.3` · **Previous pre-release:** [1.5.0-beta.2](https://github.com/offloadsecurity/offload-cspm/releases/tag/v1.5.0-beta.2) · **Built on:** 1.4.0
 
 :::caution[Pre-release]
 This beta is for testing, not for production. Read the [upgrade notes](#upgrade-notes) before upgrading: four of them need a change on your side first.
 :::
 
+All six images are tagged `1.5.0-beta.3` and use a new backend base image (`offload-cspm-backend-base:49ea3dde54ae`), so the first pull is large. `/api/health` reports `1.5.0-beta.3`.
+
 This release is almost entirely fixes. Most come from an enterprise code review and a VAPT report from December 2026. None of them adds a module.
 
 ## Install or upgrade
 
-Download the one-file installer from the [GitHub release](https://github.com/offloadsecurity/offload-cspm/releases/tag/v1.5.0-beta.3) and check its SHA-256 (TBD at release cut). Then run:
+Download the one-file installer from the [GitHub release](https://github.com/offloadsecurity/offload-cspm/releases/tag/v1.5.0-beta.3) and check its SHA-256 (`f6bf22c29fad61cb9be644adca27a9c2e476cbd3e751b14faca4f92155cad1b4`). Then run:
 
 ```bash
 sudo bash offload-install-1.5.0-beta.3.sh --domain <your-domain>

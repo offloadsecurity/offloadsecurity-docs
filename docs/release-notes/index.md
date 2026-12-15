@@ -10,7 +10,7 @@ Each platform release is a version number (`MAJOR.MINOR.PATCH`) and a matching s
 
 | Version | Released | Type | Notes |
 | --- | --- | --- | --- |
-| **1.5.0-beta.3** (latest) | TBD at release cut | Pre-release | [1.5.0-beta.3 release notes](./v1-5-0-beta-3.md) |
+| **1.5.0-beta.3** (latest) | 15 December 2026 | Pre-release | [1.5.0-beta.3 release notes](./v1-5-0-beta-3.md) |
 | 1.5.0-beta.2 | 3 December 2026 | Pre-release | [GitHub release](https://github.com/offloadsecurity/offload-cspm/releases/tag/v1.5.0-beta.2) |
 | 1.5.0-beta.1 | 30 November 2026 | Pre-release | [1.5.0-beta.1 release notes](./v1-5-0-beta-1.md) |
 | 1.4.1-beta.13 | 28 November 2026 | Pre-release | [1.4.1-beta.13 release notes](./v1-4-1-beta-13.md) |
@@ -29,7 +29,7 @@ Each platform release is a version number (`MAJOR.MINOR.PATCH`) and a matching s
 
 Pre-releases (`1.4.1-beta.N`, `1.5.0-beta.N`) are builds for testing, not for production. 1.4.1-beta.2 was not published. 1.4.1 never shipped as a final release: the 1.4.1 betas led into the 1.5 line. Up to 1.4.1-beta.13, `/api/health` reported `1.4.0` on every beta; from 1.5.0-beta.1 it reports the release.
 
-**Which docs describe which release:** the docs at the site root describe the latest pre-release, **1.5.0-beta.1**; pages for features added in 1.5.0 carry a *New in 1.5.0* badge. The [1.4.1-beta.8 documentation](/1.4.1-beta.8/) is kept for installs still on a 1.4.1 beta (no docs snapshot was cut for beta.9 to beta.13; their changes are in their release notes). The [1.4.0 documentation](/1.4.0/) is kept for installs on the last final release. Choose any of them from the version menu.
+**Which docs describe which release:** the docs at the site root describe the latest pre-release, **1.5.0-beta.3**; pages for features added in 1.5.0 carry a *New in 1.5.0* badge. The [1.4.1-beta.8 documentation](/1.4.1-beta.8/) is kept for installs still on a 1.4.1 beta (no docs snapshot was cut for beta.9 to beta.13; their changes are in their release notes). The [1.4.0 documentation](/1.4.0/) is kept for installs on the last final release. Choose any of them from the version menu.
 
 ## Versioned documentation
 
