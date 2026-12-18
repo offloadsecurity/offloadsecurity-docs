@@ -7,7 +7,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 // URLs never move. When the next release is cut, snapshot this one first
 // (`npm run docusaurus docs:version <this value>` — it then lives under
 // /<version>/) and bump this constant. See VERSIONING.md.
-const CURRENT_RELEASE = '1.5.0-beta.4';
+const CURRENT_RELEASE = '1.5.0-beta.6';
 // While the root describes a pre-release, the last final release keeps its
 // own snapshot (not marked "unmaintained") and a site-wide notice says which
 // docs you are reading. Set PRERELEASE = false when 1.5.0 ships final.
