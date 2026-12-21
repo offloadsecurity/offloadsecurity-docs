@@ -131,6 +131,8 @@ See [Custom Cloud Policies](./custom-policies.md) for the condition language.
 
 ## SSL certificates
 
+The Cloud Security **SSL Certificates** tab was removed in 1.5.0-beta.7. These endpoints still work for scripts.
+
 | Task | Endpoint | Notes |
 | --- | --- | --- |
 | Manage domains | `GET` · `POST /api/ssl-monitor/domains` · `PUT` · `DELETE /api/ssl-monitor/domains/{id}` | `POST` body `{ "domain", "port": 443, "alert_threshold_days": 30, "enabled": true, "tags": [] }`; checks immediately. |

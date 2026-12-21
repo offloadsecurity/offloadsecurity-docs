@@ -16,6 +16,7 @@ Code Command Center, Cloud Security, Kubernetes, Container Security and Endpoint
 
 The same rules apply in every module:
 
+- **The list starts collapsed.** The heading shows the counts, the summary chips and the Re-check action. Click **Action Required** to open the list; choosing a kind filter opens it too. Each item is one line until you click it for its reason and details.
 - **Each item** shows the asset and the gap, a **priority** with the factors behind it (gap severity, asset criticality, exposure and age), the **reason**, how long it has been **pending**, and a **fix**: a one-click action where the platform can do it, otherwise the exact steps or commands.
 - **A monitor per module** runs in the background (daily; the platform-health monitor runs hourly) and records **one deduplicated alert per gap**. The same gap seen again refreshes that alert without notifying again.
 - **The first run is quiet.** On a team's first run the existing backlog is recorded without a notification per item, and one summary is sent per module. Later runs notify each new gap.
