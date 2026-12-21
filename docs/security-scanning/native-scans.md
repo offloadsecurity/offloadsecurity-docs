@@ -109,4 +109,3 @@ Every assessment is an API call (`POST /api/app-scan`, `POST /api/native-scans/w
 - [Network Scans & VAPT Report](./network-scans.md) — Nmap depth, the network VAPT report and Wazuh host correlation.
 - [Scan Results](./scan-results.md) — the target tree, run comparison, reports and consolidated reports.
 - [Infra Command Center](./infra-command-center.md) — WAF testing and API load tests.
-- [SSL Certificate Monitoring](../cloud-security/ssl-certificates.md) — continuous expiry tracking, complementing the one-off TLS test.
