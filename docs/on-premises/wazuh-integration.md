@@ -98,7 +98,7 @@ The bundled indexer runs Wazuh's demo security configuration (`admin` / `admin`)
 - Agent enrollment, upgrades and removal; rules, decoders and active-response configuration.
 - Alerts below rule level 7 (browsable under **Raw alerts → All levels**, not synced or grouped).
 - Raw FIM and SCA history beyond what the sync stores; Wazuh's own dashboards.
-- Patching: the platform shows which package upgrades fix what and the command to run, but it **does not install patches** or change hosts.
+- Patching: the platform never runs commands through Wazuh. It shows which package upgrades fix what; to install them, run a patch campaign through your own Jenkins (**Infra Command Center → Patching**), with a second person's approval and a dry run first.
 
 ## Why it matters on-premises
 
