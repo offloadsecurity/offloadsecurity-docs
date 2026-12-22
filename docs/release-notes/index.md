@@ -10,7 +10,8 @@ Each platform release is a version number (`MAJOR.MINOR.PATCH`) and a matching s
 
 | Version | Released | Type | Notes |
 | --- | --- | --- | --- |
-| **1.5.0-beta.8** (latest) | 22 December 2026 | Pre-release | [1.5.0-beta.8 release notes](./v1-5-0-beta-8.md) |
+| **1.5.0-beta.9** (latest) | 22 December 2026 | Pre-release | [1.5.0-beta.9 release notes](./v1-5-0-beta-9.md) |
+| 1.5.0-beta.8 | 22 December 2026 | Pre-release | [1.5.0-beta.8 release notes](./v1-5-0-beta-8.md) |
 | 1.5.0-beta.7 | 21 December 2026 | Pre-release | [1.5.0-beta.7 release notes](./v1-5-0-beta-7.md) |
 | 1.5.0-beta.6 | 18 December 2026 | Pre-release | [1.5.0-beta.6 release notes](./v1-5-0-beta-6.md) |
 | 1.5.0-beta.5 | 16 December 2026 | Pre-release | [1.5.0-beta.5 release notes](./v1-5-0-beta-5.md) |
