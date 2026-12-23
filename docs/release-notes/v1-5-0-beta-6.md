@@ -38,7 +38,7 @@ To upgrade an existing install, follow the upgrade steps in [Deployment & Operat
 - **GCR / Artifact Registry webhooks must be recreated** (SEC-19). Existing ones without a Pub/Sub service account are refused until you recreate them. The CHANGELOG lists the four steps.
 - **API changes for scripts:**
   - `POST /api/executive-dashboard/schedule-report` takes a JSON body; query parameters now get 422 (GRC-02).
-  - "Sync All Sources" (`POST /api/v1/vulnerabilities/sync`) answers 202 with a `job_id`; read the counts from `GET …/sync/status` → `manual_sync.result` (DATA-19).
+  - "Sync All Sources" (`POST /api/vulnerabilities/sync`) answers 202 with a `job_id`; read the counts from `GET …/sync/status` → `manual_sync.result` (DATA-19).
   - A wrong password on Disable MFA is 403, not 401 (FE-25).
   - Enabling MFA and regenerating backup codes need re-authentication (SEC-18).
   - `/api/platform/health-alert` is a platform-admin POST (SEC-21).
