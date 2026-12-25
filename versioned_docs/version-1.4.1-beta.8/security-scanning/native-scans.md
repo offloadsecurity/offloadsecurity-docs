@@ -2,7 +2,7 @@
 title: "Running Web, API & Host Scans"
 sidebar_label: "Web, API & Host Scans"
 sidebar_position: 2
-description: "Launch an App Scan or a targeted single-tool run — ZAP, Nuclei, Nmap, testssl.sh, headers, API discovery and reconnaissance — from the Scanning module, and know what each one tests."
+description: "Launch an App Scan or a targeted single-tool run — web, template-based, network, TLS, headers, API discovery and reconnaissance — from the Scanning module, and know what each one tests."
 ---
 
 # Running Web, API & Host Scans
@@ -12,7 +12,7 @@ The **Scanning** module is where you actively test a target you can reach over t
 | Tab | What it holds |
 | --- | --- |
 | **Assessments** (default) | App Scan runs: one graded, optionally authenticated assessment of an application that runs every relevant tool. The tool runs an App Scan launches are shown inside the assessment, not repeated in Targeted runs. See [Run an App Scan](./app-scan.md). |
-| **Targeted runs** | Single-tool runs (ZAP, Nuclei, Nmap, testssl.sh, headers, API, recon), grouped by target. See [Scan Results](./scan-results.md). |
+| **Targeted runs** | Single-tool runs (web, template-based, network, TLS, headers, API, recon), grouped by target. See [Scan Results](./scan-results.md). |
 | **New scan** | The one launcher for both. App Scan is its default. |
 
 **Where:** left navigation → **Scanning** → **New scan**. The **?** button in the page header opens the Scanning "How do I…" guides.
@@ -25,7 +25,7 @@ Links to the former **App Scan** sidebar entry (`?section=app-scan`) open the **
 
 ## App Scan or a targeted run?
 
-Use **App Scan** when you want an application assessment: one verified login, access-control checks with a second user, standards mapping (ASVS, OWASP Web / API Top 10, NIST SSDF), an A–F rating and one report. Use a **targeted run** when you need one tool's result on its own — a port scan, a TLS check, a Nuclei sweep — or a tool App Scan does not run (domain reconnaissance, API discovery on its own).
+Use **App Scan** when you want an application assessment: one verified login, access-control checks with a second user, standards mapping (ASVS, OWASP Web / API Top 10, NIST SSDF), an A–F rating and one report. Use a **targeted run** when you need one tool's result on its own — a port scan, a TLS check, a known-CVE sweep — or a tool App Scan does not run (domain reconnaissance, API discovery on its own).
 
 ## What you can run
 
@@ -33,34 +33,34 @@ The **Assessment Type** list groups the options as the launcher shows them.
 
 | Assessment | What it tests | Engine | Profiles (times as the form states them) |
 | --- | --- | --- | --- |
-| **App Scan** (recommended) | Every relevant web / API tool against one application, with standards mapping and a consolidated report | ZAP, Nuclei, Nmap, testssl.sh and native analyzers | Depends on the tools and profile you select |
-| **Web Vulnerability Scan** | Injection (XSS, SQLi), insecure configuration, crawl of SPA routes | OWASP ZAP | Quick up to 10 min (passive) · Standard up to 45 min (spider + active) · Comprehensive up to 11.5 h (AJAX spider + active) |
-| **Nuclei Vulnerability Scan** | Known CVEs, exposures and misconfigurations from a pinned template release | Nuclei | Quick 1–2 min (critical/high) · Standard 3–5 min (critical/high/medium) · Comprehensive 5–10 min (full template set) · CVE Detection · Misconfiguration Scan |
-| **Security Headers Check** | HSTS, CSP, X-Frame-Options and the rest | shcheck | seconds |
-| **API Discovery** | Find endpoints: OpenAPI / Swagger spec paths, JavaScript crawl, GraphQL introspection, common REST paths, `.well-known` | native API scanner | varies |
+| **App Scan** (recommended) | Every relevant web / API tool against one application, with standards mapping and a consolidated report | Web, template-based, network, TLS and built-in checks | Depends on the tools and profile you select |
+| **Web Vulnerability Scan** | Injection (XSS, SQLi), insecure configuration, crawl of SPA routes | Active and passive web scanning | Quick up to 10 min (passive) · Standard up to 45 min (spider + active) · Comprehensive up to 11.5 h (AJAX spider + active) |
+| **Vulnerability Scan** (template-based) | Known CVEs, exposures and misconfigurations from a fixed template release | Template checks | Quick 1–2 min (critical/high) · Standard 3–5 min (critical/high/medium) · Comprehensive 5–10 min (full template set) · CVE Detection · Misconfiguration Scan |
+| **Security Headers Check** | HSTS, CSP, X-Frame-Options and the rest | Header checks | seconds |
+| **API Discovery** | Find endpoints: OpenAPI / Swagger spec paths, JavaScript crawl, GraphQL introspection, common REST paths, `.well-known` | API scanner | varies |
 | **API Deep Scan** | OWASP API Top 10 testing of discovered or supplied endpoints; upload an OpenAPI file or Postman collection, or give a spec URL | native API scanner | varies |
-| **Network Discovery** | Host discovery, TCP / UDP port scans, service and version detection, NSE scripts, OS detection | Nmap | See [Network Scans](./network-scans.md) |
+| **Network Discovery** | Host discovery, TCP / UDP port scans, service and version detection, scripted checks, OS detection | Port and service scanning | See [Network Scans](./network-scans.md) |
 | **Network Vulnerability Scan (OpenVAS, authenticated)** | Network vulnerability checks on up to 64 hosts, IPs or CIDR ranges; with scan credentials, local security checks on each host (SSH, SMB, SNMP, ESXi) | Greenbone OpenVAS, through your Greenbone integration | Greenbone's scan config; see [Network Scans](./network-scans.md#openvas-scans-from-the-platform) |
-| **SSL/TLS Security Test** | Protocol versions, cipher strength, certificate chain, known TLS weaknesses, on the port you give (default 443) | testssl.sh | Quick · Standard · Comprehensive · Vulnerability Focus |
+| **SSL/TLS Security Test** | Protocol versions, cipher strength, certificate chain, known TLS weaknesses, on the port you give (default 443) | TLS checks | Quick · Standard · Comprehensive · Vulnerability Focus |
 | **Domain Scan** | Reconnaissance and OSINT for a domain: DNS records, email security (SPF, DKIM, DMARC), WHOIS, subdomains, common ports, WAF, technologies, headers, certificate, exposed paths, HTTP methods | native recon | minutes |
 | **Subdomain Enumeration** · **Technology Detection** · **WAF Detection** · **Comprehensive Lightweight Scan** | Single lightweight checks | native analyzers | seconds–minutes |
 
 :::note[What changed in 1.4.0]
-The separate "API Security Testing" option is gone from the launcher; use **API Deep Scan**. Form and session logins are no longer offered for targeted Nuclei runs; use App Scan, which verifies the login and runs Nuclei with the session.
+The separate "API Security Testing" option is gone from the launcher; use **API Deep Scan**. Form and session logins are no longer offered for targeted template-based runs; use App Scan, which verifies the login and runs those checks with the session.
 :::
 
 ## Run a targeted scan
 
 1. Open **Scanning** → **New scan** and choose the **Assessment Type**.
-2. Enter the **target**: a full URL (`https://app.example.com`) for web and API scans, a hostname, IP or CIDR range for Nmap, a hostname for testssl.sh, a bare domain for reconnaissance.
+2. Enter the **target**: a full URL (`https://app.example.com`) for web and API scans, a hostname, IP or CIDR range for network scans, a hostname for TLS scans, a bare domain for reconnaissance.
 3. Pick the tool's **profile** (see the table above).
 4. For a page behind a login, set up authentication (below).
-5. For ZAP, Nuclei, Nmap, OpenVAS and testssl.sh, fill in **Authorization & scope** (below). **Submit** stays disabled until you tick the attestation.
+5. For web, template-based, network, OpenVAS and TLS scans, fill in **Authorization & scope** (below). **Submit** stays disabled until you tick the attestation.
 6. **Launch.** The scan runs in the background; you can leave the page. A targeted run opens its own run detail under **Targeted runs**, where it shows as running and then completed, partial or failed.
 
 ### Authorization & scope
 
-App Scan, Web Vulnerability Scan (ZAP), Nuclei, Network Discovery (Nmap), Network Vulnerability Scan (OpenVAS) and SSL/TLS Security Test runs carry an **engagement record**:
+App Scan, Web Vulnerability Scan, template-based Vulnerability Scan, Network Discovery, Network Vulnerability Scan (OpenVAS) and SSL/TLS Security Test runs carry an **engagement record**:
 
 | Field | Purpose |
 | --- | --- |
@@ -68,7 +68,7 @@ App Scan, Web Vulnerability Scan (ZAP), Nuclei, Network Discovery (Nmap), Networ
 | **Engagement / ticket reference** | Optional, up to 200 characters. |
 | **Environment** | Production, Staging, Development, Test, or not specified. The report states what you chose instead of assuming production. |
 | **Authorized until** | Optional end of the authorized window. A past date is refused, and **Rescan** is refused once the window has ended. |
-| **Excluded hosts** (Nmap, OpenVAS) / **Excluded paths** (ZAP) | Hosts or CIDRs the network scanner must skip; paths ZAP must not touch, such as `/logout` or `/admin/**`. |
+| **Excluded hosts** (network, OpenVAS) / **Excluded paths** (web) | Hosts or CIDRs the network scanner must skip; paths the web scan must not touch, such as `/logout` or `/admin/**`. |
 
 The record is described in [Engagement & Evidence](./scan-evidence.md).
 
@@ -76,8 +76,8 @@ The record is described in [Engagement & Evidence](./scan-evidence.md).
 
 | Tool | Methods offered |
 | --- | --- |
-| **ZAP** (Web Vulnerability Scan) | Bearer / JWT token · Cookie string · Custom header · Form-based login (login URL, field names, credentials, optional logged-in indicator) |
-| **Nuclei** | Basic auth (sent as an `Authorization` header) · Custom headers (bearer token or API key) |
+| **Web Vulnerability Scan** | Bearer / JWT token · Cookie string · Custom header · Form-based login (login URL, field names, credentials, optional logged-in indicator) |
+| **Vulnerability Scan** (template-based) | Basic auth (sent as an `Authorization` header) · Custom headers (bearer token or API key) |
 | **API Deep Scan** | Bearer token · API key header |
 | **App Scan** | Everything above plus OAuth2 and browser login — see [Run an App Scan](./app-scan.md#authenticate-the-scan) |
 
@@ -97,7 +97,7 @@ Open a run from **Targeted runs** to see the summary — target, type, status, f
 
 ![Targeted run detail for a Security Headers scan of http://juice-shop:3000: target, scan type, status and 12 findings, a comparison with the previous run (1 new, 5 fixed), the findings list, and HTML / PDF / DOCX / With Screenshots / AI Summary / Rescan actions](/img/screenshots/security-scanning/scans-result-detail.webp)
 
-A run that could not finish is never shown as clean. If ZAP could not run and only the built-in HTTP checks ran, the run is **partial** and marked **Degraded coverage**; if Nmap timed out, the hosts it finished are kept and the run is **partial** with the reason.
+A run that could not finish is never shown as clean. If the main web scan could not run and only the built-in HTTP checks ran, the run is **partial** and marked **Degraded coverage**; if a network scan timed out, the hosts it finished are kept and the run is **partial** with the reason.
 
 ## Automating these scans
 
@@ -106,7 +106,7 @@ Every assessment is an API call (`POST /api/app-scan`, `POST /api/native-scans/w
 ## Related
 
 - [Run an App Scan](./app-scan.md) — authenticated DAST with exclusions, second user, retest and pinned tools.
-- [Network Scans & VAPT Report](./network-scans.md) — Nmap depth, the network VAPT report and Wazuh host correlation.
+- [Network Scans & VAPT Report](./network-scans.md) — scan depth, the network VAPT report and Wazuh host correlation.
 - [Scan Results](./scan-results.md) — the target tree, run comparison, reports and consolidated reports.
 - [Infra Command Center](./infra-command-center.md) — WAF testing and API load tests.
 - [SSL Certificate Monitoring](../cloud-security/ssl-certificates.md) — continuous expiry tracking, complementing the one-off TLS test.

@@ -31,6 +31,10 @@ It is built for teams that need to **prove** security, not just perform it — w
 - **AI where it saves time.** AI assists with triage, remediation guidance, control mapping, questionnaire responses, and incident correlation — accelerating the work, not replacing the operator's judgment.
 - **Built on proven, open foundations.** The platform orchestrates trusted, industry-standard engines (for cloud, code, container, and network scanning) under one roof, and integrates with the SIEM, ticketing, and evidence systems you already run.
 
+## About the screenshots
+
+Gray boxes in some screenshots cover labels that name internal components. They don't hide anything you need for the steps on the page.
+
 ## Read this section next
 
 1. **[The Problem: Security Tool Sprawl](./the-problem.md)** — why fragmented tools and manual processes leave organizations exposed and audit-fatigued.

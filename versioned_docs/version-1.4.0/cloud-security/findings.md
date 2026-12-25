@@ -16,7 +16,7 @@ The **Findings** tab is the working surface for cloud findings. Instead of a fla
 ## The dashboard at a glance
 
 - **Header line** — how many raw findings collapsed into how many unique checks, and the resulting *noise reduction*.
-- **Tiles** — unique issues, and counts of critical / high / medium / low findings with the change since the previous scan. A note under the tiles says how many findings come from [custom policies](./custom-policies.md), or that the counts cover Prowler checks only when custom-policy findings could not be read.
+- **Tiles** — unique issues, and counts of critical / high / medium / low findings with the change since the previous scan. A note under the tiles says how many findings come from [custom policies](./custom-policies.md), or that the counts cover built-in checks only when custom-policy findings could not be read.
 - **Filters** — search, cloud, account, severity, category, framework and status (below).
 - **Finding cards** — one per check, sorted by severity, each with a **Risk Score** (0–10, derived from severity), the service, how many regions and resources are affected, and how many accounts. Cards raised by a custom policy carry a **Custom policy** badge with the policy name.
 - **CSV / Excel** — export exactly what the current filters show (see [Export](#export)).
@@ -53,7 +53,7 @@ Select **N instances** (or *Click to list affected resources*) to open the **aff
 
 ## Acting on a finding
 
-Every card raised by a Prowler check offers three actions. **Resolve All** and **Suppress…** apply to **every instance of the check in every region** for the selected scope, so you triage the problem once.
+Every card raised by a built-in check offers three actions. **Resolve All** and **Suppress…** apply to **every instance of the check in every region** for the selected scope, so you triage the problem once.
 
 | Action | What it does | When to use it |
 | --- | --- | --- |
@@ -90,7 +90,7 @@ The **IAM Analysis** and **Network Posture** tabs have their own *Export … as 
 
 ## Where else findings show up
 
-- **Compliance tab and Compliance Posture** — pass/fail per framework are computed from these findings ([Compliance & Benchmark Checks](./prowler-integration.md)).
+- **Compliance tab and Compliance Posture** — pass/fail per framework are computed from these findings ([Compliance & Benchmark Checks](./benchmark-checks.md)).
 - **Network Posture** and **IAM Analysis** — network- and identity-category findings are re-cut by exposure and identity ([Identity & Network Posture](./identity-and-network.md)).
 - **Vulnerability Management triage** — cloud findings feed the unified views used for SLAs, risk scoring and reporting ([Vulnerability Management](../vulnerability-risk/vulnerability-management/index.mdx)). When a resource's own tags name the infrastructure-as-code that owns it (Yor `git_*` tags, CloudFormation stack tags, Pulumi project/stack tags, or `managed_by` / `iac_repo` / `terraform_module`), the triage view shows an **IaC** chip such as *IaC: terraform · acme/infra:modules/s3/main.tf*, so the fix goes into code instead of the console. Nothing is inferred beyond the tags, and the chip is shown in triage only, not on this tab.
 - **Reports** — a run's [point-in-time report](./point-in-time-reports.md) and the executive and compliance reports draw from the same data ([Reports & AI](../reports-and-ai/index.md)).

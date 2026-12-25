@@ -70,7 +70,7 @@ The response carries a `subscription_id` (`whsub_…`). `PUT /api/webhooks/{subs
 | Evidence | `evidence.uploaded` · `evidence.approved` · `evidence.expiring_soon` · `evidence.expired` |
 | Assessments | `assessment.submitted` · `assessment.completed` |
 
-The list also carries every other type the platform's event bus defines, with a description derived from its name.
+The list also carries every other event type the platform defines, with a description derived from its name.
 
 :::warning[Listed but not published]
 `scan.failed`, `scan.progress`, `finding.updated`, `finding.resolved` and `finding.reopened` are subscribable, but **nothing publishes them in 1.4.0** — a subscription to them receives nothing. For finding lifecycle changes, use [SIEM Forwarding](./siem-forwarding.md); for alert lifecycle changes, use the `alert.*` events.

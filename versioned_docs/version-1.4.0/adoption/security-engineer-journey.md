@@ -22,10 +22,10 @@ Typical role: **Security Manager** — Stages 1 and 5 involve connecting account
 
 ## Stage 2 — Understand how scanning works
 
-1. [App & Infrastructure Scanning overview](../security-scanning/index.md) — every scan type and the open-source engines behind it.
+1. [App & Infrastructure Scanning overview](../security-scanning/index.md) — every scan type and what it checks.
 2. [How Cloud Scans Run](../cloud-security/scan-orchestration.md) — per-provider partitioning, statuses, and the daily/weekly scheduled-scan options.
-3. [Native Scans](../security-scanning/native-scans.md) — the Scanning module's **Assessments** (App Scan: authenticated, graded web and API assessment) and **Targeted runs** (ZAP, Nuclei, Nmap, testssl.sh, API discovery), each run's provenance and kept raw output, and comparing a run with the previous one.
-4. [Compliance & Benchmark Checks](../cloud-security/prowler-integration.md) — CIS benchmarks and framework mappings for cloud posture.
+3. [Native Scans](../security-scanning/native-scans.md) — the Scanning module's **Assessments** (App Scan: authenticated, graded web and API assessment) and **Targeted runs** (web application, template-based, network, TLS and API discovery scans), each run's provenance and kept raw output, and comparing a run with the previous one.
+4. [Compliance & Benchmark Checks](../cloud-security/benchmark-checks.md) — CIS benchmarks and framework mappings for cloud posture.
 
 **You can now:** run any scan type on demand and explain what a **Partial** status means.
 

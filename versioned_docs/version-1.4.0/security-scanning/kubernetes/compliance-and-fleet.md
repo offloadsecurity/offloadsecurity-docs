@@ -21,7 +21,7 @@ Each engine's checks are mapped to controls in four frameworks — **CIS Kuberne
 
 - A control **fails** when a critical or high finding maps to it, and is **warned** for lower severities.
 - A control **passes** only when no open finding maps to it **and** a scanner that evaluates it actually ran. Nothing passes by absence alone.
-- A control or requirement that no scanner evaluated is **not assessed**. This always includes **CIS sections 1–4** (control plane, etcd, node and kubelet configuration), which need kube-bench on a node — see [What a scan does not cover](./scanning-and-findings.md#not-covered). Manual CIS controls are not scored.
+- A control or requirement that no scanner evaluated is **not assessed**. This always includes **CIS sections 1–4** (control plane, etcd, node and kubelet configuration), which need a check running on the node itself — see [What a scan does not cover](./scanning-and-findings.md#not-covered). Manual CIS controls are not scored.
 
 The score is the pass ratio of the assessed controls; the **overall score** is the average across frameworks and drives the letter grade.
 
@@ -45,7 +45,7 @@ One row per cluster: **grade**, **overall score**, and a score per framework. Ex
 
 Every scan that is not a complete failure freezes its CIS, NIST, PCI DSS and SOC 2 reports as the **point-in-time record** of that scan. Unlike the live scores above, a frozen report never changes when findings are later resolved or suppressed. Each one holds:
 
-- a **scan manifest** — scanners and versions, scanner image digests, the SHA-256 of each raw output, the Trivy database, the cluster identity, the credential used (type, principal, fingerprint — never the secret) and who authorized the scan;
+- a **scan manifest** — scanners and versions, scanner image digests, the SHA-256 of each raw output, the vulnerability database, the cluster identity, the credential used (type, principal, fingerprint — never the secret) and who authorized the scan;
 - a **coverage statement** — partial or not, what was not tested, how many findings were evaluated;
 - the **exact findings graded**, stored compressed with their SHA-256.
 

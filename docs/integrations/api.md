@@ -7,7 +7,7 @@ description: "Catalog, wizard, sync, health and data endpoints; data collection 
 
 # Integrations API
 
-Almost everything in this section is available over the REST API; the exception is GitHub & GitLab Issues, which is session-only. [API Reference](../api-reference/index.md) covers authentication and conventions. Swagger at `https://<your-host>/api/docs` is exhaustive, but is **off in production** unless the deployment sets `ENABLE_API_DOCS=true`.
+Almost everything in this section is available over the REST API; the exception is GitHub & GitLab Issues, which is session-only. [API Reference](../api-reference/index.md) covers authentication and conventions. The interactive reference at `https://<your-host>/api/docs` lists every endpoint, but is **off in production** unless the deployment sets `ENABLE_API_DOCS=true`.
 
 ```bash
 export OFFLOAD_HOST="https://your-instance.example.com"

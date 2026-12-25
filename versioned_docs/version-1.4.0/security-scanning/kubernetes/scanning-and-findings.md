@@ -2,7 +2,7 @@
 title: "Scanning & Findings"
 sidebar_label: "Scanning & Findings"
 sidebar_position: 2
-description: "Run Trivy, Polaris and Kubescape against a cluster, see what each scan did not assess, compare two scans finding by finding, and triage findings across the fleet."
+description: "Scan a cluster for misconfigurations and framework gaps, see what each scan did not assess, compare two scans finding by finding, and triage findings across the fleet."
 ---
 
 # Scanning & Findings
@@ -12,24 +12,24 @@ A cluster scan runs several engines in one pass and normalizes everything they r
 ## Run a scan
 
 1. **Open Kubernetes Security → Clusters** and select **🚀 Scan** on a cluster card (or **🚀 Start Scan** on its dashboard).
-2. **Choose scanners.** Trivy, Polaris and Kubescape are selected by default.
-3. **Choose the scope:** all namespaces, or selected namespaces. Namespace scoping applies to Trivy and Kubescape; Polaris always assesses the whole cluster.
+2. **Choose scanners.** The three scanners that apply to remote clusters are selected by default.
+3. **Choose the scope:** all namespaces, or selected namespaces. Namespace scoping applies to the misconfiguration and framework-control scans; the best-practice scan always assesses the whole cluster.
 4. **Authorization & scope** (only if your deployment requires a recorded authorization): tick **I am authorized to test this target**, optionally with a reference and an *authorized until* date. It is recorded on the scan and kept on the cluster for later scans until that date. Leave it unticked to use the authorization already recorded on the cluster.
 5. **Start Scan.**
 
 To scan several clusters, tick them and use the bulk scan. The bulk scan does not ask for an authorization, so when one is required, start each cluster's first scan from its own 🚀 Scan. Scans also run on the schedule you set via **Schedule Scans** ([Scan Management & Scheduling](../scan-management.md)) and from the API (`POST /api/k8s/scan`).
 
-| Engine | Version | What it assesses | Default |
-| --- | --- | --- | --- |
-| **Trivy** | 0.74.0 | Misconfigurations in workload objects and vulnerabilities in the images they run. | ✓ |
-| **Polaris** | 10.1.8 | Workload best practices — resource limits, health probes, security contexts, image tags — at pod and controller level. | ✓ |
-| **Kubescape** | 4.0.15 | All Kubescape controls (NSA-CISA, MITRE ATT&CK and CIS mappings) against live resources, from pinned offline framework artifacts. | ✓ |
-| **kube-bench** | 0.7.0 | CIS node and control-plane checks. Selectable, but **always skipped as not applicable**: it must run on a node, and clusters here are scanned remotely. | — |
+| Scan | What it assesses | Default |
+| --- | --- | --- |
+| **Misconfiguration scan** | Misconfigurations in workload objects and vulnerabilities in the images they run. | ✓ |
+| **Best-practice scan** | Workload best practices — resource limits, health probes, security contexts, image tags — at pod and controller level. | ✓ |
+| **Framework-control scan** | Hardening controls (NSA-CISA, MITRE ATT&CK and CIS mappings) against live resources. | ✓ |
+| **Node-level CIS scan** | CIS node and control-plane checks. Selectable, but **always skipped as not applicable**: it must run on a node, and clusters here are scanned remotely. | — |
 
-kube-hunter (active probing) is not offered in the scan settings and is not in the default scanner set used for automatic scans.
+Active probing of the cluster is not offered in the scan settings and is not part of automatic scans.
 
-:::note[Kubescape fixed in 1.4.0]
-Kubescape now runs its full control set (`allcontrols`) and reports each control's own severity. Earlier releases ran a smaller default set and rated every Kubescape finding Medium, so expect more Kubescape findings, and a spread of High, Medium and Low, after upgrading.
+:::note[Framework-control scan fixed in 1.4.0]
+The framework-control scan now runs its full control set and reports each control's own severity. Earlier releases ran a smaller default set and rated every finding from it Medium, so expect more of these findings, and a spread of High, Medium and Low, after upgrading.
 :::
 
 A scan is bounded by a **per-scan API-call budget** (5,000 calls by default, `K8S_SCAN_MAX_API_CALLS`) so it is safe to run against large production clusters. Large clusters may also need a longer scanner time limit (`K8S_SCANNER_TIMEOUT_SECONDS`).
@@ -42,10 +42,10 @@ Every scan records a **coverage** block that states what it did not assess, and 
 
 | Not tested | Why |
 | --- | --- |
-| **CIS sections 1–4** — control plane, etcd, node and kubelet configuration | Needs kube-bench on a node. Always not tested in 1.4.0. |
-| Trivy node-level checks | Off: they would create a job in your cluster. Trivy still scans workload images and objects. |
+| **CIS sections 1–4** — control plane, etcd, node and kubelet configuration | Needs a check running on the node itself. Always not tested in 1.4.0. |
+| Other node-level checks | Off: they would create a job in your cluster. Workload objects are still scanned. |
 | Checks of any scanner that failed | Named with its error. |
-| Kubescape controls it skipped | Usually missing read access. |
+| Framework controls the scan skipped | Usually missing read access. |
 | Namespaces the credential was denied | Open findings there are **not** auto-resolved. |
 
 The coverage block also flags a Kubernetes version past upstream end of life. Managed control planes (EKS, GKE, AKS) are configured by the provider; their settings are not read.
@@ -57,11 +57,11 @@ To read it, open the cluster's dashboard: each recent scan has **Not tested in t
 | Recorded | Detail |
 | --- | --- |
 | **Cluster identity** | The `kube-system` namespace UID, API server and version reached — see [Cluster identity](./onboarding-clusters.md#cluster-identity). |
-| **Scanners** | Per scanner: image digest, the exact command (secret values redacted), options, Trivy database version and age. |
+| **Scanners** | Per scanner: image digest, the exact command (secret values redacted), options, vulnerability database version and age. |
 | **Raw output** | Each scanner's original output, kept in object storage with its SHA-256 — also when parsing failed. |
 | **Credential** | Auth type, principal and fingerprint — never the secret. |
 | **Authorization** | Who authorized the scan, or *authorization not recorded*. With `SCAN_REQUIRE_AUTHORIZATION=true`, a scan without a current authorization is refused before anything runs. |
-| **What the scanner said** | The scanner's original severity (kept apart from any inferred one), plus evidence such as Trivy's message and cause, CVE package and fixed version, Kubescape failed and fix paths. |
+| **What the scanner said** | The scanner's original severity (kept apart from any inferred one), plus evidence such as the message and cause, CVE package and fixed version, and the failed and fix paths. |
 
 ## The cluster dashboard
 

@@ -17,7 +17,7 @@ Every cloud scan evaluates your configuration against hundreds of checks and rep
 
 Checks are grouped into six **categories** you can filter on: **IAM, Network, Storage, Compute, Logging, Encryption**. Each failing check is rated **Critical, High, Medium, Low** or **Informational** and includes the remediation steps and a reference link.
 
-The check engine is [Prowler](https://github.com/prowler-cloud/prowler), pinned to version **5.44.0** (by image digest) in release 1.4.0 — earlier releases used 5.6.0. The platform runs it read-only against your account, normalizes the output, deduplicates it across runs, and keeps your triage decisions (see [Reviewing & Triaging Findings](./findings.md#what-happens-between-scans)). Each run records the Prowler version it actually reported and keeps the raw output per region with its SHA-256, and the run's [point-in-time report](./point-in-time-reports.md) prints both.
+Cloud checks run read-only against your account. The platform puts the results in one format, removes duplicates across runs, and keeps your triage decisions (see [Reviewing & Triaging Findings](./findings.md#what-happens-between-scans)). Each run records the version of the check set it used and keeps the raw output per region with its SHA-256, and the run's [point-in-time report](./point-in-time-reports.md) prints both.
 
 ### Check results
 
@@ -25,11 +25,11 @@ The check engine is [Prowler](https://github.com/prowler-cloud/prowler), pinned 
 | --- | --- |
 | **Pass** | Counts toward the score; a previously failing finding for that resource is resolved. |
 | **Fail** | Opens (or keeps open) a finding and counts against the score. |
-| **Manual** | Not assessed: neither pass nor fail, and it resolves nothing. Prowler 5.44 reports some permission-limited checks as *manual* where 5.6 reported *fail*. |
+| **Manual** | Not assessed: neither pass nor fail, and it resolves nothing. Since 1.4.0, some permission-limited checks report *manual* where earlier releases reported *fail*. |
 | **Error** (for example access denied) | Not assessed; the region is marked as having check errors, which makes the run **Partial**, and existing findings stay open. |
 
-:::note[Upgrading from 5.6.0]
-Prowler renamed or split some checks between 5.6.0 and 5.44.0 (including two AWS security-group checks). After the first 1.4.0 scan, findings for a renamed check resolve under the old key and reappear once under the new one.
+:::note[Upgrading to 1.4.0]
+Release 1.4.0 updated the cloud check set, which renamed or split some checks (including two AWS security-group checks). After the first 1.4.0 scan, findings for a renamed check resolve under the old key and reappear once under the new one.
 :::
 
 ## Frameworks
@@ -42,21 +42,21 @@ Prowler renamed or split some checks between 5.6.0 and 5.44.0 (including two AWS
 | **RBI Cyber Security Framework**, **CISA**, **AWS Foundational Security Best Practices** | Compliance tab |
 | **MITRE ATT&CK** | Finding detail (technique tags) |
 
-Availability depends on the provider: AWS has the broadest mapping (including NIST, HIPAA, GDPR, RBI, CISA and FSBP); GCP and Azure carry CIS, PCI DSS 4.0, ISO 27001, SOC 2 and MITRE ATT&CK, with NIS2 on Azure. Prowler does not provide NIST 800-53 for GCP or Azure. Where a framework is not mapped for a provider the underlying checks still run — only the label is missing.
+Availability depends on the provider: AWS has the broadest mapping (including NIST, HIPAA, GDPR, RBI, CISA and FSBP); GCP and Azure carry CIS, PCI DSS 4.0, ISO 27001, SOC 2 and MITRE ATT&CK, with NIS2 on Azure. NIST 800-53 mapping is not available for GCP or Azure. Where a framework is not mapped for a provider the underlying checks still run — only the label is missing.
 
 ### How cloud checks reach SCF controls
 
 These are the *technical* controls. **Compliance Posture** combines them with policy, evidence and assessment controls from the Secure Controls Framework (SCF) catalog to give you the full framework view — see [Compliance Dashboard](../compliance/compliance-dashboard.md) and [Supported Frameworks](../compliance/supported-frameworks.md).
 
-A Prowler check reaches an SCF control in one of three ways, in this order:
+A cloud check reaches an SCF control in one of three ways, in this order:
 
 1. **Reviewed hand mapping** — a check-to-control pair reviewed against the SCF control's meaning.
-2. **Framework consensus** — Prowler's own framework requirements for the check, resolved through the SCF catalog; a control is attributed only when at least three distinct frameworks agree.
-3. **Corroborated pivot** — Prowler's NIST 800-53 rev 5 (or ISO 27001:2022) requirement resolved through the SCF crosswalk, kept only when a second framework of the check points to the same control and the pair is on the reviewed list.
+2. **Framework consensus** — the framework requirements tagged on the check, resolved through the SCF catalog; a control is attributed only when at least three distinct frameworks agree.
+3. **Corroborated pivot** — the check's NIST 800-53 rev 5 (or ISO 27001:2022) requirement resolved through the SCF crosswalk, kept only when a second framework of the check points to the same control and the pair is on the reviewed list.
 
 Derived mappings (2 and 3) are **fail-only**: a failing check adds evidence and a gap to the control, but a passing one never marks a control implemented. A control is upgraded only when every mapped result for it in the scan passed and a hand-mapped check vouches for it; programme-level controls are never upgraded by a single cloud check. The derived mapping is computed by the platform at runtime and is not shipped as a table.
 
-Not every check reaches a control. **Compliance Posture** shows a section titled **What cloud checks can and can’t evidence**, with a table per provider — how many Prowler checks are mapped, and why each unmapped one is not (for example "Tagged only to frameworks the SCF doesn't map"). Use it to see which parts of a framework the cloud scans cannot evidence.
+Not every check reaches a control. **Compliance Posture** shows a section titled **What cloud checks can and can’t evidence**, with a table per provider — how many cloud checks are mapped, and why each unmapped one is not (for example "Tagged only to frameworks the SCF doesn't map"). Use it to see which parts of a framework the cloud scans cannot evidence.
 
 ## The Compliance tab
 

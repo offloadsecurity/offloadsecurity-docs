@@ -51,10 +51,10 @@ One run handles up to 300 findings, highest risk first; the result says how many
 Decisions are recorded in VM Triage. Use **Open in VM Triage →** on the row; you need the **Manage Triage** permission.
 
 **Process All Findings says "Created 0 remediation actions from 0 findings".**
-Fixed in the current release — older builds read a collection nothing wrote to. If you are current and it reports *from N findings* but creates 0, no playbook matches those checks; the playbook library covers common storage, network, IAM and logging misconfigurations.
+Fixed in the current release. If you are current and it reports *from N findings* but creates 0, no playbook matches those checks; the playbook library covers common storage, network, IAM and logging misconfigurations.
 
 **Actions were created but the Auto-Fix Engine tab shows "No Remediation Actions".**
-Fixed in the current release — the tab filtered on `pending_approval` while new actions are `pending`. Upgrade; the Pending tab now shows both.
+Fixed in the current release — the Pending tab missed new actions. Upgrade; it now shows them.
 
 **Execute did nothing in the cloud account.**
 Expected unless the operator set `REMEDIATION_LIVE_EXECUTE=true`: the action is listed under **Simulated** and no cloud API call was made. This is a deployment decision, not a per-team setting.
@@ -63,7 +63,7 @@ Expected unless the operator set `REMEDIATION_LIVE_EXECUTE=true`: the action is 
 A team member with **Manage Team** switches it on in Code Command Center (*Enable for this team*). If that switch is not shown, the operator has not enabled agentic fixes for the deployment (`AGENTIC_FIX_ENABLED`).
 
 **The briefing says "monitoring 0 cloud accounts".**
-Fixed in the current release (the count keyed on the wrong field). Upgrade.
+Fixed in the current release. Upgrade.
 
 **The badge says Rule-Based Mode.**
 No LLM provider is available to the team. Everything still works from rules; add a provider under Knowledge Base → AI Assistant → *AI Configuration*, or ask the operator to set a deployment-wide key, for model-assisted reasoning.

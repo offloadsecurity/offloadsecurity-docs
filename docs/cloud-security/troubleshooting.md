@@ -16,7 +16,7 @@ The trust policy on your role does not allow the platform's principal, or the **
 Every AWS scan verifies with `sts:GetCallerIdentity` that the role or keys reached the 12-digit account you entered. The credentials belong to another account — replace them under **Cloud Accounts → Credentials & Health** (see [Rotate an account's credentials](./account-management.md#rotate-an-accounts-credentials)).
 
 **A scan or ECR sign-in is refused with "no AWS credential is stored for this account … refusing to scan with the platform's own identity".**
-The account has no stored access keys or cross-account role, and the platform does not fall back to its own AWS identity (instance profile, task role or host credentials). Add the account's credential under **Cloud Accounts → Credentials & Health**. Only a self-hosted deployment that scans the AWS account it runs in should set `CSPM_ALLOW_PLATFORM_IDENTITY=true` in `.env` (read by the backend and the Celery worker). Even then, the identity must belong to the account being scanned.
+The account has no stored access keys or cross-account role, and the platform does not fall back to its own AWS identity (instance profile, task role or host credentials). Add the account's credential under **Cloud Accounts → Credentials & Health**. Only a self-hosted deployment that scans the AWS account it runs in should set `CSPM_ALLOW_PLATFORM_IDENTITY=true` in `.env` and restart the stack. Even then, the identity must belong to the account being scanned.
 
 **GCP validation fails with `PERMISSION_DENIED` or `API has not been used in project`.**
 Enable the APIs listed in [Required Permissions](./permissions.md#bucket-a--read-only-scanning) (`cloudasset`, `cloudresourcemanager`, `compute`, `iam`, …) **on the service account's own project** and grant the roles at project — or org — level. For organizations, run **Check readiness** first; it names each missing API and role and shows the command to fix it.
@@ -45,19 +45,19 @@ Your deployment requires a recorded authorization before a cloud account is scan
 Workers are busy or unavailable. On a self-hosted deployment check that the scan worker containers are running and healthy. Queued scans are picked up in order once a worker is free.
 
 **The scan finished `partial`.**
-A job failed, Prowler reported check errors in a region (for example access denied), or a region returned nothing it could verify. Open the run, or download its [point-in-time report](./point-in-time-reports.md), which lists each region and job that was not tested or incomplete. Fix the cause and re-scan; the successful jobs' results are already in, and nothing was marked fixed for the parts that failed.
+A job failed, some checks returned errors in a region (for example access denied), or a region returned nothing it could verify. Open the run, or download its [point-in-time report](./point-in-time-reports.md), which lists each region and job that was not tested or incomplete. Fix the cause and re-scan; the successful jobs' results are already in, and nothing was marked fixed for the parts that failed.
 
 **The scan finished `failed` immediately.**
 Almost always authentication — the same causes as validation failures above. Run **Test Connection** to confirm.
 
 **Scans that use an instance role or Azure Managed Identity fail after upgrading to 1.4.1.**
-Scanner containers, including Prowler, now use Docker bridge networking (`SCANNER_DOCKER_NETWORK=bridge`). An identity read from the instance metadata service may not be reachable from a bridge container; for example, IMDSv2 with a hop limit of 1 does not reach it. Prefer a stored credential (a cross-account role or a service principal). If you must keep the metadata identity, raise the IMDSv2 hop limit or ask your operator to set `SCANNER_DOCKER_NETWORK=host`, which gives every scanner container the host's network.
+Scanner containers, including the cloud checks, now use Docker bridge networking (`SCANNER_DOCKER_NETWORK=bridge`). An identity read from the instance metadata service may not be reachable from a bridge container; for example, IMDSv2 with a hop limit of 1 does not reach it. Prefer a stored credential (a cross-account role or a service principal). If you must keep the metadata identity, raise the IMDSv2 hop limit or ask your operator to set `SCANNER_DOCKER_NETWORK=host`, which gives every scanner container the host's network.
 
 **Findings count is much lower than expected.**
 Check the run's **region scope** (printed in its report). The Manage Accounts quick scan of an AWS account with no saved regions covers `us-east-1` only — its button reads *Quick scan (us-east-1)*. Full and incremental scans cover every enabled region unless regions are configured; if the enabled-region lookup failed, the run fell back to 13 common regions and its report says so.
 
 **Some findings disappeared after upgrading to 1.4.0, then came back.**
-Prowler was upgraded from 5.6.0 to 5.44.0, which renamed or split some checks. Findings for a renamed check resolve under the old key and reappear once under the new one. Some permission-limited checks now report *manual* instead of *fail*.
+Release 1.4.0 updated the cloud check set, which renamed or split some checks. Findings for a renamed check resolve under the old key and reappear once under the new one. Some permission-limited checks now report *manual* instead of *fail*.
 
 ## Dashboards and data
 

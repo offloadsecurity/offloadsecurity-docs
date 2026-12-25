@@ -128,7 +128,7 @@ POST /api/k8s/scan
 | Field | Type | Notes |
 | --- | --- | --- |
 | `cluster_id` | string | **Required** |
-| `scanners` | string[] | Default `["trivy", "polaris", "kubescape"]`. `kube-bench` is accepted but always reports not applicable for a remotely scanned cluster |
+| `scanners` | string[] | Default `["trivy", "polaris", "kubescape"]`. `kube-bench` (node-level checks) is accepted but always reports not applicable for a remotely scanned cluster |
 | `severity_filter` | string[] | `CRITICAL` / `HIGH` / `MEDIUM` / `LOW` (any case) |
 | `namespace_filter` | string[] | Limit to these namespaces |
 | `engagement` | object | Authorization attestation, kept as the cluster's standing authorization. See [Engagement record](./scans-and-results.md#engagement-record) |

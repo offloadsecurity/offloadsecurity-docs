@@ -67,7 +67,7 @@ A tile or ring that shows **—** or **Not assessed** means the number is unknow
 
 - **Help on every module.** Each module page has a **Help** button in its header. It opens a side panel of task guides ("How do I…") with prerequisites, steps, what you will see, common errors and limits. Search it, or share a link to one guide.
 - **Deep-linkable tabs.** Module tabs are reflected in the page URL, so the browser's Back and Forward buttons step through tabs and a copied link opens the same tab. The page header shows a **Module › Tab** breadcrumb.
-- **Scanning is one module.** **Core Security → Scanning** has three tabs: **Assessments** (App Scans: one authenticated, graded run of every selected web and API tool), **Targeted runs** (one tool at a time, such as Nmap, testssl.sh or Nuclei) and **New scan** (the one launcher for both).
+- **Scanning is one module.** **Core Security → Scanning** has three tabs: **Assessments** (App Scans: one authenticated, graded run of every selected web and API tool), **Targeted runs** (one test at a time, such as a network, TLS or template-based scan) and **New scan** (the one launcher for both).
 
 ## 3. Understand the core concepts
 

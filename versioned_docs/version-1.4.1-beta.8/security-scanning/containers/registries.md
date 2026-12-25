@@ -57,7 +57,7 @@ Saved registries persist across sessions and appear on the Coverage tab. Each sa
 | **Sync** | Re-reads repositories, tags and digests from the registry. Sync **discovers** — it does not scan. ECR images are listed by digest, including untagged images, from the region saved with the registry. |
 | **Browse** | Opens the repository list: image and tag counts, last push, scan status per image, per-image severity counts, search, and sort by name, image count, latest push or vulnerabilities. Select an image to scan it or open its latest result. |
 | **Scan Existing Images** | Shows an estimate (unscanned images, already scanned, total size, estimated time), then queues scans for up to **50** unscanned images per batch. Run it again for the next batch. Over the API the batch can be up to 500 (`max_images`). |
-| **Scan Jobs** (inside Browse) | **New Scan Job** scans many images at once, matched by **repository filter** and **tag filter** (regular expressions such as `apps/.*` or `latest\|v1.*`), with the scan tools you choose (Syft, Grype, Trivy). Jobs can be **paused, resumed or cancelled**. |
+| **Scan Jobs** (inside Browse) | **New Scan Job** scans many images at once, matched by **repository filter** and **tag filter** (regular expressions such as `apps/.*` or `latest\|v1.*`), with the scan tools you choose. Jobs can be **paused, resumed or cancelled**. |
 | **Drift** | The drift report since the previous sync: **new images**, **removed images**, and **vulnerability changes** on images that were re-scanned. |
 | **Edit schedule** | Set a cron expression; this creates a **Container Registry Scan** schedule for the registry in the Unified Scheduler. |
 | **Remove** | Deletes the registry connection and its saved image list (scan results are kept). |

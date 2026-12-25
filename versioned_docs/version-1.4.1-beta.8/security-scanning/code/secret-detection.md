@@ -13,11 +13,11 @@ Secrets are part of **Full Code Security** and of the **Secrets Scan** type ([Ru
 
 ## What is detected
 
-Gitleaks runs over the source tree with its built-in rules, the platform's supplementary rules, and your own ([Custom Rules](./custom-rules.md)). The supplement covers credential formats the pinned Gitleaks release does not know, including current **Anthropic** and **OpenAI** API keys (project-scoped and legacy formats). Secret values are **masked** everywhere they are shown (first and last three characters only); the finding carries the detector, the file and line.
+Secret detection runs over the source tree with a standard rule set, the platform's supplementary rules, and your own ([Custom Rules](./custom-rules.md)). The supplement adds recent credential formats, including current **Anthropic** and **OpenAI** API keys (project-scoped and legacy formats). Secret values are **masked** everywhere they are shown (first and last three characters only); the finding carries the detector, the file and line.
 
 ## Git history
 
-A secret that was committed and later deleted is still in the repository's history, and history is what an attacker clones. Every scan **deepens the clone** (the last **200** commits by default) and runs Gitleaks over that history. A secret found in history but no longer at HEAD is reported as **history only**, with the commit that introduced it — and it is validated like any other secret, because a rotated-but-leaked key still matters if it was never rotated.
+A secret that was committed and later deleted is still in the repository's history, and history is what an attacker clones. Every scan **deepens the clone** (the last **200** commits by default) and runs secret detection over that history. A secret found in history but no longer at HEAD is reported as **history only**, with the commit that introduced it — and it is validated like any other secret, because a rotated-but-leaked key still matters if it was never rotated.
 
 Deployment settings: `SECRETS_HISTORY_DEPTH` (commits; `0` disables the deepen), `SECRETS_HISTORY_ENABLED=false` to skip history entirely.
 

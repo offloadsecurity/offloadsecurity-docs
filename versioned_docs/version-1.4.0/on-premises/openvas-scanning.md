@@ -17,7 +17,7 @@ Greenbone / OpenVAS answers a question the platform's own scanners do not: *whic
 | Import the **latest report of each scan task** as vulnerability findings — one per check (NVT), host and port | **Yes**, on connect, every 30 minutes and on **Sync now** |
 | Resolve findings a clean rescan no longer reports; reopen them if they return | **Yes** |
 | Match each finding to the Wazuh agent on the same host and check Wazuh's package inventory for the same CVEs | **Yes** — evidence only, see [below](#host-side-correlation-with-wazuh) |
-| Build a network VAPT report (PDF or Word) from Greenbone and nmap results | **Yes** |
+| Build a network VAPT report (PDF or Word) from Greenbone and network discovery results | **Yes** |
 | Define targets, scan configurations or schedules, or start scans | **No** — done in Greenbone. The platform reads results; it does not start OpenVAS scans |
 
 Findings land in [Vulnerability Management](../vulnerability-risk/vulnerability-management/index.mdx) as network findings, next to host CVEs from Wazuh and image CVEs from container scans, and on each matching host's [Endpoint 360](./endpoint-security.md#endpoint-360).
@@ -66,7 +66,7 @@ The verdict is **evidence only**: it never closes or changes the finding. A netw
 
 ## Network VAPT report
 
-**Audit Reports → Network VAPT report → VAPT report (PDF)** or **VAPT report (Word)** builds a report from the latest Greenbone OpenVAS and nmap results when you download it: scope and methodology (tools, versions, and whether each host was scanned authenticated — OpenVAS hosts currently read *not recorded*, nmap hosts *Unauthenticated*), an executive summary, risk-rated findings with affected hosts, evidence, remediation and retest status, and annexes for host inventory, open ports and Wazuh host-side correlation. The correlation annex is included only for users who may view integrations. See [Audit Reports](../compliance/audit-reports.md).
+**Audit Reports → Network VAPT report → VAPT report (PDF)** or **VAPT report (Word)** builds a report from the latest Greenbone OpenVAS and network discovery results when you download it: scope and methodology (tools, versions, and whether each host was scanned authenticated — OpenVAS hosts currently read *not recorded*, network discovery hosts *Unauthenticated*), an executive summary, risk-rated findings with affected hosts, evidence, remediation and retest status, and annexes for host inventory, open ports and Wazuh host-side correlation. The correlation annex is included only for users who may view integrations. See [Audit Reports](../compliance/audit-reports.md).
 
 ## The bundled Greenbone stack
 

@@ -7,7 +7,7 @@ description: "Sign-in, MFA and SSO; teams, members and invitations; API key life
 
 # Platform Security API
 
-[API Reference](../api-reference/index.md) covers authentication and conventions. Swagger at `https://<your-host>/api/docs` lists every endpoint, but it is **off in production** unless the operator sets `ENABLE_API_DOCS=true`. Requests below use either a session (`Authorization: Bearer <session>`) or an API key (`X-API-Key`); the sign-in endpoints themselves are unauthenticated. Endpoints marked *session only* refuse API keys.
+[API Reference](../api-reference/index.md) covers authentication and conventions. The interactive reference at `https://<your-host>/api/docs` lists every endpoint, but it is **off in production** unless the operator sets `ENABLE_API_DOCS=true`. Requests below use either a session (`Authorization: Bearer <session>`) or an API key (`X-API-Key`); the sign-in endpoints themselves are unauthenticated. Endpoints marked *session only* refuse API keys.
 
 ## Sign-in, MFA and SSO
 

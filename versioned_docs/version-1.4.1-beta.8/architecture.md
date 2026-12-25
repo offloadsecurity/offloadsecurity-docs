@@ -1,87 +1,87 @@
 ---
 title: "Platform Architecture"
-description: "How Offload Security is put together: its components, how a scan executes end to end, where data lives, and how SaaS and on-premises deployments differ."
+description: "How Offload Security works, from collection to reports: how data is collected, analyzed, correlated, prioritized and presented, where it lives, and how SaaS and on-premises deployments differ."
 sidebar_label: "Architecture"
 sidebar_position: 11
 ---
 
 # Platform Architecture
 
-This page explains how Offload Security is put together — the components, how a scan actually executes, where data lives, and how the SaaS and on-premises deployments differ. It complements the conceptual **[Data Lake & Single Pane of Glass](./introduction/unified-data-layer.mdx)**, which covers *why* everything shares one data model; this page covers *how* it runs.
+This page explains how Offload Security works: how it collects data from your environment, analyzes and correlates it, decides what matters first, and presents the result. It also covers where your data lives and how the SaaS and on-premises deployments differ. **[Data Lake & Single Pane of Glass](./introduction/unified-data-layer.mdx)** covers *why* everything shares one data model.
 
-## Components
+For a security review that needs more technical depth, [contact us](./trust-and-security.md) for the NDA trust pack.
 
-At a high level, a browser talks to an API, heavy work runs on background workers, and everything reads and writes one shared set of data stores.
-
-```mermaid
-flowchart TB
-  subgraph Client
-    UI["Web app<br/>(React)"]
-    CI["CI/CD · API clients<br/>(REST · GitHub Action)"]
-  end
-
-  API["Application API<br/>(FastAPI · REST · 1..N uvicorn workers)"]
-  Q[("Queue and cache<br/>(Redis)")]
-  W["Celery workers<br/>general · maintenance · scan · code · long · docker-control"]
-  DSP["docker-socket-proxy<br/>(allow-listed Docker API)"]
-  SC["Scanner engines (pinned versions)<br/>ZAP · Nuclei · nmap · testssl · Prowler · Kubescape … (containers)<br/>Trivy · Syft · Grype (also in-image)"]
-  BK["Backup service<br/>(encrypted MongoDB backups)"]
-
-  DB[("Application data<br/>(MongoDB — team-scoped)")]
-  OBJ[("Object storage<br/>(large artifacts and evidence)")]
-
-  EXT["Your cloud provider APIs<br/>(read-only)"]
-  INT["Integrations<br/>Wazuh · SonarQube · Jenkins (in) · Jira (two-way)<br/>Slack · Teams · email · PagerDuty · webhooks (out)"]
-  LLM["LLM provider API<br/>(optional — see AI Data and Privacy)"]
-
-  UI --> API
-  CI --> API
-  API --> Q --> W
-  W --> DSP --> SC
-  SC --> EXT
-  API --> DB
-  W --> DB
-  W --> OBJ
-  W --> INT
-  API --> LLM
-  BK --> DB
-```
-
-- **Application API (FastAPI).** Serves the web app and the REST API, enforces authentication, RBAC and per-team tenancy, and dispatches work. It runs as one process by default; since 1.4.0 the operator can run several uvicorn worker processes with `WEB_CONCURRENCY` (`auto` = up to 4, bounded by the container's CPU limit), with shared state such as rate limits held in Redis. The interactive API docs (Swagger / ReDoc) are on outside production and off when `ENVIRONMENT=production` unless `ENABLE_API_DOCS` is set.
-- **Celery workers.** Long-running work runs on background workers, not in the request path, so the UI stays responsive. Work is queued through Redis to separate worker pools so one kind of work cannot starve another:
-  - a **general** worker (scan orchestration, compliance, threat feeds, syncs), which also serves the `docker_housekeeping` queue for periodic Docker chores such as scanner-image warmup and removing stale scan containers;
-  - a **maintenance** worker (`celery-maintenance-worker`, since 1.4.1) for periodic sweeps, queue heartbeats, notifications, SIEM forwarding, SLA and GRC checks and retention. It has no Docker access, and its own pool means long syncs on the general worker can no longer delay these jobs;
-  - a cloud **scan** worker, a **code** worker (repositories, registries, Kubernetes) and a **long** worker for multi-hour web scans;
-  - a small **docker-control** worker for the short Docker questions an API request waits on (is an image cached, cancel a scan container, lint a Dockerfile, verify a signature);
-  - the beat scheduler. Periodic tasks that run more than once a day expire before their next run, so a backlog cannot build up.
-- **Scanner tools.** Every engine runs at one pinned version, recorded on each run. OWASP ZAP, Nuclei, nmap, testssl.sh, Prowler, Kubescape and the other heavier engines run as **single-use, resource-capped sibling containers** torn down when the scan completes; Trivy, Syft and Grype also ship in the worker image.
-- **Docker socket proxy.** The web backend holds no Docker socket. Workers reach Docker through `docker-socket-proxy`, which forwards only the Docker API calls the platform makes (no exec, build, volume or swarm calls) and refuses container creates that ask for privileged mode, devices, added capabilities, unconfined security profiles or binds of protected host paths. It narrows the Docker API surface; it does not sandbox the workers themselves. Since 1.4.1 scanner containers use Docker bridge networking by default (`SCANNER_DOCKER_NETWORK=bridge`) rather than the host network; an operator can set it back to `host`.
-- **Data stores.** Application data lives in MongoDB, partitioned into purpose-specific databases (platform, orchestration, vulnerability, native scans, knowledge base) and always scoped to a team. Large artifacts — raw tool output kept as scan evidence, frozen reports, uploaded evidence — go to mounted volumes or an S3-compatible bucket.
-- **Backups.** A `backup` service takes scheduled MongoDB backups (every 24 hours and kept 14 days by default), encrypts them to the operator's `age` public key — it refuses to back up unencrypted unless explicitly allowed — and periodically restore-verifies the newest archive. See [Deployment & Operations](./on-premises/deployment.md).
-- **External systems.** Cloud provider APIs are accessed with **read-only** credentials; integrations ingest or push data; the LLM provider is called only when AI features are enabled.
-
-## How a scan executes
-
-A scan is tracked as a `ScanRun` that fans out into `SubJobs`, which the workers execute in parallel and then normalize into findings.
+## How it fits together
 
 ```mermaid
 flowchart LR
-  A["Initiate scan<br/>(UI · schedule · CI/CD)"] --> B["ScanRun created<br/>(tracked, team-scoped)"]
-  B --> C["Fan out into SubJobs<br/>(e.g. per AWS region)"]
-  C --> D["Workers execute<br/>each tool in a container"]
-  D --> E["Normalize<br/>one canonical finding model"]
-  E --> F["Deduplicate and reconcile<br/>(stable fingerprints)"]
-  F --> G[("Unified findings +<br/>asset · risk · compliance")]
-  G --> H["Dashboards · Risk Register ·<br/>Compliance · Alerts · Reports"]
+  subgraph S["Your environment"]
+    CL["Cloud accounts"]
+    CO["Code repositories"]
+    CT["Container images<br/>& Kubernetes"]
+    WEB["Web apps, APIs<br/>& networks"]
+    EP["Endpoints<br/>& connected tools"]
+  end
+
+  C["Collect<br/>read-only access,<br/>authorized scans, imports"]
+  A["Analyze<br/>misconfigurations, vulnerabilities,<br/>secrets, exposure"]
+  R["Correlate<br/>one finding per issue,<br/>linked to assets and controls"]
+  P["Prioritize<br/>severity, exploitation,<br/>exposure, business context"]
+
+  subgraph V["Present"]
+    D["Dashboards"]
+    T["Triage & remediation"]
+    G["Risk & compliance"]
+    X["Reports, alerts<br/>& tickets"]
+  end
+
+  CL --> C
+  CO --> C
+  CT --> C
+  WEB --> C
+  EP --> C
+  C --> A --> R --> P
+  P --> D
+  P --> T
+  P --> G
+  P --> X
+```
+
+| Stage | What happens | What you control |
+|---|---|---|
+| **Collect** | The platform reads configuration, code, images and telemetry with the read-only access you grant, runs the web, API and network scans you authorize, and imports results from the tools you connect. | Which accounts, repositories, clusters and targets are connected, and when scans run |
+| **Analyze** | Each source is checked for misconfigurations, known vulnerabilities, exposed secrets and policy violations. | Scan profiles, exclusions, custom rules and policies |
+| **Correlate** | Results become one kind of finding on one severity scale. Repeats of the same issue are merged and linked to the asset, control and risk they affect. | Ownership, environments and business context |
+| **Prioritize** | Findings are ranked by severity, known exploitation, exploit likelihood, exposure and the importance of the asset. | Triage decisions, exceptions and SLAs |
+| **Present** | Dashboards, triage queues, the risk register, compliance status, alerts and reports all read the same findings. | Roles, notifications, schedules and integrations |
+
+You use the platform through the **web app**, the **[REST API](./api-reference/index.md)** or your **[CI/CD pipeline](./cli-and-cicd.md)**. Long scans run in the background, so the web app stays responsive while they work.
+
+## How a scan runs
+
+```mermaid
+flowchart LR
+  A["Start<br/>by hand, schedule or CI/CD"] --> B["Check<br/>permission and authorization"]
+  B --> C["Collect and analyze<br/>the targets in scope"]
+  C --> D["Correlate<br/>with earlier results"]
+  D --> E["Prioritize"]
+  E --> F["Present<br/>findings, alerts, reports"]
 ```
 
 Key properties:
 
-- **Credentials are decrypted only inside the worker**, for the duration of the scan.
-- **Findings are normalized** to one severity scale and shape regardless of which tool produced them, then **deduplicated** with stable fingerprints so re-scans update rather than duplicate.
-- **Each run records what produced it** (provenance): the tool, engine and pinned version, settings, a redacted command line, exit code and UTC start and end times; for web, API and network scans the tool's raw output is kept with its SHA-256. Cloud, Kubernetes, container and code runs freeze their findings or report at completion, so a past run can be reported on and compared with another run later.
-- **Exports are fingerprinted.** Issued reports carry a SHA-256 digest, are kept byte-for-byte, and can be checked later against what the platform issued.
-- Terminal states are **Completed**, **Partial** (some jobs failed — usable but incomplete), **Failed**, or **Cancelled**. See [How Cloud Scans Run](./cloud-security/scan-orchestration.md).
+- **Credentials are decrypted only for the scan that needs them**, and only while it runs.
+- **Re-scans update findings rather than duplicate them.** An issue keeps its history and your triage decision from one scan to the next.
+- **Each run records what produced it**: the scanner and version, settings, and UTC start and end times. Web, API and network scans also keep the raw output with its SHA-256. Cloud, Kubernetes, container and code runs freeze their findings or report at completion, so a past run can be reported on and compared with another run later.
+- **Exports are fingerprinted.** Issued reports carry a SHA-256 digest and can be checked later against what the platform issued.
+- Terminal states are **Completed**, **Partial** (some parts failed: usable but incomplete), **Failed**, or **Cancelled**. See [How Cloud Scans Run](./cloud-security/scan-orchestration.md).
+
+## Where your data lives
+
+- **Findings, assets and settings** are stored in the platform's database and always scoped to a team.
+- **Larger files**, such as raw scan output kept as evidence, frozen reports and uploaded evidence, are stored on the deployment's file storage or in an S3-compatible bucket.
+- **Backups** on an on-premises install are scheduled, encrypted to a key you hold, and periodically restored as a test. See [Deployment & Operations](./on-premises/deployment.md).
+- **External services** are called only for the features that need them. AI providers are called only when AI features are enabled. The full list for an on-premises install is in [What needs outbound access](./on-premises/deployment.md#what-needs-outbound-access).
 
 ## Deployment models
 
@@ -95,9 +95,7 @@ The same platform runs either as a managed service or entirely inside your envir
 | **Internal network reach** | — | Internal hosts, private apps / APIs (once `ALLOW_PRIVATE_SCAN_TARGETS` is set), [Wazuh](./on-premises/wazuh-integration.md), Greenbone / OpenVAS |
 | **AI features** | Call the external LLM provider (optional) | Call the external LLM provider (optional) — or **disable** them; see [AI Data & Privacy](./ai-threat-intelligence/ai-data-privacy.md) |
 
-The agentic-fix services are `agent-launcher`, `agent-sandbox`, `agent-egress` and `celery-fix-worker`. The repository also contains a `docker-compose.demo.yml` overlay that runs the same images as a read-only public demo with sample data (`DEMO_MODE=true`). It is for Offload's demo server, not for customer installs; with `DEMO_MODE` unset, nothing in the platform changes.
-
-For internal-network coverage, ingestion and the on-prem architecture, see **[On-Premises](./on-premises/index.mdx)**.
+For internal-network coverage and on-premises ingestion, see **[On-Premises](./on-premises/index.mdx)**.
 
 :::note[Scanning is read-only; writes are separate]
 Across both models, cloud, registry, cluster and code scans only **read** your environment using the read-only credentials you provide. Web, API and network scans send test traffic to their targets. Writes are separate capabilities, each off by default or approval-gated: the Auto-Fix Engine (approved actions, simulated until an operator sets `REMEDIATION_LIVE_EXECUTE=true`), fix pull requests (a branch and a PR, never a merge; agent-written ones also need `AGENTIC_FIX_ENABLED` and run in a disposable sandbox whose only network exit is an egress proxy), pull request comments and checks, tickets in Jira or GitHub / GitLab, and OpenVAS tasks in Greenbone. The full list, with permissions and approval gates, is in [What Offload Reads, Tests and Changes](./what-offload-changes.md).

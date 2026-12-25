@@ -92,11 +92,11 @@ Pick **one** path. Each step notes what success looks like and how to confirm it
 #### Path B: scan a website you are authorized to test
 
 1. Open **Core Security → Scanning → New scan**.
-2. In **Assessment Type**, choose **Security Headers Check (shcheck)**. It needs only a URL and finishes in seconds.
+2. In **Assessment Type**, choose **Security Headers Check**. It needs only a URL and finishes in seconds.
 3. Enter the **Target URL**, for example `https://app.example.com`, and launch the scan.
 4. The run opens under **Targeted runs**, where it shows as running and then completed.
 
-For a broader first look, choose **Nuclei Vulnerability Scan** with the **Quick** profile instead (1–2 minutes, critical and high templates). Nuclei actively probes the target, so the form asks you to tick **I am authorized to test this target** and keeps the launch button disabled until you do; the attestation is recorded with your name and the time. A full **App Scan** takes longer and is covered in [App Scan](./security-scanning/app-scan.md).
+For a broader first look, choose the template-based **Vulnerability Scan** with the **Quick** profile instead (1–2 minutes, critical and high templates). It actively probes the target, so the form asks you to tick **I am authorized to test this target** and keeps the launch button disabled until you do; the attestation is recorded with your name and the time. A full **App Scan** takes longer and is covered in [App Scan](./security-scanning/app-scan.md).
 
 **Expected result:** the run reaches **Completed** with a finding count. Open it from **Targeted runs** to see what ran (tool, version, settings) and its findings — see [Reading a result](./security-scanning/native-scans.md#reading-a-result).
 

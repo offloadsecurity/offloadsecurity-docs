@@ -19,7 +19,7 @@ Both. The managed platform is the default; regulated customers can run the full 
 AWS, Google Cloud, and Azure — with read-only access wherever the provider supports it. Depth varies by provider: GCP can be onboarded by organization or folder, while AWS accounts and Azure subscriptions are connected one at a time (bulk scans, tests and deletes then work across them). See [Cloud Security](./cloud-security/index.md) and [permissions](./cloud-security/permissions.md).
 
 **Can we keep our existing scanners and tools?**
-Mostly by not needing them: the platform runs Prowler, Trivy, Grype, Syft, ZAP, Nuclei, nmap, testssl.sh, Kubescape, Polaris and the code scanners (OpenGrep, Bandit, Gitleaks, OSV, Checkov) itself, so their results are native findings. Of the tools you keep, [Wazuh](./on-premises/wazuh-integration.md) syncs agents, alerts and host CVEs in; [Greenbone OpenVAS](./on-premises/openvas-scanning.md) results are imported into Vulnerability Management; code scanners that export SARIF 2.1.0 can be imported in Code Command Center; SonarQube and Jenkins contribute summaries; Jira works two-way. The [Integration Catalog](./integrations/third-party.md) says, per tool, what flows.
+Mostly by not needing them: the platform runs cloud, code, container, Kubernetes, web, API and network scans itself, so those results arrive as findings with nothing to connect. Of the tools you keep, [Wazuh](./on-premises/wazuh-integration.md) syncs agents, alerts and host CVEs in; [Greenbone OpenVAS](./on-premises/openvas-scanning.md) results are imported into Vulnerability Management; code scanners that export SARIF 2.1.0 can be imported in Code Command Center; SonarQube and Jenkins contribute summaries; Jira works two-way. The [Integration Catalog](./integrations/third-party.md) says, per tool, what flows.
 
 **How are findings prioritized?**
 Severity is normalized across sources, then enriched with exploit intelligence — findings on the **CISA KEV** list or with high **EPSS** scores are flagged so actively-exploited issues rise to the top — and with exposure, environment and asset context, including internet exposure of container and Kubernetes workloads. Critical findings can auto-promote into the [Risk Register](./vulnerability-risk/risk-management/index.md).
@@ -33,7 +33,7 @@ Scanning is read-only. Remediation guidance — including AI suggestions — is 
 Team-scoped tenant isolation, credentials encrypted at rest under deployment-held keys, hashed session tokens and API keys, optional MFA and SSO, signed webhooks, rate-limited APIs, and a tamper-evident, hash-chained audit trail. The full picture is on [Trust & Security](./trust-and-security.md).
 
 **How are our cloud credentials stored?**
-Encrypted at rest (Fernet — AES-128-CBC with HMAC) under a key the deployment holds; decrypted only at the moment a scan runs; never returned by the API once saved. See [Trust & Security](./trust-and-security.md#credentials--secrets-handling).
+Encrypted at rest (AES-128-CBC with HMAC-SHA256) under a key the deployment holds; decrypted only at the moment a scan runs; never returned by the API once saved. See [Trust & Security](./trust-and-security.md#credentials--secrets-handling).
 
 **What do AI features see?**
 Only data your team already has access to — finding and asset details, and for some features code snippets around a finding or the text of documents you uploaded to the Knowledge Base — and nothing tenant-derived is stored in shared caches. A team can configure its own provider (Anthropic, OpenAI or Google) and key, or use the deployment-wide key the operator set; with neither, the AI features are off and everything else works. See [how AI handles your data](./trust-and-security.md#how-ai-features-handle-your-data).
@@ -50,7 +50,7 @@ Not today — six fixed roles per team (Admin, Security Manager, Security Analys
 The deployment operator configures OIDC (Okta, Entra ID, Google Workspace, Keycloak, Auth0…) and can enforce it; see [Signing In & Sessions](./authentication/session-management.md).
 
 **What runs on our side in an on-premises install?**
-A Docker Compose stack of prebuilt images on a host you own — API, web front end, several Celery worker pools, the beat scheduler, MongoDB, Redis, a Docker socket proxy for the scanner containers, and an encrypted backup service. The agentic-fix services start only if you enable their Compose profile. See [Deployment & Operations](./on-premises/deployment.md) and [Architecture](./architecture.md).
+A Docker Compose stack of prebuilt images on a host you own: the API and web front end, background workers and scheduler, a data store and cache, and an encrypted backup service. The agentic-fix services start only if you enable their Compose profile. See [Deployment & Operations](./on-premises/deployment.md) and [Architecture](./architecture.md).
 
 ## Compliance
 

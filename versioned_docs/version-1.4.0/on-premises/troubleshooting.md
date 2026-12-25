@@ -19,13 +19,13 @@ Scanner containers use the host's resolver. Make the host resolve internal names
 A private CA is a TLS *finding*, not a scan failure, for web and TLS assessments. For integrations and mail, set `INTEGRATION_VERIFY_SSL` / `SMTP_CA_CERT` or paste the CA into the tool's `ca_cert` field.
 
 **Scans queue forever / "no worker".**
-The queue worker for that scan type is down or cannot reach Redis. Check `docker compose -f docker-compose.client.yml ps` for `celery-worker` (scan orchestration, native scans, syncs), `celery-scan-worker` (cloud scans, discovery), `celery-code-worker` (code, Kubernetes, container images) and `celery-long-worker` (App Scan / DAST and other long scans); logs with `docker compose -f docker-compose.client.yml logs --tail 200 <service>`. Stuck runs are reaped by the fleet-health sweeps and re-queued.
+The queue worker for that scan type is down or cannot reach the cache. Check `docker compose -f docker-compose.client.yml ps` for `celery-worker` (scan coordination, targeted scans, syncs), `celery-scan-worker` (cloud scans, discovery), `celery-code-worker` (code, Kubernetes, container images) and `celery-long-worker` (App Scan / DAST and other long scans); logs with `docker compose -f docker-compose.client.yml logs --tail 200 <service>`. Stuck runs are recovered automatically.
 
 **Every Docker-backed scan fails; `docker-socket-proxy` restarts in a loop or is unhealthy.**
 The workers reach Docker only through `docker-socket-proxy`. Check, in order: `DOCKER_GID` in `.env` matches `stat -c '%g' /var/run/docker.sock` (the default 996 is often wrong); `deployment/docker-socket-proxy/haproxy.cfg` exists next to the compose file and is world-readable (`chmod 644`); on SELinux hosts it carries `container_file_t`. Then `docker compose -f docker-compose.client.yml up -d --force-recreate docker-socket-proxy`.
 
 **A scan is refused with a Docker API error after an upgrade.**
-The release changed the proxy allowlist but the proxy still runs the old one — HAProxy reads `haproxy.cfg` only at start. Recreate it with `--force-recreate docker-socket-proxy`.
+The release changed the proxy allowlist but the proxy still runs the old one — it reads its configuration file only at start. Recreate it with `--force-recreate docker-socket-proxy`.
 
 ## Wazuh and OpenVAS
 
@@ -55,7 +55,7 @@ It appears once a Wazuh connection exists for the *active* team. Connect Wazuh, 
 
 ## Egress, proxies and air gaps
 
-**Threat feeds stay *degraded*; Trivy / Grype say the database is old.**
+**Threat feeds stay *degraded*; container scans say the vulnerability database is old.**
 Both need outbound HTTPS from the worker containers. Behind a proxy, set `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` in the compose environment for the backend and workers. Without egress, import indicators via STIX and mirror the vulnerability databases into an internal registry on your own schedule.
 
 **`docker compose pull` cannot reach `ghcr.io`.**
@@ -84,7 +84,7 @@ Stored credentials are encrypted under `CLOUD_ENCRYPTION_KEY` / `INTEGRATION_ENC
 The wizard's generated keys were never pasted into the host `.env`, or the stack was not recreated afterwards. Add the `KEY=value` lines and run `docker compose -f docker-compose.client.yml up -d` (`restart` does not re-read `.env`).
 
 **The backend logs `LEGACY SECRET STORAGE` at CRITICAL on every start.**
-Root keys still exist only in MongoDB from an older setup wizard. Move them out with `scripts.remove_db_persisted_setup_secrets` — see [Keep keys out of the database](./deployment.md#keep-keys-out-of-the-database).
+Root keys still exist only in the database from an older setup wizard. Move them out with `scripts.remove_db_persisted_setup_secrets` — see [Keep keys out of the database](./deployment.md#keep-keys-out-of-the-database).
 
 **The `backup` service logs a failure and `/api/health/status` shows backup `failing` or `never_run`.**
 Usually `BACKUP_AGE_RECIPIENT` is not set: the service refuses to write unencrypted backups. Set it to your age public key and run `docker compose -f docker-compose.client.yml up -d backup`; check with `docker compose -f docker-compose.client.yml logs backup`.
@@ -92,7 +92,7 @@ Usually `BACKUP_AGE_RECIPIENT` is not set: the service refuses to write unencryp
 **Data disappears sooner than the documented retention.**
 Old `*_RETENTION_DAYS=90|180|365` lines from an earlier `.env.example` override the 1.4.0 defaults. Remove them and recreate the stack; `GET /api/scan-retention/policies` lists any value still below its default under `overrides_below_promise`.
 
-**MongoDB is using more memory than the host has.**
+**The database is using more memory than the host has.**
 `MONGO_MEM_LIMIT` (6 GB) and `MONGO_WT_CACHE_GB` (3) are defaults for a 16 GB host; lower both together on smaller hosts.
 
 **An upgrade left a scan mid-run.**
@@ -110,10 +110,10 @@ The platform itself, yes — images loaded from an internal registry, no LLM pro
 No. Fix first shows which package upgrade resolves which CVEs and the command to run; applying it is done on the host or through your own patch tooling.
 
 **What sizes should I plan?**
-4 vCPU / 16 GB / 100 GB serves a team scanning a handful of accounts, a few clusters and a few hundred images comfortably; container-image and DAST volume drives memory on the workers, and MongoDB grows with retention (`*_RETENTION_DAYS`, 730 days for scans and findings by default) and with local backups when no backup bucket is set.
+4 vCPU / 16 GB / 100 GB serves a team scanning a handful of accounts, a few clusters and a few hundred images comfortably; container-image and DAST volume drives memory on the workers, and the database grows with retention (`*_RETENTION_DAYS`, 730 days for scans and findings by default) and with local backups when no backup bucket is set.
 
 **Is high availability supported?**
-The compose stack is single-host. For HA, run MongoDB and Redis as external managed or replicated services (`MONGO_URL`, `CELERY_BROKER_URL`) and place the stateless services behind your load balancer; scope it with your implementation team.
+The compose stack is single-host. For HA, run the database and cache as external managed or replicated services (`MONGO_URL`, `CELERY_BROKER_URL`) and place the stateless services behind your load balancer; scope it with your implementation team.
 
 **Does Offload Security see my data for support?**
 No. Support works from logs and exports you choose to share; there is no telemetry channel from your install to Offload Security.

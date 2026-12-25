@@ -40,7 +40,7 @@ The two remaining 1.4.0 known issues, Container Quick Scan and Docker Hub regist
 - **Logging:** the default log level is `ERROR`, set by `LOG_LEVEL` in `.env`. Failures and tracebacks stay visible.
 - **App Scan:** starting a scan that is already running against the same target with the same settings returns the running scan (HTTP 200) instead of a duplicate.
 - **IaC:** Dockerfile variants such as `Dockerfile-prod`, `Containerfile` and `*.tofu` files are assessed.
-- **Docker socket proxy:** privileged container creates are refused.
+- **Docker proxy:** privileged container creates are refused.
 - **Accessibility:** WCAG AA color contrast across every dashboard section, in light and dark.
 - Fixes from the 1 November end-to-end test across sign-in, scans, counts and the UI.
 

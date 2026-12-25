@@ -3,7 +3,7 @@ slug: "/security-scanning/kubernetes-security"
 title: "Kubernetes Security"
 sidebar_label: "Kubernetes Security"
 sidebar_position: 5
-description: "Onboard EKS, GKE, AKS and other clusters read-only, scan them with Trivy, Polaris and Kubescape, triage findings mapped to MITRE ATT&CK, and keep frozen CIS, NIST, PCI DSS and SOC 2 reports per scan."
+description: "Onboard EKS, GKE, AKS and other clusters read-only, scan them for misconfigurations and framework gaps, triage findings mapped to MITRE ATT&CK, and keep frozen CIS, NIST, PCI DSS and SOC 2 reports per scan."
 ---
 
 # Kubernetes Security
@@ -20,7 +20,7 @@ Kubernetes Security assesses your clusters for risky workloads, over-permissive 
 | --- | --- |
 | **Read-only onboarding** | The API server, token and CA printed by the RBAC script, a self-contained kubeconfig, or for GKE a service-account key. Kubeconfigs that would run commands or read host files are refused. Managed clusters found on connected cloud accounts are listed as **Discovered — not connected** and connected in one click. |
 | **Least-privilege RBAC profiles** | Generated `ClusterRole` scripts — **Minimal** (no Secrets, no ConfigMaps) or **Extended** (adds ConfigMaps; never Secrets). |
-| **Multi-engine scans** | **Trivy** (workload misconfigurations and image vulnerabilities), **Polaris** (workload best practices) and **Kubescape** (all controls, including NSA-CISA, MITRE and CIS mappings). |
+| **Layered scans** | Workload misconfigurations, workload best practices, and framework controls (including NSA-CISA, MITRE and CIS mappings). |
 | **Honest scope** | Every scan states what it did not assess — CIS control-plane and node sections, failed scanners, denied namespaces — and never counts those as passed. |
 | **Findings with triage** | Severity, affected resource, scanner, remediation; statuses **Open / Resolved / Suppressed / False Positive** that survive re-scans. Workload exposure feeds the triage score. |
 | **Fleet heatmap** | Every cluster by severity plus the MITRE ATT&CK container tactics your findings map to. |
@@ -28,7 +28,7 @@ Kubernetes Security assesses your clusters for risky workloads, over-permissive 
 | **Coverage** | Connected clusters scanned, scheduled, uncovered or stale, plus discovered clusters not yet connected and any discovery source that is missing. |
 
 :::note[What scans do not cover]
-Clusters are scanned remotely through the Kubernetes API. **CIS Kubernetes Benchmark sections 1–4** (control plane, etcd, node and kubelet configuration) need kube-bench running on a node, so they are **not tested** and are reported as *not assessed*. See [Scanning & Findings — What a scan does not cover](./scanning-and-findings.md#not-covered).
+Clusters are scanned remotely through the Kubernetes API. **CIS Kubernetes Benchmark sections 1–4** (control plane, etcd, node and kubelet configuration) need a check running on the node itself, so they are **not tested** and are reported as *not assessed*. See [Scanning & Findings — What a scan does not cover](./scanning-and-findings.md#not-covered).
 :::
 
 ## The workspace
@@ -50,7 +50,7 @@ Clusters are scanned remotely through the Kubernetes API. **CIS Kubernetes Bench
 flowchart LR
     A[Onboard or connect cluster<br/>SA token / kubeconfig / GKE key] --> B[Connectivity test<br/>version · nodes · namespaces · RBAC]
     B --> I[Verify cluster identity]
-    I --> C[Scan<br/>Trivy · Polaris · Kubescape]
+    I --> C[Analyze<br/>misconfigurations · best practices · controls]
     C --> D[Findings<br/>dedup + triage]
     C --> R[Frozen per-scan reports<br/>CIS · NIST · PCI · SOC 2]
     D --> E[Compliance scores]

@@ -70,7 +70,7 @@ Sync is a background job (`GET /api/jobs/{job_id}`); on a large tenant it runs f
 Each change is reported once. If the 4-hourly refresh or a post-scan run already reported it, a manual run finds nothing new; look under **Drift History**. A control's first evaluation is its baseline, not drift. Finding-count regressions are the exception that still compares the last two daily snapshots (00:05 UTC), so they appear the day after.
 
 **Drift never shows anything, for weeks.**
-Drift is read from the compliance audit log of status changes. Check that compliance refreshes are running (the Compliance Engine *Total Syncs* tile and timeline) and that the Celery beat is running. Earlier releases could fail the daily snapshot on an index-name conflict at startup; the current release tolerates it.
+Drift is read from the compliance audit log of status changes. Check that compliance refreshes are running (the Compliance Engine *Total Syncs* tile and timeline) and that the scheduler (`celery-beat` on-premises) is running.
 
 **Alert policy fires but nothing arrives.**
 The policy chooses drifts; delivery uses the channels configured under [Notifications](../integrations/notifications.md). Confirm the channel is enabled and its test passes, and that the drift's severity meets the policy's minimum (expired evidence is *medium*). Slack and Microsoft Teams are skipped when no webhook is connected under Integrations, and the team's notification settings (a muted category, a channel switched off, a personal opt-out) can remove a channel or recipient. A policy or channel that fails is logged as a warning in the backend logs, with the recipients who missed the alert. See [Delivery outcome](./drift-detection.md#delivery-outcome).
@@ -90,7 +90,7 @@ Scan evidence only lands on the controls the scanners map to. **Collect All Evid
 The framework has no controls with linked evidence, or the framework key is wrong — use the SCF keys (`iso_27001`, `soc2`, `pci_dss_4`, `nist_csf_2`, `cis_v8`, `hipaa`, `gdpr`, …) as shown in `GET /api/common-controls/frameworks`.
 
 **Evidence is linked to a control but the status or score does not change.**
-The item earns no credit. The Evidence Hub labels the reason: a failing check (a gap), a pass through a derived mapping (Wazuh, Kubernetes and unreviewed Prowler mappings never earn credit), not yet approved in the review queue, superseded, or expired. See [Evidence Hub → What earns credit](./evidence-hub.md#what-earns-credit).
+The item earns no credit. The Evidence Hub labels the reason: a failing check (a gap), a pass through a derived mapping (Wazuh, Kubernetes and unreviewed cloud mappings never earn credit), not yet approved in the review queue, superseded, or expired. See [Evidence Hub → What earns credit](./evidence-hub.md#what-earns-credit).
 
 **API evidence shows nothing for a GCP or Azure account.**
 The tab lists any provider without API evidence and why. A resource type with no resources is *not evaluated*; permission denied or a disabled API is a collection error. Grant the read-only permissions for the account and collect again.
