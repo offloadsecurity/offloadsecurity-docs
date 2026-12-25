@@ -10,16 +10,16 @@ description: "Fix the common problems across web, code, container and Kubernetes
 ## Web, API & host scans
 
 **The scan stays `running` far longer than its profile says.**
-Comprehensive ZAP and Nuclei scans of large applications can take longer than the estimate, but a scan that shows no progress for over an hour is usually a target that stopped responding or blocks the scanner. Check the target from the platform's network, then **Rescan** with a *Standard* profile, or run an App Scan with the **Gentle** resource mode.
+Comprehensive web and template-based scans of large applications can take longer than the estimate, but a scan that shows no progress for over an hour is usually a target that stopped responding or blocks the scanner. Check the target from the platform's network, then **Rescan** with a *Standard* profile, or run an App Scan with the **Gentle** resource mode.
 
 **Submit is greyed out in the launcher.**
-App Scan, ZAP, Nuclei, Nmap and testssl.sh runs need the **I am authorized to test this target** box ticked under **Authorization & scope**.
+App Scan, web, template-based, network and TLS runs need the **I am authorized to test this target** box ticked under **Authorization & scope**.
 
 **API or CI calls fail with 400 "confirm you are authorized to test these targets".**
 The deployment sets `SCAN_REQUIRE_AUTHORIZATION=true`. Send an `engagement` object with `"attested": true` ([Scanning API](./api.md#web-api--host-scans)). A `valid_until` in the past is also refused.
 
 **"Target refused" for an internal host or range.**
-Private (RFC 1918) targets need `ALLOW_PRIVATE_SCAN_TARGETS=true` on the deployment; loopback, link-local and cloud-metadata addresses are always refused. An Nmap range larger than `SCAN_MAX_NETWORK_HOSTS` (default 4,096 addresses) is refused too.
+Private (RFC 1918) targets need `ALLOW_PRIVATE_SCAN_TARGETS=true` on the deployment; loopback, link-local and cloud-metadata addresses are always refused. A network range larger than `SCAN_MAX_NETWORK_HOSTS` (default 4,096 addresses) is refused too.
 
 **Rescan is refused.**
 The run's authorized window (**Authorized until**) has ended. Start a new scan with a fresh attestation.
@@ -31,12 +31,12 @@ The pre-scan login check failed; the failure card names the reason. For OAuth2, 
 It is offered only when the deployment sets `DAST_BROWSER_AUTH=true`.
 
 **The result is suspiciously clean.**
-An unauthenticated scan only sees the public surface; run an authenticated App Scan so the tools reach the application. Check the run for a **partial** status or a **Degraded coverage** badge: if ZAP could not run, only built-in HTTP checks ran. For App Scans, check **Session checks during scan** — requests made after a lost session were unauthenticated.
+An unauthenticated scan only sees the public surface; run an authenticated App Scan so the tools reach the application. Check the run for a **partial** status or a **Degraded coverage** badge: if the full web scan could not run, only built-in HTTP checks ran. For App Scans, check **Session checks during scan** — requests made after a lost session were unauthenticated.
 
-**Nmap: "partial — no host responded".**
+**Network discovery: "partial — no host responded".**
 The hosts drop ping probes, so nothing was port-scanned. Tick **Skip host discovery (-Pn)** and rescan.
 
-**Nmap UDP is refused, or the run says "OS detection skipped".**
+**A UDP scan is refused, or the run says "OS detection skipped".**
 Both need raw sockets, which the Docker scanner engine has and an unprivileged local engine does not.
 
 **Findings I fixed still show.**
@@ -57,7 +57,7 @@ By design — they live on Cloud Security → [Cloud Scans](../cloud-security/sc
 The token expired, was revoked, or lacks read access to the organization. Reconnect under Automation → Git Connections with a fresh token that has repository read scope (and SSO authorization if your organization enforces it).
 
 **The scan finished `completed_with_errors`.**
-One engine could not run — most often a missing lockfile for SCA, a language OpenGrep has no rules for, or a build artifact that is not a supported type. Open the report: the tools that ran are complete; the failing tool's error is shown. Re-run after fixing the input.
+One engine could not run — most often a missing lockfile for SCA, a language the static analysis has no rules for, or a build artifact that is not a supported type. Open the report: the tools that ran are complete; the failing tool's error is shown. Re-run after fixing the input.
 
 **Far fewer dependency findings than expected.**
 SCA resolves dependencies from **manifests and lockfiles** (such as `package-lock.json`, `yarn.lock`, `requirements.txt`, `poetry.lock`, `go.sum`, `pom.xml`). Repositories without them cannot be resolved precisely; commit the lockfile or upload an SBOM under SBOM & Licenses.
@@ -123,7 +123,7 @@ Suppressions persist across scans; what returns is a **new** finding on a differ
 Web, API, network and WAF tests **send traffic**. Active scans submit payloads, and an authenticated scan acts as its account, so they can create, change or delete data the application lets that account touch; App Scan's state-changing API probes are off unless you opt in. Use staging and a test account for comprehensive active scans. Code, image and cluster scans are read-only. The only write actions are explicit: **Fix PR** (opens a pull request) and the CI gate's exit code.
 
 **Where do the engines run?**
-Inside the platform's own workers — Trivy, Grype, Syft, OpenGrep, Bandit, Gitleaks, Checkov, Polaris, Kubescape, ZAP, Nuclei, Nmap and testssl.sh ship with it. ZAP, Nuclei (and its template release), testssl.sh and Nmap run from pinned image versions recorded on every run. Your code and images are scanned locally. Data leaves the platform only for lookups you enable or configure — for example deps.dev license enrichment (package names and versions) — and for AI features, which send finding details and, for code, snippets to the AI provider your team configures.
+On the platform's own infrastructure: Offload's for SaaS, your host for on-premises. Scanner versions are fixed per release and recorded on every run. Your code and images are scanned there. Data leaves the platform only for lookups you enable or configure — for example deps.dev license enrichment (package names and versions) — and for AI features, which send finding details and, for code, snippets to the AI provider your team configures. The full list is in [What needs outbound access](../on-premises/deployment.md#what-needs-outbound-access).
 
 **How long are results kept?**
 Per the retention policy under [Scan Management](./scan-management.md#result-retention); findings with triage decisions and their history are kept with the finding.

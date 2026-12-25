@@ -33,7 +33,7 @@ flowchart LR
     X --> SR[Scheduled reports<br/>weekly · monthly · quarterly → PDF + email]
     M --> AI[AI assistance<br/>assistant · explain · summarise · auto-fill]
     C[(LLM provider<br/>Anthropic · OpenAI · Google — per team, encrypted)] -.-> AI
-    K[(Platform knowledge cache<br/>zero-token answers)] -.-> AI
+    K[(Built-in platform answers<br/>no AI provider needed)] -.-> AI
 ```
 
 Three properties hold everywhere:

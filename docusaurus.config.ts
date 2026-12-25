@@ -133,6 +133,7 @@ const config: Config = {
     'docusaurus-plugin-image-zoom',
     // Writes /llms.txt — a page index for AI assistants and answer engines.
     './src/plugins/llms-txt.js',
+    './src/plugins/moved-pages.js',
   ],
 
   themes: [

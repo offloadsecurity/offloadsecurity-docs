@@ -42,7 +42,7 @@ The reason to run one platform instead of six tools is not the dashboard; it is 
 
 ## Data residency
 
-On an on-premises install every store above is yours: MongoDB and Redis on your host, evidence and reports in your object storage, scanners on your network. Nothing about your findings leaves unless you configure an outbound destination — a Slack channel, a Jira project, a webhook, an LLM provider — and those are per-team choices you can see in [Integrations](../integrations/index.md). The feeds and vulnerability databases the platform *pulls* carry nothing about you.
+On an on-premises install every store above is yours: the database and cache on your host, evidence and reports in your object storage, scanners on your network. Nothing about your findings leaves unless you configure an outbound destination — a Slack channel, a Jira project, a webhook, an LLM provider — and those are per-team choices you can see in [Integrations](../integrations/index.md). The feeds and vulnerability databases the platform *pulls* carry nothing about you.
 
 ## Related
 

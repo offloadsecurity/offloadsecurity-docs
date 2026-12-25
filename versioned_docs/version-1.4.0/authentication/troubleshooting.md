@@ -105,7 +105,7 @@ The chain has more than 100,000 entries; poll `GET /api/audit-trail/verify/jobs/
 Intended: menu visibility is presentation only. Permissions are what stop an action; use roles for that.
 
 **`/api/docs` returns 404.**
-Swagger and ReDoc are off when `ENVIRONMENT=production`; the operator enables them with `ENABLE_API_DOCS=true`.
+The interactive reference is off when `ENVIRONMENT=production`; the operator enables them with `ENABLE_API_DOCS=true`.
 
 ## Frequently asked questions
 

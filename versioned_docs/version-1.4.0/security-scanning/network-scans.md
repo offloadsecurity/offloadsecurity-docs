@@ -2,62 +2,62 @@
 title: "Network Scans & VAPT Report"
 sidebar_label: "Network Scans & VAPT"
 sidebar_position: 2.2
-description: "Port-scan hosts and ranges with Nmap — all TCP ports, UDP, -Pn, timing and OS detection — then download the network / infrastructure VAPT report and see which findings the host's Wazuh agent confirms."
+description: "Port-scan hosts and ranges — all TCP ports, UDP, -Pn, timing and OS detection — then download the network / infrastructure VAPT report and see which findings the host's Wazuh agent confirms."
 new_in: 1.4.0
 ---
 
 # Network Scans & VAPT Report
 
-Network testing has three parts in 1.4.0: **Nmap** targeted runs for ports, services and OS, the **Network VAPT report** that combines Nmap with Greenbone OpenVAS results into one auditor-ready deliverable, and a **host-side verdict** from the Wazuh agent on the same machine. This page covers all three.
+Network testing has three parts in 1.4.0: **Network Discovery** runs for ports, services and OS, the **Network VAPT report** that combines network discovery with Greenbone OpenVAS results into one auditor-ready deliverable, and a **host-side verdict** from the Wazuh agent on the same machine. This page covers all three.
 
 ## Before you begin
 
-- The **Run Scans** permission to start Nmap runs.
+- The **Run Scans** permission to start network discovery runs.
 - Authorization to test the hosts. The launcher records your attestation, the environment and any excluded hosts ([Engagement & Evidence](./scan-evidence.md)).
 - Private (RFC 1918) addresses are refused unless the deployment sets `ALLOW_PRIVATE_SCAN_TARGETS=true`; loopback, link-local and cloud-metadata addresses are always refused. One run may cover at most `SCAN_MAX_NETWORK_HOSTS` addresses (default 4,096, a /20).
 - For vulnerability findings in the VAPT report: a Greenbone OpenVAS connection ([OpenVAS scanning](../on-premises/openvas-scanning.md)). For host-side verdicts: a Wazuh connection ([Wazuh](../integrations/wazuh.md)).
 
-## Run an Nmap scan
+## Run a network discovery scan
 
-1. **Scanning** → **New scan** → **Network Discovery (Nmap)**.
+1. **Scanning** → **New scan** → **Network Discovery**.
 2. Enter a hostname, an IP address or a CIDR range (`192.168.1.0/24`).
 3. Choose the profile:
 
-   | Profile | What Nmap does |
+   | Profile | What it does |
    | --- | --- |
    | **Ping Sweep** | Host discovery only |
    | **Port Scan** | Top 1,000 TCP ports |
    | **Service Detection** | Top 1,000 TCP ports with service and version detection |
    | **Full TCP** | All 65,535 TCP ports with service detection |
-   | **UDP** | Top 100 UDP ports (Docker scanner engine only) |
-   | **Comprehensive** | Services and default scripts; OS detection with the Docker scanner engine |
+   | **UDP** | Top 100 UDP ports (where the scanner has raw network access) |
+   | **Comprehensive** | Services and default scripts; OS detection where the scanner has raw network access |
    | **Vulnerability Scan** | `vuln` scripts against the top 1,000 TCP ports |
 
-4. Optionally tick **Skip host discovery (-Pn)** for hosts that drop ping probes, and choose a **Timing**: nmap default, **Polite (-T2)** for fragile targets, **Normal (-T3)**, or **Aggressive (-T4)** for fast networks.
-5. Under **Authorization & scope**, attest, set the environment, and list **excluded hosts or CIDRs**, one per line. They are passed to Nmap as `--exclude`.
+4. Optionally tick **Skip host discovery (-Pn)** for hosts that drop ping probes, and choose a **Timing**: the default, **Polite (-T2)** for fragile targets, **Normal (-T3)**, or **Aggressive (-T4)** for fast networks.
+5. Under **Authorization & scope**, attest, set the environment, and list **excluded hosts or CIDRs**, one per line.
 6. **Launch.** The run opens under **Targeted runs**.
 
 **Rescan** repeats the run with the same profile, `-Pn`, timing and exclusions.
 
 ### What the result tells you honestly
 
-- **OS detection** needs raw sockets. The Docker scanner engine has them; a run on an unprivileged local engine records **Not done: OS detection skipped** in the run detail instead of implying it ran.
-- **UDP** on an unprivileged engine is refused before it starts, with a message, rather than failing inside Nmap.
+- **OS detection** needs raw network access, which the standard installation has. A run without it records **Not done: OS detection skipped** in the run detail instead of implying it ran.
+- **UDP** on an unprivileged engine is refused before it starts, with a message.
 - If **no host answered discovery**, the run is **partial** ("nothing was port-scanned"), not "0 open ports", and the reason suggests re-running with `-Pn`.
-- If Nmap **times out**, the hosts it finished are kept and the run is **partial**. The run records hosts up, down and total.
-- The run detail shows the Nmap version and options that ran and links to the kept raw output (XML and normal output).
+- If the scan **times out**, the hosts it finished are kept and the run is **partial**. The run records hosts up, down and total.
+- The run detail shows the scanner version and options that ran and links to the kept raw output (XML and normal output).
 
 ## Network VAPT report
 
 **Where:** left navigation → **Audit Reports** → **Network VAPT report** → **VAPT report (PDF)** or **VAPT report (Word)**.
 
-The report is built when you download it, from the **latest Greenbone OpenVAS report of each task** and the **latest Nmap scan of each target**. It contains:
+The report is built when you download it, from the **latest Greenbone OpenVAS report of each task** and the **latest network discovery scan of each target**. It contains:
 
 | Section | Content |
 | --- | --- |
-| 1. Scope and methodology | Targets, test windows, tools and versions (Nmap from the run's provenance; the OpenVAS version is shown as not recorded), the Greenbone result filter, per-host authenticated coverage where recorded |
+| 1. Scope and methodology | Targets, test windows, tools and versions (network discovery from the run's record; the OpenVAS version is shown as not recorded), the Greenbone result filter, per-host authenticated coverage where recorded |
 | 2. Summary of the assessment | Executive summary, severity distribution, KEV / EPSS view, top findings |
-| 3. Risk-rated findings | One entry per check (Greenbone NVT or Nmap script) with every affected host, CVSS, evidence, remediation, retest status and the Wazuh verdict |
+| 3. Risk-rated findings | One entry per check (Greenbone or network discovery) with every affected host, CVSS, evidence, remediation, retest status and the Wazuh verdict |
 | 4. Retest status | Findings closed on retest, findings whose scan task was removed (reported as not retested, never as fixed), and analyst decisions from the last 90 days |
 | Annexures | Host inventory, open ports and services, host-side (Wazuh) correlation |
 | Integrity | Whether every source could be read; a source that could not be read marks the report degraded, never "Complete" |
@@ -65,12 +65,12 @@ The report is built when you download it, from the **latest Greenbone OpenVAS re
 Who can download it: anyone with **View Vulnerabilities**, **View Scans** or **View Assessments** — including auditor and compliance roles. The Wazuh correlation columns and annexure are included only for users who can view integrations. The HTML version is available over the API (`GET /api/export/network-vapt.html`).
 
 :::note[Point in time]
-The report reflects the latest result per OpenVAS task and per Nmap target at the moment you download it. Targets whose latest Nmap run failed are disclosed, and overlapping observations of the same port are folded and counted.
+The report reflects the latest result per OpenVAS task and per network discovery target at the moment you download it. Targets whose latest network discovery run failed are disclosed, and overlapping observations of the same port are folded and counted.
 :::
 
 ## Host-side correlation with Wazuh
 
-A network scanner sees a vulnerable service from outside; it cannot tell whether the package is actually installed. When the same host runs a Wazuh agent, each OpenVAS or Nmap finding gets a **host-side verdict**, computed when you read it:
+A network scanner sees a vulnerable service from outside; it cannot tell whether the package is actually installed. When the same host runs a Wazuh agent, each OpenVAS or network discovery finding gets a **host-side verdict**, computed when you read it:
 
 | Verdict | Meaning |
 | --- | --- |

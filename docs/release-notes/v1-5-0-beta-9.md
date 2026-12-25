@@ -13,7 +13,7 @@ description: "Offload Security 1.5.0-beta.9 (22 December 2026, pre-release): pat
 This beta is for testing, not for production.
 :::
 
-All seven images, including the new `offload-runner`, are tagged `1.5.0-beta.9`. The backend base image is unchanged from 1.5.0-beta.8 (`offload-cspm-backend-base:49ea3dde54ae`), so an install already on beta.8 pulls only the app layers. `/api/health` reports `1.5.0-beta.9`.
+All seven images, including the new `offload-runner`, are tagged `1.5.0-beta.9`. An install already on beta.8 downloads only what changed. `/api/health` reports `1.5.0-beta.9`.
 
 **Ninth beta of the 1.5 line.** Patching can now use the Jenkins you already connected on the Integrations page, and servers can be patched **without Jenkins** through the new **Offload Runner**.
 
@@ -35,8 +35,8 @@ To upgrade an existing install, follow the upgrade steps in [Deployment & Operat
 
 ## Changes
 
-- **Use the Jenkins you already connected** (#2384). Patching → Jenkins offers the Jenkins from the Integrations page: select **Use this Jenkins** and choose the patch job. No API token to enter again, and a token you change on the Integrations page applies to patching too. If that Jenkins is moved to another address or removed, no new build starts and the page says why. A build already in Jenkins keeps its servers reserved until its outcome is known.
-- **Offload Runner** (#2383), under **Infra Command Center → Patching → Offload Runner**. One container inside your network patches servers with Ansible over SSH. It connects out to OffloadSecurity over https and opens no port. The SSH key and inventory stay on that machine. It runs only the patch playbook, only for jobs signed by your OffloadSecurity, and each job at most once. Campaigns, approvals and the canary step are the same as with Jenkins.
+- **Use the Jenkins you already connected**. Patching → Jenkins offers the Jenkins from the Integrations page: select **Use this Jenkins** and choose the patch job. No API token to enter again, and a token you change on the Integrations page applies to patching too. If that Jenkins is moved to another address or removed, no new build starts and the page says why. A build already in Jenkins keeps its servers reserved until its outcome is known.
+- **Offload Runner**, under **Infra Command Center → Patching → Offload Runner**. One container inside your network patches servers with Ansible over SSH. It connects out to OffloadSecurity over https and opens no port. The SSH key and inventory stay on that machine. It runs only the patch playbook, only for jobs signed by your OffloadSecurity, and each job at most once. Campaigns, approvals and the canary step are the same as with Jenkins.
 
 ## Before you use the Offload Runner
 

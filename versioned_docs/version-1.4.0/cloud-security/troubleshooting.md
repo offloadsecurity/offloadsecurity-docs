@@ -42,7 +42,7 @@ Your deployment requires a recorded authorization before a cloud account is scan
 Workers are busy or unavailable. On a self-hosted deployment check that the scan worker containers are running and healthy. Queued scans are picked up in order once a worker is free.
 
 **The scan finished `partial`.**
-A job failed, Prowler reported check errors in a region (for example access denied), or a region returned nothing it could verify. Open the run, or download its [point-in-time report](./point-in-time-reports.md), which lists each region and job that was not tested or incomplete. Fix the cause and re-scan; the successful jobs' results are already in, and nothing was marked fixed for the parts that failed.
+A job failed, some checks returned errors in a region (for example access denied), or a region returned nothing it could verify. Open the run, or download its [point-in-time report](./point-in-time-reports.md), which lists each region and job that was not tested or incomplete. Fix the cause and re-scan; the successful jobs' results are already in, and nothing was marked fixed for the parts that failed.
 
 **The scan finished `failed` immediately.**
 Almost always authentication — the same causes as validation failures above. Run **Test Connection** to confirm.
@@ -51,7 +51,7 @@ Almost always authentication — the same causes as validation failures above. R
 Check the run's **region scope** (printed in its report). The Manage Accounts quick scan of an AWS account with no saved regions covers `us-east-1` only — its button reads *Quick scan (us-east-1)*. Full and incremental scans cover every enabled region unless regions are configured; if the enabled-region lookup failed, the run fell back to 13 common regions and its report says so.
 
 **Some findings disappeared after upgrading to 1.4.0, then came back.**
-Prowler was upgraded from 5.6.0 to 5.44.0, which renamed or split some checks. Findings for a renamed check resolve under the old key and reappear once under the new one. Some permission-limited checks now report *manual* instead of *fail*.
+Release 1.4.0 updated the cloud check set, which renamed or split some checks. Findings for a renamed check resolve under the old key and reappear once under the new one. Some permission-limited checks now report *manual* instead of *fail*.
 
 ## Dashboards and data
 

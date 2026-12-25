@@ -7,7 +7,7 @@ description: "Every Cloud Security workflow over REST — connect accounts, star
 
 # Cloud Security API
 
-Everything on the Cloud Security pages is available over the REST API. This page maps each workflow to its endpoints; the [API Reference](../api-reference/index.md) covers authentication, conventions and full request/response examples, and the live Swagger UI at `https://<your-host>/api/docs` is the exhaustive list.
+Everything on the Cloud Security pages is available over the REST API. This page maps each workflow to its endpoints; the [API Reference](../api-reference/index.md) covers authentication, conventions and full request/response examples, and the interactive reference at `https://<your-host>/api/docs` lists every endpoint.
 
 ```bash
 export OFFLOAD_HOST="https://your-instance.example.com"

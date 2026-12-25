@@ -31,7 +31,7 @@ A policy is a set of rules an image must satisfy. The create form sets **Max Cri
 
 :::warning[Limits of the policy engine in 1.4.0]
 - **Medium counts are not enforced.** The *Production - Strict Security* template stores a `max_medium_vulns` value, but no rule evaluates it.
-- **Require signature is not verified.** The policy engine reads an `is_signed` value from the request; it does not run cosign. The CI gate below always sends `is_signed: false`, so a policy that requires a signature **fails every CI check**. Verify signatures separately with `POST /api/container-security/image/verify-signature` (see [Image Scanning — Other image checks](./image-scanning.md#other-image-checks-api-only)).
+- **Require signature is not verified.** The policy engine reads an `is_signed` value from the request; it does not check the signature itself. The CI gate below always sends `is_signed: false`, so a policy that requires a signature **fails every CI check**. Verify signatures separately with `POST /api/container-security/image/verify-signature` (see [Image Scanning — Other image checks](./image-scanning.md#other-image-checks-api-only)).
 - There is no enable/disable control in the UI; a policy shows **Active** unless it was disabled over the API.
 :::
 
@@ -54,7 +54,7 @@ curl -s -X POST "$OFFLOAD_HOST/api/container-security/cicd/scan-and-validate" \
   }'
 ```
 
-The gate scans the image with **Trivy**. The response carries `scan_results`, `policy_validation` (each rule and whether it passed), `allowed` and an `exit_code` (0 pass, 1 fail) you can return from the step. The gate **fails closed**: when the scan did not complete, the vulnerability counts are unknown and any policy with a vulnerability limit reports a violation. Pair it with the code-side gates in [CI/CD & Automation](../code/ci-cd-and-automation.md).
+The gate scans the image for known vulnerabilities. The response carries `scan_results`, `policy_validation` (each rule and whether it passed), `allowed` and an `exit_code` (0 pass, 1 fail) you can return from the step. The gate **fails closed**: when the scan did not complete, the vulnerability counts are unknown and any policy with a vulnerability limit reports a violation. Pair it with the code-side gates in [CI/CD & Automation](../code/ci-cd-and-automation.md).
 
 ## Registry webhooks
 

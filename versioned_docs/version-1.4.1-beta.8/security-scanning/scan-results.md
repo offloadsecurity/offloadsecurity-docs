@@ -17,7 +17,7 @@ Every targeted run started from **Scanning** — and every such scan sent in fro
 
 - **Tiles** — total scans, total findings, completed and failed counts (App Scan tool runs are not counted here).
 - **Tabs** — **Completed** (includes partial runs), **Running** (refreshes itself every few seconds) and **Failed**, so a scan that errored or was refused is visible instead of silently missing.
-- **Tool Type** filter — ZAP, Nmap, testssl, Nuclei, API security, security headers, API discovery, API deep scan, domain recon and others.
+- **Tool Type** filter — web, network, TLS, template-based, API security, security headers, API discovery, API deep scan, domain recon and others.
 - **Grouped** (default) or **All runs** view.
 
 ### Grouped: the target tree
@@ -34,10 +34,10 @@ Cloud posture scans are listed on their own tab in [Cloud Security](../cloud-sec
 
 Select a run to open it: target, scan type, status and finding count at the top, then:
 
-- **What ran** — tool, engine and pinned version, Nuclei templates release, profile, UTC start and end, anything that was not done (for example OS detection), and links to the tool's kept **raw output** with its SHA-256 ([Engagement & Evidence](./scan-evidence.md)).
+- **What ran** — tool and version, templates release, profile, UTC start and end, anything that was not done (for example OS detection), and links to the tool's kept **raw output** with its SHA-256 ([Engagement & Evidence](./scan-evidence.md)).
 - **Compared with the previous run** — see below.
-- **Findings** — each with severity, what was observed, the recommended fix and the tool's own proof: CVE and CVSS, confidence, where it matched, extracted values, ZAP instances (method, URL, parameter, evidence), references and, where the tool gives one, the **reproducing request**. Network scans show host, port, protocol, state and service; API scans group findings by OWASP API Top 10 category; reconnaissance scans show DNS records, email-security results and exposed services.
-- A **Degraded coverage** badge when a fallback engine ran (for example ZAP's built-in HTTP checks instead of ZAP).
+- **Findings** — each with severity, what was observed, the recommended fix and the tool's own proof: CVE and CVSS, confidence, where it matched, extracted values, affected instances (method, URL, parameter, evidence), references and, where the tool gives one, the **reproducing request**. Network scans show host, port, protocol, state and service; API scans group findings by OWASP API Top 10 category; reconnaissance scans show DNS records, email-security results and exposed services.
+- A **Degraded coverage** badge when a fallback engine ran (for example the built-in HTTP checks instead of the full web scan).
 
 From the detail view you can:
 
@@ -67,7 +67,7 @@ Select a group to list its findings. Caveats are shown when the previous run was
 
 ## Consolidated reports
 
-Select several completed runs — for example the ZAP, Nuclei, testssl.sh and Nmap scans of one application — and choose **Consolidated Report** (or **Generate Report (n)**). Give it a title, pick HTML, PDF or Word, optionally capture **Evidence Screenshots**, and the platform merges them into a single report with one severity roll-up and one remediation list. Large reports are generated in the background and downloaded when ready; the generated file's SHA-256 is stored so it can be [verified later](./scan-evidence.md#fingerprinted-frozen-exports).
+Select several completed runs — for example the web, template-based, TLS and network scans of one application — and choose **Consolidated Report** (or **Generate Report (n)**). Give it a title, pick HTML, PDF or Word, optionally capture **Evidence Screenshots**, and the platform merges them into a single report with one severity roll-up and one remediation list. Large reports are generated in the background and downloaded when ready; the generated file's SHA-256 is stored so it can be [verified later](./scan-evidence.md#fingerprinted-frozen-exports).
 
 ## Where results go next
 

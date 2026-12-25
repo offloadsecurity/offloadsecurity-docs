@@ -35,12 +35,12 @@ At the top of the page, status cards summarize your schedules at a glance: total
 | --- | --- |
 | Cloud Security, Kubernetes | Dispatched to the onboarded accounts or clusters you pick |
 | Application Scan (App Scan) | Dispatched with the same options as a manual App Scan, including OAuth2 authentication |
-| Web Application | Dispatched as a Nuclei URL scan per target URL |
+| Web Application | Runs as a template-based vulnerability scan per target URL |
 | Other scan types in the list (API Security, API Discovery, Domain Recon, Lightweight Scan, SSL/TLS Monitor, code and IaC types) | Dispatched to the targets you enter |
 | **Network** and **Container Registry** | Offered, but every run fails with "not yet implemented" |
 
 :::warning[Network and Container Registry schedules do not run]
-In 1.4.0 the **Network** and **Container Registry** scan types — and the **Weekly Network Scan** and **Weekly Container Audit** templates — are listed but cannot run on a schedule: each run fails as not yet implemented. Run Nmap scans from **Scanning** ([Network Scans](./network-scans.md)), schedule an **App Scan** with the Nmap tool for recurring port coverage of an application, and use registry polling for images ([Container Security](./containers/index.md)).
+In 1.4.0 the **Network** and **Container Registry** scan types — and the **Weekly Network Scan** and **Weekly Container Audit** templates — are listed but cannot run on a schedule: each run fails as not yet implemented. Run network scans from **Scanning** ([Network Scans](./network-scans.md)), schedule an **App Scan** with the network port scan for recurring port coverage of an application, and use registry polling for images ([Container Security](./containers/index.md)).
 :::
 
 ### Create a schedule from a template (quickest)
@@ -116,7 +116,7 @@ Together, these give you two complementary views: the **History** tab tells you 
 
 ## Reviewing scan history
 
-**Scanning → Targeted runs** shows every single-tool run as a **target tree** (target → scan type → runs) by default, with an **All runs** table one click away. Three tabs separate **Completed** (including partial runs), **Running** (refreshes on its own) and **Failed** runs (for example a target refused by the safety checks), so problems aren't hidden. Summary cards show **Total Scans**, **Total Findings**, and counts of **Completed** and **Failed** runs, and you can filter by **Tool Type** (such as ZAP, Nmap, or Nuclei). App Scan assessments are listed separately under **Scanning → Assessments**.
+**Scanning → Targeted runs** shows every single-tool run as a **target tree** (target → scan type → runs) by default, with an **All runs** table one click away. Three tabs separate **Completed** (including partial runs), **Running** (refreshes on its own) and **Failed** runs (for example a target refused by the safety checks), so problems aren't hidden. Summary cards show **Total Scans**, **Total Findings**, and counts of **Completed** and **Failed** runs, and you can filter by **Tool Type** (such as web, network or TLS). App Scan assessments are listed separately under **Scanning → Assessments**.
 
 From a completed run you can:
 

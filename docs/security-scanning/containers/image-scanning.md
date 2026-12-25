@@ -2,7 +2,7 @@
 title: "Image Scanning"
 sidebar_label: "Image Scanning"
 sidebar_position: 2
-description: "Scan images by digest with Syft, Grype and Trivy, read vulnerabilities with fix versions, understand reused and superseded results, export, and grade Dockerfiles before you build."
+description: "Scan images by digest, read vulnerabilities with fix versions, understand reused and superseded results, export, and grade Dockerfiles before you build."
 ---
 
 # Image Scanning
@@ -20,14 +20,14 @@ Three ways to scan: **Quick Scan** for any image reference the platform can pull
 
    | Type | Runs | Use when |
    | --- | --- | --- |
-   | **Full Analysis** (recommended) | Syft SBOM + Trivy vulnerabilities, recommendations | Default — what you need to decide whether an image may ship. Queued on the container scan worker. |
-   | **Vulnerabilities** | Trivy CVE scan with fix versions | Fast check of a base image. Runs while you wait. |
+   | **Full Analysis** (recommended) | SBOM + vulnerabilities, recommendations | Default — what you need to decide whether an image may ship. Runs in the background. |
+   | **Vulnerabilities** | CVE scan with fix versions | Fast check of a base image. Runs while you wait. |
 
 3. **Start Security Scan.** A Full Analysis is listed on **Scan Results** as **Queued**, then **Running**, and the list refreshes on its own until it finishes. A Vulnerabilities scan opens its result when it returns.
 
 For an SBOM only, use the [SBOM tab](./governance.md#sbom-lifecycle) instead.
 
-Both scan types report failure honestly: when Trivy fails, the scan is listed as **Failed** with the error and shows no counts, never a clean zero. The page header shows the Trivy, Grype and Syft versions this deployment runs; a version the platform cannot determine (for example a scanner image on a floating tag such as `latest`) shows **—**.
+Both scan types report failure honestly: when the vulnerability scan fails, the scan is listed as **Failed** with the error and shows no counts, never a clean zero. The page header shows the scanner versions this deployment runs; a version the platform cannot determine (for example a scanner image on a floating tag such as `latest`) shows **—**.
 
 :::note[Images are pulled from their registry]
 Scanners pull the image from its registry with the registry sign-in described on [Registries](./registries.md); they cannot read the host's local Docker image store. Push a locally built image to a registry before you scan it.
@@ -35,11 +35,11 @@ Scanners pull the image from its registry with the registry sign-in described on
 
 ## Registry scans
 
-Registry scans (Browse → Scan, **Scan Existing Images**, scan jobs, schedules and webhooks) run three tools by default: **Syft** for the SBOM and two vulnerability engines, **Grype** and **Trivy**. Results are normalized to the same shape whichever engine reported them.
+Registry scans (Browse → Scan, **Scan Existing Images**, scan jobs, schedules and webhooks) build a software bill of materials and check the image with two independent vulnerability scanners by default. Results look the same whichever scanner reported them.
 
 ### One digest, every tool {#digest-pinning}
 
-Before any tool runs, the image tag is resolved **once** to its content digest (`sha256:…`), and Syft, Grype and Trivy all scan that exact digest. A tag that moves between tools can no longer produce a mixed result.
+Before any tool runs, the image tag is resolved **once** to its content digest (`sha256:…`), and every tool scans that exact digest. A tag that moves between tools can no longer produce a mixed result.
 
 - For a multi-architecture image, the scan records the index, its platforms, and the platform that was scanned.
 - If the digest cannot be resolved, the scan says so (*not digest-pinned*) rather than inventing one.
@@ -62,8 +62,8 @@ When an administrator sets it to `on`:
 | Situation | What happens |
 | --- | --- |
 | Same team, same digest, same scanner versions and vulnerability databases, earlier full scan less than 168 hours old (`CONTAINER_DIGEST_REUSE_MAX_AGE_HOURS`) | Earlier results reused — no pull, no scan. Badge **Reused**. |
-| Only Grype's database changed and the earlier scan has a Syft SBOM | Grype re-matches the stored SBOM against the current database. Badge **Re-matched**. |
-| Anything else (new digest, unpinned tag, scanner upgrade, changed Trivy database, any error) | Full scan. |
+| Only the vulnerability database changed and the earlier scan has an SBOM | The stored SBOM is matched again against the current database. Badge **Re-matched**. |
+| Anything else (new digest, unpinned tag, scanner upgrade, any other database change, any error) | Full scan. |
 
 A reused result shows a blue banner naming the scan it came from and when. Secrets and base-OS results in it are as of that original scan. Reuse never crosses teams, and results for one platform of a multi-arch image never serve another.
 
@@ -93,7 +93,7 @@ Read any banner first:
 
 **Risk score** = 25 per critical + 10 per high + 3 per medium, capped at 100. 75 or more is Critical risk, 50 High, 25 Medium, below that Low. It ignores Low findings and whether a fix exists. Quick Scans and registry scans use the same formula; registry scans recorded before 1.4.1 are scored from their stored severity counts when a vulnerability engine completed.
 
-The **scan type** shown on each row of Scan Results comes from the tools that ran: Syft with Grype or Trivy is **Full Analysis**, a vulnerability engine alone is **Vulnerabilities**, Syft alone is **SBOM**, plus **Secrets**, **Signature** and **Image Scan** for anything else. The scan-type filter offers the same labels. A record whose vulnerability tool failed is listed as **Failed**, including records an earlier release stored as completed. SBOM, secrets and signature scans are not assessed for vulnerabilities, so they never appear under the **No Issues** filter.
+The **scan type** shown on each row of Scan Results comes from the tools that ran: an SBOM with a vulnerability scan is **Full Analysis**, a vulnerability scan alone is **Vulnerabilities**, an SBOM alone is **SBOM**, plus **Secrets**, **Signature** and **Image Scan** for anything else. The scan-type filter offers the same labels. A record whose vulnerability tool failed is listed as **Failed**, including records an earlier release stored as completed. SBOM, secrets and signature scans are not assessed for vulnerabilities, so they never appear under the **No Issues** filter.
 
 Every export is fingerprinted and recorded so it can be verified later — see [Scan Records & Evidence](./scan-evidence.md#verifiable-exports).
 
@@ -111,7 +111,7 @@ Paste a Dockerfile and select **Scan Dockerfile** to get a graded result in seco
 
 ![Dockerfile Security Scanner: a pasted example Dockerfile, scan results with Grade F and 16 findings, and the first rule card, DS004 (secrets in ENV, critical, line 3) with its fix](/img/screenshots/security-scanning/ctr-dockerfile-scan.webp)
 
-Two linters run on every Dockerfile: the platform's 14 native rules below, and **Hadolint** (2.15.1). The rule cards list the native findings; Hadolint's findings are added to the total and returned in full by the API (`POST /api/container-security/dockerfile/scan`, field `hadolint`).
+Two linters run on every Dockerfile: the platform's 14 built-in rules below, and a second general-purpose linter. The rule cards list the built-in findings; the second linter's findings are added to the total and returned in full by the API (`POST /api/container-security/dockerfile/scan`, field `hadolint`).
 
 | Rule | Severity | Checks |
 | --- | --- | --- |
@@ -130,18 +130,18 @@ Two linters run on every Dockerfile: the platform's 14 native rules below, and *
 | **DS013** | High | No non-root `USER` before `CMD` / `ENTRYPOINT` |
 | **DS014** | Medium | `VOLUME` on sensitive paths |
 
-Each finding shows the line, the rule and the fix. Dockerfiles committed to a repository are also covered by the **IaC** scan in the Code Command Center (Checkov's Dockerfile checks).
+Each finding shows the line, the rule and the fix. Dockerfiles committed to a repository are also covered by the **IaC** scan in the Code Command Center (Dockerfile checks).
 
 :::note[Fixed in 1.4.0]
-Before 1.4.0 the Hadolint step failed on every Dockerfile, so only the native rules were applied. It now runs.
+Before 1.4.0 the second linter failed on every Dockerfile, so only the built-in rules were applied. It now runs.
 :::
 
 ## Other image checks (API only)
 
 | Check | Endpoint | Notes |
 | --- | --- | --- |
-| Secrets in image layers (TruffleHog 3.97.9) | `POST /api/container-security/image/secrets` (`{ "image", "only_verified"? }`) | Returns detector type, file path and layer digest with a masked sample — never the secret value. An image TruffleHog could not read is reported as a failed scan, not as "no secrets". |
-| Signature verification (cosign 3.1.3) | `POST /api/container-security/image/verify-signature` (`{ "image", "identity"?, "oidc_issuer"? }`) | Read-only `cosign verify`. Without `identity` / `oidc_issuer` any valid Sigstore signature passes; set both for production. The CI policy gates run the same keyless verify — see [Require signature](./governance.md#image-admission-policies). |
+| Secrets in image layers | `POST /api/container-security/image/secrets` (`{ "image", "only_verified"? }`) | Returns detector type, file path and layer digest with a masked sample — never the secret value. An image that could not be read is reported as a failed scan, not as "no secrets". |
+| Signature verification (Sigstore, keyless) | `POST /api/container-security/image/verify-signature` (`{ "image", "identity"?, "oidc_issuer"? }`) | Read-only. Without `identity` / `oidc_issuer` any valid Sigstore signature passes; set both for production. The CI policy gates run the same check — see [Require signature](./governance.md#image-admission-policies). |
 
 ## Related
 

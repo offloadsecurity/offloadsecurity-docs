@@ -13,7 +13,7 @@ description: "Offload Security 1.5.0-beta.7 (21 December 2026, pre-release): eve
 This beta is for testing, not for production.
 :::
 
-All six images are tagged `1.5.0-beta.7`. The backend base image is unchanged from 1.5.0-beta.6 (`offload-cspm-backend-base:49ea3dde54ae`), so an install already on beta.6 pulls only the app layers. `/api/health` reports `1.5.0-beta.7`.
+All six images are tagged `1.5.0-beta.7`. An install already on beta.6 downloads only what changed. `/api/health` reports `1.5.0-beta.7`.
 
 **Seventh beta of the 1.5 line.** A small UI release: every **Action Required** list starts collapsed, the Cloud Security **SSL Certificates** tab is removed, and Threat Intelligence no longer double-counts KEV indicators.
 
@@ -34,9 +34,9 @@ To upgrade an existing install, follow the upgrade steps in [Deployment & Operat
 
 ## Changes
 
-- **Action Required starts collapsed on every module** (#2376). Each panel shows its heading with the counts, the summary chips, any warnings and the Re-check action. Click **Action Required** to open the list; choosing a kind filter opens it too. Each item is still one line until you click it. This applies to Code Command Center, Cloud, Kubernetes, Container, Vulnerability Management, Endpoint, Scan Coverage (App Scan, OpenVAS), Compliance and platform health, SBOM, AI-SPM, DPDP, Asset Inventory, Attack Paths and Threat Intelligence.
-- **Cloud Security: SSL Certificates tab removed** (#2377). **Remediation Queue stays**: it lists the tasks the Findings **Fix** button creates.
-- **Threat Intelligence: KEV counts corrected** (#2374). A KEV entry's own CVE indicator no longer shows as "1 IOC match", and an indicator stored in several chunks counts once per CVE.
+- **Action Required starts collapsed on every module**. Each panel shows its heading with the counts, the summary chips, any warnings and the Re-check action. Click **Action Required** to open the list; choosing a kind filter opens it too. Each item is still one line until you click it. This applies to Code Command Center, Cloud, Kubernetes, Container, Vulnerability Management, Endpoint, Scan Coverage (App Scan, OpenVAS), Compliance and platform health, SBOM, AI-SPM, DPDP, Asset Inventory, Attack Paths and Threat Intelligence.
+- **Cloud Security: SSL Certificates tab removed**. **Remediation Queue stays**: it lists the tasks the Findings **Fix** button creates.
+- **Threat Intelligence: KEV counts corrected**. A KEV entry's own CVE indicator no longer shows as "1 IOC match", and an indicator stored in several chunks counts once per CVE.
 
 ## Check after upgrading
 

@@ -13,8 +13,8 @@ The on-premises platform is a **Docker Compose** stack of prebuilt images pulled
 
 | Requirement | Minimum | Recommended |
 | --- | --- | --- |
-| Host | Linux x86-64 with Docker Engine and Compose v2. Scanners run as sibling containers, reached through a restricted Docker API proxy that mounts the host's Docker socket | A dedicated VM |
-| CPU / RAM | 4 vCPU / 8 GB | 4+ vCPU / 16 GB (MongoDB alone is capped at 6 GB by default) |
+| Host | Linux x86-64 with Docker Engine and Compose v2. Scans run in separate containers on the same host, started through a restricted Docker proxy that mounts the host's Docker socket | A dedicated VM |
+| CPU / RAM | 4 vCPU / 8 GB | 4+ vCPU / 16 GB (the database alone is capped at 6 GB by default) |
 | Disk | 80 GB | 100 GB+ — scan artefacts, evidence, retention (730 days by default) and local backups grow |
 | Network | Outbound HTTPS to the image registry and the endpoints in [What needs outbound access](#what-needs-outbound-access); inbound 80/443 from your users; reachability from the host to whatever you want to scan | |
 | Optional | A DNS name for the platform (TLS via Let's Encrypt or your own certificate); an SMTP relay; an OIDC identity provider; S3-compatible storage for off-host backups; object storage (S3 / GCS / Azure / MinIO) for evidence and reports — local disk works | |
@@ -23,21 +23,21 @@ The on-premises platform is a **Docker Compose** stack of prebuilt images pulled
 
 | Service | Image | Role |
 | --- | --- | --- |
-| `frontend` | `offload-cspm-frontend` | Nginx serving the UI and proxying `/api` — the only service exposed (80 / 443; 3000 loopback) |
-| `backend` | `offload-cspm-backend` | The API (8001, loopback only) and the in-process schedulers. Has **no** Docker access |
-| `celery-worker` | `offload-cspm-backend` | General queue: scan orchestration, compliance, threat feeds, integration syncs (Wazuh, OpenVAS), maintenance |
-| `celery-scan-worker` | `offload-cspm-backend` | Cloud scans and per-region asset discovery |
+| `frontend` | `offload-cspm-frontend` | Serves the UI and forwards `/api` — the only service exposed (80 / 443; 3000 loopback) |
+| `backend` | `offload-cspm-backend` | The API (8001, loopback only) and the scheduled jobs. Has **no** Docker access |
+| `celery-worker` | `offload-cspm-backend` | General background work: scan coordination, compliance, threat feeds, integration syncs (Wazuh, OpenVAS), maintenance |
+| `celery-scan-worker` | `offload-cspm-backend` | Cloud scans and asset discovery |
 | `celery-code-worker` | `offload-cspm-backend` | Code, Kubernetes and container-image scans |
-| `celery-long-worker` | `offload-cspm-backend` | Multi-hour native scans (App Scan / DAST, web, domain recon) |
-| `celery-docker-control-worker` | `offload-cspm-backend` | Short Docker questions an API request waits on (is an image cached, cancel a scan container, Hadolint, Cosign verify) |
-| `celery-beat` | `offload-cspm-backend` | The Celery scheduler: recurring scans, feeds, syncs, retention, reports |
-| `docker-socket-proxy` | `haproxy` (public) | With `agent-launcher`, the only holder of the host Docker socket. Forwards only the Docker API calls the workers need |
-| `backup` · `backup-init` | `offload-backup` · `alpine` | Scheduled, encrypted backups of MongoDB and the file volumes (see [Backups](#backups)); `backup-init` prepares the backup directory once |
-| `mongo` (7) · `redis` (7) | public images | Data store (loopback 27017) · cache, sessions, queue broker |
+| `celery-long-worker` | `offload-cspm-backend` | Multi-hour scans (App Scan / DAST, web, domain recon) |
+| `celery-docker-control-worker` | `offload-cspm-backend` | Short container operations, such as cancelling a scan, checking a Dockerfile or verifying a signature |
+| `celery-beat` | `offload-cspm-backend` | The scheduler: recurring scans, feeds, syncs, retention, reports |
+| `docker-socket-proxy` | public image | With `agent-launcher`, the only holder of the host Docker socket. Restricts what scan workers can ask Docker to do |
+| `backup` · `backup-init` | `offload-backup` · `alpine` | Scheduled, encrypted backups of the database and the file volumes (see [Backups](#backups)); `backup-init` prepares the backup directory once |
+| `mongo` · `redis` | public images | Database (loopback 27017) · cache and sessions |
 | `certbot` | `certbot/certbot` | Let's Encrypt renewal when `DOMAIN_NAME` is set |
 | `celery-fix-worker` · `agent-launcher` · `agent-egress` · `agent-sandbox` | `offload-cspm-fix-worker` · `offload-cspm-backend` · `offload-agent-egress` · `offload-agent-sandbox` | The agentic fix pipeline. Started **only** with the `agentic-fix` compose profile — see [Agentic fix services](#agentic-fix-services-opt-in) |
 
-Some scanner tools ship inside the backend image (nmap, Trivy, Syft, Grype); the rest run as sibling containers pulled from public registries on first use — OWASP ZAP, Nuclei, Prowler, testssl.sh. The workers start them through `docker-socket-proxy` on an internal network with no route out; the web-facing backend and the scheduler cannot reach Docker at all.
+Some scanners ship inside the backend image; the rest run as separate containers pulled from public registries on first use (see [What needs outbound access](#what-needs-outbound-access)). The web-facing backend and the scheduler cannot reach Docker at all; only the scan workers can, through `docker-socket-proxy`.
 
 :::note[What the proxy does and does not do]
 The proxy removes Docker from the web tier and blocks most of the Docker API (exec, build, volumes, swarm, secrets, system and more). It does not inspect the body of a container-create request, so it narrows what a compromised worker can do but does not sandbox the workers.
@@ -59,7 +59,7 @@ docker compose -f docker-compose.client.yml ps  # every service healthy
 :::warning[Known issue in 1.4.0: blank values in `.env`]
 **Fixed in 1.4.1:** from [1.4.1-beta.1](/release-notes/1.4.1-beta.1) a blank value falls back to the built-in default, so this workaround is only needed on 1.4.0. The [one-file installer](/on-premises/deployment) also generates a working `.env`.
 
-`.env.example` lists about 100 optional settings as `NAME=` with no value. In 1.4.0 a blank value overrides the built-in default instead of falling back to it, which breaks, among others, Nmap scans (*No such file or directory: ''*) and the Kubernetes Trivy cache. After `cp .env.example .env`, comment out every setting you leave blank:
+`.env.example` lists about 100 optional settings as `NAME=` with no value. In 1.4.0 a blank value overrides the built-in default instead of falling back to it, which breaks, among others, network scans (*No such file or directory: ''*) and Kubernetes scans. After `cp .env.example .env`, comment out every setting you leave blank:
 
 ```bash
 sed -i -E 's/^([A-Z_][A-Z0-9_]*)=[[:space:]]*$/# \1=/' .env
@@ -72,12 +72,12 @@ Then open `http://<host>:3000` (or `https://<DOMAIN_NAME>`) and sign in as `admi
 
 ### First-run setup wizard
 
-The **Platform Setup** wizard walks through *Service Connectivity* (MongoDB, Redis) → *Security Keys* → *Storage* → *Platform Settings* (name, public URL, environment) → *Email / SMTP* → *Admin Account* → *Complete*. Any Admin can relaunch it later from the account menu; `PLATFORM_SETUP_COMPLETE=true` in `.env` locks it against reopening.
+The **Platform Setup** wizard walks through *Service Connectivity* → *Security Keys* → *Storage* → *Platform Settings* (name, public URL, environment) → *Email / SMTP* → *Admin Account* → *Complete*. Any Admin can relaunch it later from the account menu; `PLATFORM_SETUP_COMPLETE=true` in `.env` locks it against reopening.
 
 The *Security Keys* step can generate the encryption keys that protect stored credentials (`CLOUD_ENCRYPTION_KEY`, `INTEGRATION_ENCRYPTION_KEY`). It shows them once as paste-ready `KEY=value` lines with a copy button and asks you to confirm before you leave the step. **Paste them into the host `.env` and recreate the stack** (`docker compose -f docker-compose.client.yml up -d` — `docker compose restart` does not re-read `.env`). Until you do, only the backend process holds the keys: the workers and scheduler cannot decrypt credentials, and the keys are lost when the backend container is recreated. The wizard summary, `GET /api/health/status` and `/api/setup/status` flag keys still missing from the host environment. You can also generate the keys yourself and put them in `.env` before first start.
 
 :::warning[The keys are not stored in the database]
-From 1.4.0 the platform never keeps these keys in MongoDB, which holds the ciphertext they protect. If you lose `.env`, stored cloud and integration credentials cannot be decrypted. Keep a copy of `.env` in your secret store, separate from database backups.
+From 1.4.0 the platform never keeps these keys in the database, which holds the ciphertext they protect. If you lose `.env`, stored cloud and integration credentials cannot be decrypted. Keep a copy of `.env` in your secret store, separate from database backups.
 :::
 
 ### The `.env` values that matter on-premises
@@ -87,17 +87,17 @@ From 1.4.0 the platform never keeps these keys in MongoDB, which holds the ciphe
 | `GHCR_OWNER` · `IMAGE_TAG` | Which images to pull. Both are **required** — `IMAGE_TAG` is the release you run (e.g. `1.4.0`); there is no `latest` default, so an install never drifts onto an unreleased build |
 | `DOCKER_GID` | The host's docker group ID (`stat -c '%g' /var/run/docker.sock`), so the restricted Docker socket proxy the scan workers use can open the socket. Defaults to 996, which is wrong on many hosts |
 | `REDIS_PASSWORD` · `MONGO_ROOT_PASSWORD` · `SECRET_KEY` · `WEBHOOK_SECRET` | Required; compose refuses to start without them |
-| `CLOUD_ENCRYPTION_KEY` · `INTEGRATION_ENCRYPTION_KEY` | Fernet keys that encrypt stored credentials — from the setup wizard or generated yourself. See [Encryption keys](#encryption-keys) |
+| `CLOUD_ENCRYPTION_KEY` · `INTEGRATION_ENCRYPTION_KEY` | Keys that encrypt stored credentials — from the setup wizard or generated yourself. See [Encryption keys](#encryption-keys) |
 | `DEFAULT_ADMIN_PASSWORD` | First-boot administrator password |
-| `PUBLIC_APP_URL` · `DOMAIN_NAME` | The URL users (and SSO redirects, emails) use; setting `DOMAIN_NAME` switches Nginx to HTTPS with Let's Encrypt |
+| `PUBLIC_APP_URL` · `DOMAIN_NAME` | The URL users (and SSO redirects, emails) use; setting `DOMAIN_NAME` switches the front end to HTTPS with Let's Encrypt |
 | `ALLOW_PRIVATE_SCAN_TARGETS=true` | Let scans reach RFC-1918 addresses (default false). Loopback and link-local / cloud-metadata stay blocked regardless. Read by the backend **and** the workers. Also allows private integration endpoints |
 | `ALLOW_PRIVATE_INTEGRATION_TARGETS` | Integrations (Jira, Wazuh, Greenbone, SonarQube, …) may reach private addresses. **Default true**; set false only where every integration endpoint is public |
-| `SCAN_MAX_NETWORK_HOSTS` | Largest range one nmap scan may cover (default 4096 addresses, a /20) |
+| `SCAN_MAX_NETWORK_HOSTS` | Largest range one network scan may cover (default 4096 addresses, a /20) |
 | `SCAN_REQUIRE_AUTHORIZATION` | `true` makes every scan carry an authorization attestation (default false: scans are recorded as "authorization not recorded") |
 | `SMTP_HOST` · `SMTP_PORT` · `SMTP_USER` · `SMTP_PASSWORD` · `SMTP_FROM` | Platform mail (invitations, resets, notifications); overrides anything teams configure |
 | `OIDC_*` | Single sign-on — see [Signing In & Sessions](../authentication/session-management.md#single-sign-on-oidc) |
 | `ALLOW_PUBLIC_REGISTRATION=false` | Keep it false; accounts come from invitations or SSO |
-| `MONGO_MEM_LIMIT` · `MONGO_WT_CACHE_GB` | Size MongoDB to the host (6 GB / 3 GB by default; keep the cache at least 1 GB below the limit) |
+| `MONGO_MEM_LIMIT` · `MONGO_WT_CACHE_GB` | Size the database to the host (6 GB / 3 GB by default; keep the cache at least 1 GB below the limit) |
 | `WEB_CONCURRENCY` | API worker processes (default 1). See [API worker processes](#api-worker-processes) |
 | `*_RETENTION_DAYS` | How long data is kept. See [Data retention](#data-retention) |
 | `BACKUP_*` | Scheduled encrypted backups. See [Backups](#backups) |
@@ -125,7 +125,7 @@ docker compose -f docker-compose.client.yml up -d
 
 Take a backup first. Upgrade every backend and worker container together (one `up -d` does this). Expect users to sign in again after the restart; scans that were running are re-queued or reaped by the fleet-health sweeps.
 
-If a release changes `deployment/docker-socket-proxy/haproxy.cfg`, copy the new file into place and recreate the proxy — Compose does not watch that file, and HAProxy reads it only at start:
+If a release changes `deployment/docker-socket-proxy/haproxy.cfg`, copy the new file into place and recreate the proxy — Compose does not watch that file, and the proxy reads it only at start:
 
 ```bash
 docker compose -f docker-compose.client.yml up -d --force-recreate docker-socket-proxy
@@ -137,9 +137,9 @@ A `.env` copied from an `.env.example` before 1.4.0 pins the old short retention
 
 ## Backups
 
-MongoDB is the system of record; evidence, Knowledge Base uploads, scan archives, stored scan results and custom rules live on file volumes (or in the configured object storage).
+The database is the system of record; evidence, Knowledge Base uploads, scan archives, stored scan results and custom rules live on file volumes (or in the configured object storage).
 
-The `backup` service (from 1.4.0) runs with the stack. Every `BACKUP_INTERVAL_HOURS` (default 24; first run 10 minutes after start) it dumps MongoDB, archives the customer-data file volumes, encrypts both to the [age](https://age-encryption.org) public key in `BACKUP_AGE_RECIPIENT`, and either uploads them to S3-compatible storage (`BACKUP_S3_BUCKET`, `BACKUP_S3_ENDPOINT`, `BACKUP_S3_ACCESS_KEY_ID` / `BACKUP_S3_SECRET_ACCESS_KEY`) or, without a bucket, keeps them in `data/mongo/backups` on the same host with a warning on every run. Runs older than `BACKUP_RETENTION_DAYS` (default 14) are deleted, always keeping the newest `BACKUP_MIN_KEEP` (default 3) successful runs and the newest run whose restore-verify passed.
+The `backup` service (from 1.4.0) runs with the stack. Every `BACKUP_INTERVAL_HOURS` (default 24; first run 10 minutes after start) it dumps the database, archives the customer-data file volumes, encrypts both to the [age](https://age-encryption.org) public key in `BACKUP_AGE_RECIPIENT`, and either uploads them to S3-compatible storage (`BACKUP_S3_BUCKET`, `BACKUP_S3_ENDPOINT`, `BACKUP_S3_ACCESS_KEY_ID` / `BACKUP_S3_SECRET_ACCESS_KEY`) or, without a bucket, keeps them in `data/mongo/backups` on the same host with a warning on every run. Runs older than `BACKUP_RETENTION_DAYS` (default 14) are deleted, always keeping the newest `BACKUP_MIN_KEEP` (default 3) successful runs and the newest run whose restore-verify passed.
 
 **With no recipient set the service refuses to back up** rather than writing plaintext, unless you opt in with `BACKUP_ALLOW_UNENCRYPTED=true` (not recommended).
 
@@ -157,7 +157,7 @@ docker compose -f docker-compose.client.yml run --rm backup once
 
 Give the backup credentials **write-only** access to a dedicated bucket with versioning or object lock; the application containers share `.env`, so assume a compromised host can read them. With write-only credentials set `BACKUP_RETENTION_DAYS=0` and let a bucket lifecycle rule handle retention.
 
-**Prove a backup restores.** `restore-verify` decrypts the newest archive into a throwaway MongoDB inside the backup container (in RAM, `BACKUP_VERIFY_SCRATCH_SIZE`, default 2 GB) and checks the file archive, without touching production:
+**Prove a backup restores.** `restore-verify` decrypts the newest archive into a throwaway database inside the backup container (in RAM, `BACKUP_VERIFY_SCRATCH_SIZE`, default 2 GB) and checks the file archive, without touching production:
 
 ```bash
 docker compose -f docker-compose.client.yml run --rm \
@@ -170,13 +170,13 @@ The service also runs restore-verify on a schedule (`BACKUP_VERIFY_INTERVAL_HOUR
 
 **Monitoring.** `GET /api/health/status` (unauthenticated) reports `components.backup` as `healthy`, `failing`, `overdue` or `never_run`; the full record is on `GET /api/health/backup` for the platform administrator. A backup that is not healthy makes the overall status `degraded`.
 
-**What the backup does not cover.** The dump is not point-in-time on the default standalone MongoDB (a write during the dump can appear in one collection and not another); run MongoDB as a single-node replica set for a consistent snapshot. And the backup never contains `.env`: keep `.env`, with the encryption keys, in your secret store. Without those keys, restored credentials cannot be decrypted.
+**What the backup does not cover.** The dump is not point-in-time on the default single-server database (a write made during the dump may be only partly included); run it as a single-node replica set for a consistent snapshot. And the backup never contains `.env`: keep `.env`, with the encryption keys, in your secret store. Without those keys, restored credentials cannot be decrypted.
 
 A full restore (stop the application services, `mongorestore` the decrypted archive, unpack the file archive from the **same** timestamp into the volumes, start the stack) is a deliberate, data-replacing operation; follow the procedure shipped in the release's deployment guide or ask support.
 
 ## Data retention
 
-MongoDB TTL indexes and daily retention sweeps delete data automatically. From 1.4.0 the shipped defaults are:
+Data past its retention window is deleted automatically. From 1.4.0 the shipped defaults are:
 
 | Data | Variable(s) | Default |
 | --- | --- | --- |
@@ -189,23 +189,23 @@ MongoDB TTL indexes and daily retention sweeps delete data automatically. From 1
 | Reports | `REPORT_RETENTION_DAYS` | 180 days |
 | Alerts · system and cloud events | `ALERT_RETENTION_DAYS` · `SYSTEM_EVENT_RETENTION_DAYS`, `CLOUD_EVENT_RETENTION_DAYS` | 90 days |
 
-The API audit trail and authentication events have no TTL. The legacy `container_scans` and `cloud_scans` collections never had a working TTL; turning one on would delete old data, so it is opt-in (`ENABLE_LEGACY_SCAN_TTLS=true`, default false).
+The API audit trail and authentication events are not deleted by age. Two older scan-history stores never expired; turning expiry on would delete old data, so it is opt-in (`ENABLE_LEGACY_SCAN_TTLS=true`, default false).
 
 A value you set always wins, lower ones included. Values below 1 are ignored; a value below its default logs a startup warning and is listed as `overrides_below_promise` in `GET /api/scan-retention/policies`. Change a window by editing `.env` and running `docker compose -f docker-compose.client.yml up -d`.
 
-**Upgrading from 1.3.x:** remove old `*_RETENTION_DAYS=90|180|365` lines copied from an earlier `.env.example` unless you chose them on purpose. With the longer defaults MongoDB keeps growing for up to 24 months after the upgrade before it levels off — size the disk for it (`du -sh ./data/mongo/db`).
+**Upgrading from 1.3.x:** remove old `*_RETENTION_DAYS=90|180|365` lines copied from an earlier `.env.example` unless you chose them on purpose. With the longer defaults the database keeps growing for up to 24 months after the upgrade before it levels off — size the disk for it (`du -sh ./data/mongo/db`).
 
 ## Encryption keys
 
 ### Keep keys out of the database
 
-Installs set up by the wizard in releases before 1.4.0 may still hold their root keys in MongoDB, next to the credentials they encrypt. In 1.4.0 such an install keeps running, with a CRITICAL `LEGACY SECRET STORAGE` log on every start and `components.secret_storage.status: warning` in `GET /api/health/status`. `REQUIRE_EXTERNALIZED_SECRETS` controls this:
+Installs set up by the wizard in releases before 1.4.0 may still hold their root keys in the database, next to the credentials they encrypt. In 1.4.0 such an install keeps running, with a CRITICAL `LEGACY SECRET STORAGE` log on every start and `components.secret_storage.status: warning` in `GET /api/health/status`. `REQUIRE_EXTERNALIZED_SECRETS` controls this:
 
 | Value | Behavior |
 | --- | --- |
-| `auto` (default) | Strict for new installs and installs whose keys are all in the environment; a legacy install whose keys are only in MongoDB keeps working with the warning |
-| `true` | Never read secrets from MongoDB; refuse to start if one exists only there |
-| `false` | Temporary opt-out; keep reading legacy secrets from MongoDB |
+| `auto` (default) | Strict for new installs and installs whose keys are all in the environment; a legacy install whose keys are only in the database keeps working with the warning |
+| `true` | Never read secrets from the database; refuse to start if one exists only there |
+| `false` | Temporary opt-out; keep reading legacy secrets from the database |
 
 The next release is planned to make strict the default, so move the keys now with the bundled script (each step is safe to re-run; nothing is deleted until the purge):
 
@@ -225,7 +225,7 @@ The export path must be on a volume mounted into the backend container; delete t
 
 `CLOUD_ENCRYPTION_KEY_PREVIOUS` holds old key value(s), comma-separated, used only to decrypt while stored credentials are re-encrypted under the new key (including Kubernetes cluster credential keys derived from it):
 
-1. Generate a new key: `python3 -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`.
+1. Generate a new key: `openssl rand -base64 32 | tr '+/' '-_'`.
 2. In `.env`, set `CLOUD_ENCRYPTION_KEY=<new>` and `CLOUD_ENCRYPTION_KEY_PREVIOUS=<old>`, then `docker compose -f docker-compose.client.yml up -d`.
 3. Dry run, then apply:
    ```bash
@@ -247,7 +247,7 @@ Every mutating API call is appended to a per-team, hash-chained audit trail; com
 
 ## API worker processes
 
-The backend runs one API process by default (`WEB_CONCURRENCY=1`), so one slow PDF render or aggregation can delay other requests. `WEB_CONCURRENCY=auto` (`min(4, CPU limit)` — 2 with the shipped `cpus: '2.0'`) or an explicit count runs several uvicorn workers; schedulers stay leader-elected to one process and shared state (rate limits, MFA challenges, scan bookkeeping) lives in Redis. Each worker is a full copy of the app (~0.5–1 GB): keep `WEB_CONCURRENCY` × 1 GB under the backend's 4 GB memory limit. Multi-worker mode is built but has not been validated on every deployment shape — enable it deliberately and watch memory after `docker compose -f docker-compose.client.yml up -d backend`.
+The backend runs one API process by default (`WEB_CONCURRENCY=1`), so one slow report can delay other requests. `WEB_CONCURRENCY=auto` (`min(4, CPU limit)` — 2 with the shipped `cpus: '2.0'`) or an explicit count runs several API processes. Each process is a full copy of the app (~0.5–1 GB): keep `WEB_CONCURRENCY` × 1 GB under the backend's 4 GB memory limit. Multi-worker mode is built but has not been validated on every deployment shape — enable it deliberately and watch memory after `docker compose -f docker-compose.client.yml up -d backend`.
 
 ## Agentic fix services (opt-in)
 
@@ -255,7 +255,7 @@ The agentic fix pipeline is **off by default** (`AGENTIC_FIX_ENABLED=false`, `AG
 
 | Service | Role |
 | --- | --- |
-| `celery-fix-worker` | Runs fix jobs, one at a time; holds no Docker socket |
+| `celery-fix-worker` | Runs fix jobs, one at a time; has no Docker access |
 | `agent-launcher` | Starts each sandbox container on the fix worker's behalf; set `AGENT_LAUNCHER_TOKEN` in `.env` |
 | `agent-sandbox` | Pull-only image the launcher runs per job, on an internal network with no route out |
 | `agent-egress` | The sandboxes' only exit; allows `AGENT_EGRESS_ALLOW` (default the Anthropic and OpenAI APIs and PyPI) |
@@ -271,8 +271,8 @@ Enabling it also needs `AGENTIC_FIX_ENABLED=true`, `AGENTIC_FIX_RUNNER=sandbox`,
 
 | Destination | Why | If blocked |
 | --- | --- | --- |
-| `ghcr.io`, Docker Hub | Platform images; scanner images (ZAP, Nuclei, Prowler, testssl.sh) on first use | Pre-pull or mirror to an internal registry and point `GHCR_OWNER` / image references at it |
-| Trivy and Grype vulnerability databases, Nuclei templates | Container, dependency and template-based scans stay current | Scans run on the bundled databases and age; mirror updates |
+| `ghcr.io`, Docker Hub | Platform images; scanner images on first use | Pre-pull or mirror to an internal registry and point `GHCR_OWNER` / image references at it |
+| Container vulnerability databases, scan templates | Container, dependency and template-based scans stay current | Scans run on the bundled databases and age; mirror updates |
 | Threat feeds (`cisa.gov`, `abuse.ch`, `otx.alienvault.com`, Blocklist.de, Spamhaus, OpenPhish) | Threat intelligence, KEV-based prioritization | Feeds show *degraded*; import indicators via STIX instead |
 | `api.first.org` (EPSS), `services.nvd.nist.gov` (NVD) | Exploit-probability and CVSS enrichment | Findings carry less enrichment |
 | `api.osv.dev` and OSV advisory data | Fixed versions for Linux host packages in Endpoint Security **Fix first**; dependency enrichment | Host CVEs show "fix data pending" or the last cached advisories |
@@ -295,7 +295,7 @@ Wazuh and Greenbone OpenVAS are reached on your own network, not the internet. N
 | `GET /api/health/ready` | Readiness — what the backend container's health check uses |
 | `GET /api/health/status` | Component summary without authentication: backup, secret storage and more; `overall_status` turns `degraded` when one is not healthy |
 
-`docker compose -f docker-compose.client.yml ps` shows per-service health checks. Prometheus, Grafana and Alertmanager are available as an optional overlay (`docker-compose.client-observability.yml`); backup alerts such as `BackupMissed` route only when it runs. The platform's own scheduler and fleet-health sweeps recover stuck scans without it.
+`docker compose -f docker-compose.client.yml ps` shows per-service health checks. Metrics, dashboards and alert routing are available as an optional overlay (`docker-compose.client-observability.yml`); backup alerts such as `BackupMissed` route only when it runs. The platform recovers stuck scans without it.
 
 ## Related
 

@@ -18,12 +18,12 @@ The Code Command Center is where source code gets tested before it becomes a run
 
 | Scan type | Engine | Finds |
 | --- | --- | --- |
-| **SAST** | OpenGrep + Bandit (+ SonarQube when connected) | Injection, insecure deserialization, weak crypto, dangerous calls — per file and line, with code context |
-| **Dependency / SCA** | OSV.dev, enriched with CISA KEV and EPSS | Vulnerable packages across lockfiles (npm, pip, Go, Maven, …), with fixed versions and exploit-likelihood signals |
-| **Secrets** | Gitleaks + live validation | API keys, tokens, passwords and private keys in code, config **and git history** — each checked against its provider to tell a live credential from a rotated one |
-| **IaC** | Checkov | Terraform and OpenTofu, CloudFormation, Kubernetes manifests, Dockerfiles (including `Dockerfile-prod` and `Containerfile`) — public buckets, open security groups, unencrypted storage |
-| **SBOM & Licences** | Syft (CycloneDX), licence enrichment via deps.dev | Component inventory, licence families and obligations, policy-pack checks |
-| **Compiled Image Scan** | Trivy + Grype | The Docker image a pipeline just built |
+| **SAST** | Static analysis (+ SonarQube when connected) | Injection, insecure deserialization, weak crypto, dangerous calls — per file and line, with code context |
+| **Dependency / SCA** | Lockfile analysis against public advisories, enriched with CISA KEV and EPSS | Vulnerable packages across lockfiles (npm, pip, Go, Maven, …), with fixed versions and exploit-likelihood signals |
+| **Secrets** | Pattern detection + live validation | API keys, tokens, passwords and private keys in code, config **and git history** — each checked against its provider to tell a live credential from a rotated one |
+| **IaC** | Policy checks | Terraform and OpenTofu, CloudFormation, Kubernetes manifests, Dockerfiles (including `Dockerfile-prod` and `Containerfile`) — public buckets, open security groups, unencrypted storage |
+| **SBOM & Licences** | CycloneDX inventory, optional licence enrichment | Component inventory, licence families and obligations, policy-pack checks |
+| **Compiled Image Scan** | Image vulnerability scan | The Docker image a pipeline just built |
 
 **Full Code Security** runs SAST, SCA, secrets, IaC and SBOM & licences in one pass; the compiled image scan is a separate source on **New Scan**. All three rule-based engines also run your own [custom rules](./custom-rules.md).
 
