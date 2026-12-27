@@ -29,6 +29,22 @@ Every 30 minutes (`INTEGRATION_SYNC_INTERVAL_MINUTES`), on connect and on **Sync
 
 Sync needs the **Indexer**: a Manager-only connection syncs agents and little else, and the connection test says so as a warning you must accept.
 
+## Wazuh 4 and Wazuh 5
+
+Both versions are supported, and the platform detects which one is connected. There is nothing to configure. On Wazuh 5:
+
+- **Rule levels are names.** For filters and severities they count as Wazuh 4 levels: informational 3, low 5, medium 7, high 12, critical 15. Medium and above are synced as alerts.
+- **SCA has no scan time.** Results are dated by the agent's last contact, and the page shows when a result last changed.
+- **Agent labels no longer exist**, so an agent can't be linked to its cloud VM by an instance id in a label. The other matching methods still work.
+- **Agents enroll on port 1517** with an enrollment token. Wazuh 4 agents use 1514 and 1515. Install and upgrade commands under **Coverage** follow the version of your manager.
+- **Upgrade agents too.** A Wazuh 4 agent on a Wazuh 5 manager sends no vulnerability data. Agents older than 4.14 must go to 4.14 first.
+
+If part of the Indexer is unavailable, new alerts wait until it answers in full, and the affected panels say their data is partial.
+
+:::note[Try Wazuh 5 on a test server first]
+Reading Wazuh 5 was checked against a Wazuh 5.0.0 server with one Linux agent. Windows agents, registry changes and multi-server clusters have not been checked yet.
+:::
+
 ## The Endpoint Security dashboard
 
 | Tab | Content | Source |

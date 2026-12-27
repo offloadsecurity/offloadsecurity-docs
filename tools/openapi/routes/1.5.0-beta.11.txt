@@ -571,7 +571,6 @@ GET /api/webhooks/{subscription_id}/deliveries
 PATCH /api/api-keys/{key_id}
 PATCH /api/container-registries/saved/{registry_id}
 PATCH /api/cspm/remediation-tasks/{task_id}
-PATCH /api/integrations/greenbone-openvas/tasks/{task_id}
 POST /api/advanced-cspm/identity-analysis
 POST /api/advanced-cspm/identity-analysis/access-review
 POST /api/advanced-cspm/identity-analysis/cleanup-unused

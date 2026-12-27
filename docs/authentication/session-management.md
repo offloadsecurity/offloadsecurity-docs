@@ -56,6 +56,8 @@ While enforcement is on:
 
 When SSO is used and the identity provider already performs MFA, the operator can set `OIDC_TRUST_IDP_MFA=true` so SSO users are not asked twice. With it left at `false` (the default), an account that has platform MFA enabled gets the same MFA challenge after SSO as after a password.
 
+When enforcement is off, turning off your own MFA needs your password and a current authenticator or backup code, and you are told that it was turned off.
+
 A user who has lost both the authenticator and the backup codes cannot recover alone. The platform administrator can reset that user's MFA with **Reset MFA** on User Activity (step-up), or with `POST /api/auth/mfa/admin/reset/{user_id}`: MFA is cleared, the user is signed out everywhere and notified (in-app, and by email when SMTP is configured), and the reset is audited. Under enforcement their next sign-in is the restricted, enrol-only session.
 
 ## Single sign-on (OIDC)

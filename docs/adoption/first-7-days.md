@@ -86,7 +86,7 @@ Days 1–4 need the **Admin** or **Security Manager** role (connecting accounts 
 
 **Goal: leadership can see posture without asking you for a status update.**
 
-1. Review the Dashboard: the Overall Risk Score and its trend, the **Since yesterday** changes, and risk posture by domain. Tiles drill down into the list behind each number.
+1. Review the Dashboard: the Overall Posture Score (higher is better) and its trend, the **Since yesterday** changes, and risk posture by domain. Tiles drill down into the list behind each number.
 2. Check the SLA **Breach Dashboard** — this is your operational health metric from now on — [SLA Management](../vulnerability-risk/sla-management.md).
 3. Generate reports for your stakeholders — executive and audit outputs in PDF and HTML — [Reports & AI Assistance](../reports-and-ai/index.md). AI summaries turn scan results into narrative for non-specialist readers.
 4. Give leadership their own access: a **Viewer** role for dashboards, or **Auditor** for read-only evidence and report export — [Roles, Teams & API Keys](../authentication/rbac-team-management.md).

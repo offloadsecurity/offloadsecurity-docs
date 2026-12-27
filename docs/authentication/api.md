@@ -16,7 +16,7 @@ description: "Sign-in, MFA and SSO; teams, members and invitations; API key life
 | Sign in | `POST /api/auth/login` `{email, password}` → `{session_id, user}` or `{mfa_required: true, mfa_token}` | 5 failures from one address → 15-minute lock (doubling to 60 min) for that address, unless Security Policy is stricter; SSO-enforced deployments refuse non-platform-admin passwords |
 | Complete MFA | `POST /api/auth/mfa/verify` `{mfa_token, code}` | TOTP or backup code; challenge valid 5 minutes |
 | Who am I · sign out | `GET /api/auth/me` · `POST /api/auth/logout` | |
-| MFA management | `POST /api/auth/mfa/setup` → QR + secret · `POST …/mfa/enable` `{secret, code}` → backup codes · `POST …/mfa/disable` `{password}` · `POST …/mfa/backup-codes` (regenerate; no body) · `GET …/mfa/status` | The signed-in user; disable is refused while MFA is enforced |
+| MFA management | `POST /api/auth/mfa/setup` → QR + secret · `POST …/mfa/enable` `{secret, code}` → backup codes · `POST …/mfa/disable` `{password, code}` (authenticator or backup code) · `POST …/mfa/backup-codes` (regenerate; no body) · `GET …/mfa/status` | The signed-in user; disable is refused while MFA is enforced |
 | MFA enforcement | `GET /api/auth/mfa/enforce` · `POST /api/auth/mfa/enforce` `{enforce}` | GET: any signed-in user. POST: platform administrator, session only, step-up, caller must have MFA |
 | MFA reset | `POST /api/auth/mfa/admin/reset/{user_id}` | Platform administrator, session only, step-up; signs the user out and notifies them |
 | Passwords | `POST /api/auth/change-password` `{current_password, new_password}` · `POST /api/auth/forgot-password` `{email}` · `POST /api/auth/reset-password` `{token, new_password}` | Reset link valid 30 min |

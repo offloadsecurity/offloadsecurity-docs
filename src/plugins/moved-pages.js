@@ -7,6 +7,7 @@ const path = require('path');
 const MOVED = [
   {from: '/cloud-security/prowler-integration', to: '/cloud-security/benchmark-checks'},
   {from: '/1.4.0/cloud-security/prowler-integration', to: '/1.4.0/cloud-security/benchmark-checks'},
+  {from: '/1.5.0-beta.11/cloud-security/prowler-integration', to: '/1.5.0-beta.11/cloud-security/benchmark-checks'},
   {from: '/1.4.1-beta.8/cloud-security/prowler-integration', to: '/1.4.1-beta.8/cloud-security/benchmark-checks'},
 ];
 

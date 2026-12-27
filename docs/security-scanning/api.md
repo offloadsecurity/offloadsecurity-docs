@@ -59,7 +59,7 @@ Send the key as `X-API-Key`; calls are scoped to the key's team.
 | Re-download an issued report | `GET /api/native-scans/results/{scan_id}/exports/{sha256}` | The byte-for-byte copy as issued, not regenerated. |
 | Verify a report | `GET /api/native-scans/exports/verify?sha256=` | Matches the team's scan exports and consolidated reports. |
 | Network VAPT report | `GET /api/export/network-vapt` (PDF) · `/api/export/network-vapt.docx` · `/api/export/network-vapt.html` | Greenbone OpenVAS + network discovery; needs View Vulnerabilities, View Scans or View Assessments. Wazuh correlation only for users who can view integrations. |
-| Retention | `GET /api/scan-retention/status` · `GET /api/scan-retention/policies` · `POST /api/scan-retention/run-cycle` | Run-cycle needs a team **Admin** or the platform admin; API keys are refused. |
+| Retention | `GET /api/scan-retention/status` · `GET /api/scan-retention/policies` · `POST /api/scan-retention/run-cycle` | Run-cycle needs a platform admin, or the team **Admin** when the deployment has one team; API keys are refused. |
 
 See [Engagement & Evidence](./scan-evidence.md) and [Network Scans & VAPT Report](./network-scans.md).
 

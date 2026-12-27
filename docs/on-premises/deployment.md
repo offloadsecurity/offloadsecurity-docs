@@ -51,13 +51,13 @@ There are two ways to install: the **one-file installer**, which does every step
 
 ### One-file installer (recommended)
 
-From 1.4.1, each release ships one self-contained script, `offload-install-<tag>.sh` (for example `offload-install-1.5.0-beta.1.sh`), attached to the GitHub release with its SHA-256. It carries the deploy files from that release's tag: both compose files, `.env.example`, the Docker proxy configuration and the monitoring configuration for the optional observability overlay.
+From 1.4.1, each release ships one self-contained script, `offload-install-<tag>.sh` (for example `offload-install-1.6.0-beta.4.sh`), attached to the GitHub release with its SHA-256. It carries the deploy files from that release's tag: both compose files, `.env.example`, the Docker proxy configuration and the monitoring configuration for the optional observability overlay.
 
 **What you need:** an x86-64 Ubuntu, Debian or RHEL server with root access, a DNS name that already points at the server, ports 80 and 443 open, and a GitHub user with a `read:packages` token for `ghcr.io` (from onboarding). There is no IP-only mode: the UI is served on 80 / 443 for the domain.
 
 ```bash
-sha256sum offload-install-1.5.0-beta.1.sh      # compare with the release page
-sudo bash offload-install-1.5.0-beta.1.sh --domain security.example.com
+sha256sum offload-install-1.6.0-beta.4.sh      # compare with the release page
+sudo bash offload-install-1.6.0-beta.4.sh --domain security.example.com
 ```
 
 | Option | Purpose |
@@ -117,7 +117,7 @@ From 1.4.0 the platform never keeps these keys in the database, which holds the 
 
 | Variable | Purpose |
 | --- | --- |
-| `GHCR_OWNER` · `IMAGE_TAG` | Which images to pull. Both are **required** — `IMAGE_TAG` is the release you run (e.g. `1.5.0-beta.1`); there is no `latest` default, so an install never drifts onto an unreleased build |
+| `GHCR_OWNER` · `IMAGE_TAG` | Which images to pull. Both are **required** — `IMAGE_TAG` is the release you run (e.g. `1.6.0-beta.4`); there is no `latest` default, so an install never drifts onto an unreleased build |
 | `DOCKER_GID` | The host's docker group ID (`stat -L -c '%g' /var/run/docker.sock`), so the restricted Docker socket proxy the scan workers use can open the socket. The installer sets it on every run; a manual install defaults to 996, which is wrong on many hosts |
 | `REDIS_PASSWORD` · `MONGO_ROOT_PASSWORD` · `SECRET_KEY` · `WEBHOOK_SECRET` | Required; compose refuses to start without them |
 | `CLOUD_ENCRYPTION_KEY` · `INTEGRATION_ENCRYPTION_KEY` | Keys that encrypt stored credentials — from the setup wizard or generated yourself. See [Encryption keys](#encryption-keys) |
@@ -158,7 +158,7 @@ Set `DOMAIN_NAME` (and `PUBLIC_APP_URL=https://…`) and the front end serves 44
 
 ## Upgrades
 
-Releases are image tags (`1.4.0`, `1.4.1-beta.13`, `1.5.0-beta.1`, …). Read the [release notes](../release-notes/index.md) for the target version first — its **Upgrade notes** list any `.env` changes and new services — and use the documentation for that version (version selector, top right). Take a backup first.
+Releases are image tags (`1.4.0`, `1.4.1-beta.13`, `1.6.0-beta.4`, …). Read the [release notes](../release-notes/index.md) for the target version first — its **Upgrade notes** list any `.env` changes and new services — and use the documentation for that version (version selector, top right). Take a backup first.
 
 ### Upgrade with the installer
 
@@ -178,7 +178,7 @@ On an existing install it:
 ### Upgrade by hand
 
 ```bash
-# in .env: IMAGE_TAG=<new version>, e.g. IMAGE_TAG=1.5.0-beta.1
+# in .env: IMAGE_TAG=<new version>, e.g. IMAGE_TAG=1.6.0-beta.4
 docker compose -f docker-compose.client.yml pull
 docker compose -f docker-compose.client.yml up -d
 ```
@@ -208,7 +208,7 @@ A `.env` copied from an `.env.example` before 1.4.0 pins the old short retention
 
 - **No compose change and no migration.** Pull and `up -d` as usual, or run the installer.
 - **New notifications.** Eleven new [proactive monitors](../introduction/proactive-monitoring.md) run on `celery-maintenance-worker`: ten daily and one hourly (platform health). Each team's first run sends one summary per module, then only new gaps notify. Their thresholds are optional `.env` settings listed blank in `.env.example`.
-- **`/api/health` reports the release** (`1.5.0-beta.1`). On 1.4.1 betas it reported `1.4.0`.
+- **`/api/health` reports the release** (`1.6.0-beta.4`). On 1.4.1 betas it reported `1.4.0`.
 - **Report timeout.** Report downloads get their own, longer timeout. See [Request timeouts](#request-timeouts).
 
 ## Memory and worker sizing
@@ -270,9 +270,11 @@ The service also runs restore-verify on a schedule (`BACKUP_VERIFY_INTERVAL_HOUR
 
 **Monitoring.** For a signed-in user, `GET /api/health/status` reports `components.backup` as `healthy`, `failing`, `overdue` or `never_run`; the full record is on `GET /api/health/backup` for the platform administrator. A backup that is not healthy makes the overall status `degraded`, which anonymous callers see too. `GET /api/health/integrity` has a `backups` check, and after each nightly retention cycle the platform raises one "Backups not healthy" system event a day while backups are not healthy.
 
+**External database.** With `MONGO_URL` set, the service does not back up your database. From 1.6.0-beta.4 it archives only the uploaded files and reports every run as failed to say so; earlier releases reported success. Back up the database with its own tools, and pass `--skip-backup` to the installer once you have.
+
 **What the backup does not cover.** The dump is not point-in-time on the default single-server database (a write made during the dump may be only partly included); run it as a single-node replica set for a consistent snapshot. And the backup never contains `.env`: keep `.env`, with the encryption keys, in your secret store. Without those keys, restored credentials cannot be decrypted.
 
-A full restore (stop the application services, `mongorestore` the decrypted archive, unpack the file archive from the **same** timestamp into the volumes, start the stack) is a deliberate, data-replacing operation; follow the procedure shipped in the release's deployment guide or ask support.
+A full restore (stop the application services, the scheduler included, restore the decrypted database archive, unpack the file archive from the **same** timestamp into the volumes, clear queued jobs, start the stack) is a deliberate, data-replacing operation; follow the procedure shipped in the release's deployment guide or ask support.
 
 ## Data retention
 
@@ -293,7 +295,7 @@ The API audit trail and authentication events are not deleted by age. Two older 
 
 A value you set always wins, lower ones included. Values below 1 are ignored; a value below its default logs a startup warning and is listed as `overrides_below_promise` in `GET /api/scan-retention/policies`. Change a window by editing `.env` and running `docker compose -f docker-compose.client.yml up -d`.
 
-**Policy overrides through the API.** `PUT /api/scan-retention/policies/{name}` (team Admin or platform administrator) changes a scan-retention policy. From 1.4.1 the override survives restarts; before, it did not. The stored override wins over `.env`, which wins over the built-in default. Unknown policy names return 404, invalid values 422, and a delete window longer than the maximum for that data 400. If the stored overrides cannot be read, age-based deletion is skipped and reported rather than falling back to defaults.
+**Policy overrides through the API.** `PUT /api/scan-retention/policies/{name}` changes a scan-retention policy. It applies to every team, so on a deployment with several teams only a platform administrator can change it; with one team, its Admin can too. From 1.4.1 the override survives restarts; before, it did not. The stored override wins over `.env`, which wins over the built-in default. Unknown policy names return 404, invalid values 422, and a delete window longer than the maximum for that data 400. If the stored overrides cannot be read, age-based deletion is skipped and reported rather than falling back to defaults.
 
 **Nightly cycle.** The retention cycle summarizes and archives old scan data in batches until the backlog is drained or a per-cycle budget is reached (`RETENTION_CYCLE_BATCH_SIZE` 500 documents, `RETENTION_CYCLE_MAX_DOCS_PER_COLLECTION` 50,000, `RETENTION_CYCLE_MAX_SECONDS` 900). Before 1.4.1 it handled 100 documents per collection per night, so a large backlog can take a few nights to clear after upgrading. Each cycle's counts, errors, duration and budget hits are recorded.
 
@@ -461,5 +463,5 @@ For reference, on a demo server:
 
 - [Platform Administration](../authentication/platform-administration.md) — the administrator account, Platform Setup, menu settings.
 - [Production configuration](../adoption/production-configuration.md) — tuning and hardening checklist.
-- [Release notes 1.5.0-beta.1](../release-notes/v1-5-0-beta-1.md) — upgrade notes for the current release; earlier betas and [1.4.0](../release-notes/v1-4-0.md) are listed in the [release notes](../release-notes/index.md).
+- [Release notes 1.6.0-beta.4](../release-notes/v1-6-0-beta-4.md) — upgrade notes for the current release; earlier betas and [1.4.0](../release-notes/v1-4-0.md) are listed in the [release notes](../release-notes/index.md).
 - [Troubleshooting & FAQ](./troubleshooting.md) — the failures operators actually hit.
