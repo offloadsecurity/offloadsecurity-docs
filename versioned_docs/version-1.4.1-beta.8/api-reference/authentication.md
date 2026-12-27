@@ -198,7 +198,7 @@ records the revocation in the key audit log.
 Since 1.4.1 the IP allowlist and the rotation grace period are enforced on the
 `/api/cicd/*` pipeline endpoints as well as on the rest of the API. The client
 address is taken from `X-Forwarded-For` only when the request arrives through a
-proxy listed in `TRUSTED_PROXIES`; behind nginx, the operator must set it, or
+proxy listed in `TRUSTED_PROXIES`; behind a reverse proxy, the operator must set it, or
 allowlisted keys are refused. See
 [CLI & CI/CD](../cli-and-cicd.md#rate-limit-ip-allowlist-and-rotation).
 

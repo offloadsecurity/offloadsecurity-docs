@@ -86,7 +86,7 @@ Group mapping is configured **only in the environment** — there is no UI for i
 
 ## Sessions
 
-- A session is an opaque random token stored **hashed** server-side (Redis, with MongoDB as fallback); the browser holds the token and sends it as `Authorization: Bearer`.
+- A session is an opaque random token stored **hashed** server-side; the browser holds the token and sends it as `Authorization: Bearer`.
 - Sessions last **24 hours** from sign-in. There is no silent extension — sign in again after a day.
 - A user may hold **5** sessions at once (laptop, phone, a second browser); the oldest is evicted when a sixth is created.
 - **Sign Out** deletes the session server-side. Switching teams re-issues the session bound to the new team.

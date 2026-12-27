@@ -74,7 +74,7 @@ A kept copy can be missing if object storage was unavailable or the file exceede
 
 The **Evidence bundle** panel downloads the per-framework [auditor package](./evidence-hub.md#auditor-package) for each active framework: a ZIP organized by control, with evidence in four layers. It is the same export as in the Evidence Hub and is built from current evidence when downloaded.
 
-The page also shows a **Network VAPT report** download (PDF or Word) built from the latest Greenbone OpenVAS and nmap results, for users permitted to export it.
+The page also shows a **Network VAPT report** download (PDF or Word) built from the latest Greenbone OpenVAS and network discovery results, for users permitted to export it.
 
 ## Retention
 

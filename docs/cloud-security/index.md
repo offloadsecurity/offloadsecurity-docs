@@ -15,7 +15,7 @@ Cloud Security is where you connect your AWS accounts, GCP projects and Azure su
 
 | Capability | What it does for you |
 | --- | --- |
-| **Posture scanning** | Runs the Prowler check set (CIS Benchmarks and provider best practices) against each connected account — every enabled region on AWS (or the regions you choose), the whole project or subscription on GCP and Azure. |
+| **Posture scanning** | Runs the built-in check set (CIS Benchmarks and provider best practices) against each connected account — every enabled region on AWS (or the regions you choose), the whole project or subscription on GCP and Azure. |
 | **Grouped findings** | Identical failures across resources collapse into one actionable check (the dashboard reports the noise reduction), so 100 findings read as 35 decisions. |
 | **Compliance mapping** | Each check carries its framework controls — CIS, PCI DSS, SOC 2, ISO 27001, NIST 800-53 / CSF 2.0, HIPAA, GDPR, NIS2 and others — and rolls up into per-framework scores. |
 | **Custom policies** | Your own checks, written as JSON conditions and evaluated against the collected cloud inventory after every scan. |
@@ -36,7 +36,7 @@ Open **Cloud Security** in the left navigation (under *Cloud & Infrastructure*).
 | **Findings** | Triage findings grouped by check, filter by account/cloud/severity/framework, resolve or suppress, export. | [Reviewing & Triaging Findings](./findings.md) |
 | **Remediation Queue** | Track the fixes you have handed to owners. | [Remediation Queue](./remediation-queue.md) |
 | **IAM Analysis** / **Network Posture** | Investigate identity risk and internet exposure. | [Identity & Network Posture](./identity-and-network.md) |
-| **Compliance** | Read per-framework scores per account. | [Compliance & Benchmark Checks](./prowler-integration.md) |
+| **Compliance** | Read per-framework scores per account. | [Compliance & Benchmark Checks](./benchmark-checks.md) |
 | **Custom Policies** | Write your own checks against the cloud inventory and see their results per account. | [Custom Cloud Policies](./custom-policies.md) |
 | **Cloud Events** | Follow real-time CloudTrail / Audit Log / Activity Log events. | [Real-Time Cloud Events](./cloud-events.md) |
 | **Changes** | See every change in your cloud accounts, who made it and whether it was expected; review unexplained changes. | [Cloud Change Monitoring](./change-monitoring.md) |

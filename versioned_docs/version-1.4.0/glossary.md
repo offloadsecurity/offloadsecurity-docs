@@ -14,11 +14,11 @@ Terms as the product uses them, in the order you are likely to meet them.
 | --- | --- |
 | **Scan** | One run of an engine against one target — a cloud account, a cluster, an image, a repository, a URL, a host. Scans are triggered by hand, by schedule or by a pipeline. |
 | **App Scan** | The Scanning module's graded assessment of a web application or API: one run of every selected tool (up to 13), with a verified login, standards mapping (ASVS, OWASP, NIST SSDF), an A–F grade and one report. Listed on the **Assessments** tab. |
-| **Targeted run** | A single-tool scan in the Scanning module — ZAP, Nuclei, Nmap, testssl.sh, security headers, API discovery, API deep scan, domain recon. Not graded and no login check. Listed on the **Targeted runs** tab. |
+| **Targeted run** | A single-purpose scan in the Scanning module: web vulnerability, template-based vulnerability, network discovery, TLS, security headers, API discovery, API deep scan, domain recon. Not graded and no login check. Listed on the **Targeted runs** tab. |
 | **Assessment Type** | The first choice on **Scanning → New scan**: App Scan (the default) or one of the targeted runs. |
 | **Engagement record** | What a web, API or network scan records about its authorization: who attested they are authorized to test the target and when, an optional reference, environment and "authorized until" date, and excluded paths or hosts. Rescans carry it forward and are refused after the window ends. Mandatory only when the operator sets `SCAN_REQUIRE_AUTHORIZATION=true`. |
 | **Provenance** | The record of what produced a run: tool, engine, pinned version, settings, redacted command line, exit code, UTC start and end. Printed in reports; "not recorded" when a run predates it. |
-| **Raw evidence (artifacts)** | The tool's own output for a web, API or network run (for example nmap XML or the ZAP JSON report), kept with its SHA-256 alongside the parsed findings. |
+| **Raw evidence (artifacts)** | The tool's own output for a web, API or network run (for example an XML or JSON report), kept with its SHA-256 alongside the parsed findings. |
 | **Compare (runs)** | A finding-by-finding diff of a run with the previous run of the same target (or a chosen baseline): new, fixed, unchanged. A partial run lists missing findings as *not seen*, never *fixed*. Available for web / API / network, cloud, container, Kubernetes and code scans. |
 | **Frozen report** | A report or snapshot fixed when the scan or report was issued, so later scans and triage do not change it; re-downloads return the issued bytes. |
 | **Export fingerprint** | The SHA-256 digest of an issued report, sent with the download and printed in the report; a verify endpoint checks a file against what the platform issued. |

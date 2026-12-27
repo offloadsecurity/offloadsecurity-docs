@@ -14,7 +14,7 @@ This beta is for testing, not for production. 1.4.1-beta.2 was not published.
 :::
 
 :::warning[Read the upgrade notes first]
-Grafana needs a password, some kubeconfigs are now refused, and CI/CD API keys enforce IP allowlists and rotation. Read [Upgrade notes](#upgrade-notes).
+The monitoring overlay needs a password, some kubeconfigs are now refused, and CI/CD API keys enforce IP allowlists and rotation. Read [Upgrade notes](#upgrade-notes).
 :::
 
 ## Install or upgrade
@@ -33,7 +33,7 @@ sudo bash offload-install-1.4.1-beta.3.sh --domain <your-domain>
 
 From a full-repository security scan:
 
-- A scanned repository's `.checkov.yaml` can no longer run code. Repository-supplied Checkov external checks are not honored.
+- A scanned repository's `.checkov.yaml` can no longer run code. External checks supplied by a repository are not honored.
 - An uploaded kubeconfig can no longer run commands: `exec`, `auth-provider` and file-path credentials are refused at upload and at use.
 - Path traversal and symlink tricks inside a scanned repository are confined to the scan workspace.
 - Uploaded evidence can no longer render HTML or SVG inside the app.
@@ -46,7 +46,7 @@ Someone invited as an admin becomes an **organization admin**. Only the **platfo
 
 ### Container Quick Scan works on customer installs
 
-Quick Scan now runs on the scan worker instead of the API service, so it no longer fails with *Cannot connect to the Docker daemon*. See [Image Scanning](../security-scanning/containers/image-scanning.md).
+Quick Scan no longer fails with *Cannot connect to the Docker daemon*. See [Image Scanning](../security-scanning/containers/image-scanning.md).
 
 ### Fixes for 20 defects found on 1.4.0
 
@@ -74,15 +74,15 @@ The installer now:
 
 | Change | What to do |
 | --- | --- |
-| **Grafana needs a password** | Set `GRAFANA_ADMIN_PASSWORD` in `.env`. Without it only Grafana stays down. |
+| **Monitoring overlay needs a password** | Set `GRAFANA_ADMIN_PASSWORD` in `.env`. Without it only the dashboards stay down. |
 | **Kubeconfigs refused** | Kubeconfigs that use an `auth-provider` (gcp/oidc/azure), `exec` or file paths are refused. Re-upload a token or client-certificate kubeconfig. The cluster card shows **Kubeconfig refused**. |
-| **CI/CD API keys** | Keys past their rotation grace stop working on `/api/cicd/*` and are revoked within the hour. IP allowlists are enforced there for the first time. Set `TRUSTED_PROXIES` behind nginx, or allowlisted keys may get 403. |
+| **CI/CD API keys** | Keys past their rotation grace stop working on `/api/cicd/*` and are revoked within the hour. IP allowlists are enforced there for the first time. Set `TRUSTED_PROXIES` behind a reverse proxy, or allowlisted keys may get 403. |
 | **Risks merged under `vuln:unknown`** | They are not split automatically. In the backend container run `python scripts/repair_risk_unknown_dedup.py` (dry run), then with `--apply`. |
 | **Setup wizard** | Reopening it is platform-admin only. To recover lost keys, restore them in the host `.env` and recreate the services. |
 
 ## Known issues
 
-- **Trivy's baked vulnerability database had expired.** Workers download a fresh one, so Trivy scans need internet access until a newer base image. This was fixed in [beta.5](./v1-4-1-beta-5.md).
-- **oauthlib 4.0.0 (CVE-2026-49272)** is in the image as a transitive dependency; the platform does not use it. Fixed in a later base image.
+- **The vulnerability database shipped in the image had expired.** Workers download a fresh one, so container vulnerability scans need internet access until a newer base image. This was fixed in [beta.5](./v1-4-1-beta-5.md).
+- **CVE-2026-49272** affects a library included in the image; the platform does not use it. Fixed in a later base image.
 
 Full engineering record: `CHANGELOG.md` in the platform repository.

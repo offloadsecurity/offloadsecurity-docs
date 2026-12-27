@@ -12,7 +12,7 @@ A security test is only useful to an auditor or a client if you can show, later,
 
 ## The engagement record
 
-App Scan and targeted ZAP, Nuclei, Nmap and testssl.sh runs carry an engagement record:
+App Scan and targeted web, template-based, network and TLS runs carry an engagement record:
 
 | Field | Source |
 | --- | --- |
@@ -21,7 +21,7 @@ App Scan and targeted ZAP, Nuclei, Nmap and testssl.sh runs carry an engagement 
 | Reference | Optional engagement, rules-of-engagement or ticket ID (up to 200 characters) |
 | Environment | Production, staging, development, test or unspecified |
 | Valid until | Optional end of the authorized window; a past date is refused |
-| Scope | Requested targets, plus excluded paths (ZAP, App Scan) and excluded hosts (Nmap) |
+| Scope | Requested targets, plus excluded paths (web, App Scan) and excluded hosts (network) |
 
 How it is enforced:
 
@@ -34,11 +34,11 @@ How it is enforced:
 
 ## Provenance: what exactly ran
 
-Each Nmap, Nuclei (single and bulk), testssl.sh and ZAP run — including the tool runs inside an App Scan and scheduled runs — records:
+Each network, template-based (single and bulk), TLS and web run — including the tool runs inside an App Scan and scheduled runs — records:
 
 - the tool and the **engine**: the pinned Docker image, a local binary, or the built-in fallback;
-- the **version** (pinned image tag or the binary's reported version) and, for Nuclei, the **templates release**;
-- the profile and settings, and the command line with credentials redacted (ZAP's command line is deliberately not recorded, because its configuration can carry authentication values);
+- the **version** of the tool and, for template-based scans, the **templates release**;
+- the profile and settings, and the command line with credentials redacted (for web scans the command line is deliberately not recorded, because it can carry authentication values);
 - the exit code and the UTC start and end times.
 
 The run detail shows this as **Ran: …**, and any depth that did not happen — for example OS detection on an unprivileged engine — as **Not done: …**. The report's configuration appendix prints the recorded values; a setting that was not recorded is printed as "not recorded", never guessed.
@@ -49,10 +49,10 @@ The tool's own output is kept in object storage after parsing:
 
 | Tool | Kept |
 | --- | --- |
-| Nmap | XML and normal output |
-| Nuclei | JSONL results (and the target list for bulk runs) |
-| testssl.sh | JSON |
-| ZAP | JSON report |
+| Network discovery | XML and normal output |
+| Template-based vulnerability | JSONL results (and the target list for bulk runs) |
+| TLS | JSON |
+| Web vulnerability | JSON report |
 
 Credential header values are masked in the stored text, and the SHA-256 and size of each file are recorded. A file larger than `SCAN_ARTIFACT_MAX_BYTES` (default 50 MB) is not kept, and the run says so with the reason. Download a file from the run detail (**Raw output**) or with `GET /api/native-scans/results/{scan_id}/artifacts/{name}`, which returns the digest in `X-Content-SHA256`.
 
@@ -60,7 +60,7 @@ Credential header values are masked in the stored text, and the SHA-256 and size
 
 A run that did not fully happen is never presented as clean:
 
-- A run where a tool stopped part-way, timed out or fell back to built-in checks is **partial**, with the reason. ZAP's fallback is labeled "Built-in HTTP checks (OWASP ZAP did not run)", never "OWASP ZAP".
+- A run where a tool stopped part-way, timed out or fell back to built-in checks is **partial**, with the reason. When a web scan falls back to the built-in HTTP checks, the result says so.
 - Reports include partial runs and list failed, missing or still-running runs as **NOT TESTED** with their reason in a **Coverage & Completeness** section.
 - An App Scan where no tool completed is **failed** with no grade; a partial App Scan's grade is **provisional**.
 

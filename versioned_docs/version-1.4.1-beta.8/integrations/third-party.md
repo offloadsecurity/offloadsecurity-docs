@@ -39,16 +39,16 @@ Splunk and Syslog / CEF share these forwarding fields: `forward_alerts` (true), 
 
 ## Verified connections — *connection test only*
 
-The connection is tested for real and re-checked on the health schedule; **no data is imported**. ZAP, Nuclei and Prowler are engines the platform already runs natively — these entries verify a *separate* instance you operate.
+The connection is tested for real and re-checked on the health schedule; **no data is imported**. These entries verify an instance you operate; the platform's scans do not need them.
 
 | Tool | Category | The test | Fields |
 | --- | --- | --- | --- |
 | **OWASP ZAP** | Security Testing | ZAP API version call with the API key | `api_key`\* `zap_host`\* · `zap_port` (8080) `target_url` `verify_ssl` `ca_cert` |
 | **Burp Suite** | Security Testing | Burp REST API call with the API key | `api_key`\* `burp_host`\* · `burp_port` (1337) `license_key` `verify_ssl` `ca_cert` |
-| **Nuclei** | Security Testing | Confirms the Nuclei engine is available to the platform (Docker image or binary) | `target_url`\* · `template_path` `severity` |
+| **Nuclei** | Security Testing | Confirms that Nuclei can be reached | `target_url`\* · `template_path` `severity` |
 | **Snyk** | Code Security | Snyk REST API `/self` with the token | `api_token`\* · `organization_id` |
 | **AWS Security Hub** | Cloud Security | `securityhub:DescribeHub` with the keys | `aws_access_key_id`\* `aws_secret_access_key`\* `region`\* · `aws_session_token` |
-| **Prowler** | Cloud Security | `sts:GetCallerIdentity` with the keys — the built-in cloud scanner does not need this; connect real accounts in [Cloud Security](../cloud-security/connecting-accounts.md) | `aws_access_key_id`\* `aws_secret_access_key`\* · `aws_region` `aws_session_token` |
+| **Prowler** | Cloud Security | `sts:GetCallerIdentity` with the keys — the platform's cloud scans do not need this; connect real accounts in [Cloud Security](../cloud-security/connecting-accounts.md) | `aws_access_key_id`\* `aws_secret_access_key`\* · `aws_region` `aws_session_token` |
 | **CloudMapper** | Cloud Security | `sts:GetCallerIdentity` with the keys | `aws_access_key_id`\* `aws_secret_access_key`\* · `account_id` |
 
 ## Catalog only — shown as *Planned*

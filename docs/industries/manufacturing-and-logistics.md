@@ -20,7 +20,7 @@ Distributed operations accumulate assets no one is tracking centrally. **[Intern
 The systems that run production — internal servers, databases, and appliances — need real vulnerability coverage. Results from your **[Greenbone OpenVAS](../on-premises/openvas-scanning.md)** scans of internal hosts — run from inside the network by Greenbone — are imported into Vulnerability Management and matched to the Wazuh agent on the same host, giving the host-level coverage production systems need on assets a public SaaS scanner can't reach.
 
 ### Careful handling of OT and IoT
-IT/OT convergence is where much of the new risk sits. OT and IoT devices that answer on the network appear in network discovery like any other host, and the scan is under your control: choose the Nmap profile and timing, and list hosts to exclude so fragile controllers are not probed. The platform does not speak industrial protocols or monitor OT traffic passively; for that, pair it with a dedicated OT monitoring tool.
+IT/OT convergence is where much of the new risk sits. OT and IoT devices that answer on the network appear in network discovery like any other host, and the scan is under your control: choose the scan profile and timing, and list hosts to exclude so fragile controllers are not probed. The platform does not speak industrial protocols or monitor OT traffic passively; for that, pair it with a dedicated OT monitoring tool.
 
 ### Endpoint monitoring across the floor
 The **[Wazuh integration](../on-premises/wazuh-integration.md)** adds endpoint security events, file-integrity monitoring, login anomalies and configuration-compliance checks on the servers and workstations that keep operations running — turning silent hosts into monitored ones, feeding detections into centralized alerting, and ranking which package upgrades fix the most vulnerabilities on Linux hosts.
@@ -48,5 +48,5 @@ The point of all of this is central governance. **[Centralized Ingestion](../on-
 The risk in this sector concentrates exactly where cloud-native tools can't reach: the internal networks of dozens of physical sites. Offload Security puts scanning and monitoring inside those networks and rolls everything into one governed picture — so protecting uptime and production becomes a managed, centralized discipline instead of a per-site blind spot.
 
 :::note[A note on OT]
-OT and ICS environments are sensitive to active probing. Offload Security's network scans are active (Nmap); it has no passive OT monitoring. Keep OT segments out of scope, or exclude specific hosts and use the lightest profile, and plan scope and scan settings for OT segments as part of deployment — see **[On-Premises & Private Infrastructure](../on-premises/index.mdx)**.
+OT and ICS environments are sensitive to active probing. Offload Security's network scans are active; it has no passive OT monitoring. Keep OT segments out of scope, or exclude specific hosts and use the lightest profile, and plan scope and scan settings for OT segments as part of deployment — see **[On-Premises & Private Infrastructure](../on-premises/index.mdx)**.
 :::

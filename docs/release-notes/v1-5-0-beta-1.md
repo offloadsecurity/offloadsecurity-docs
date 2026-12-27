@@ -2,7 +2,7 @@
 title: "1.5.0-beta.1 Release Notes"
 sidebar_label: "1.5.0-beta.1"
 slug: "/release-notes/1.5.0-beta.1"
-description: "Offload Security 1.5.0-beta.1 (30 November 2026, pre-release): the first beta of the 1.5 line. Every module now has proactive Action Required monitoring, Kubernetes scans run Trivy for configuration checks only, code findings reach the findings lake, reports get a longer timeout, and registry scans can target the newest images."
+description: "Offload Security 1.5.0-beta.1 (30 November 2026, pre-release): the first beta of the 1.5 line. Every module now has proactive Action Required monitoring, the Kubernetes misconfiguration scan runs configuration checks only, code findings reach the findings lake, reports get a longer timeout, and registry scans can target the newest images."
 ---
 
 # 1.5.0-beta.1 Release Notes
@@ -23,7 +23,7 @@ Download the one-file installer from the [GitHub release](https://github.com/off
 sudo bash offload-install-1.5.0-beta.1.sh --domain <your-domain>
 ```
 
-All six images are tagged `1.5.0-beta.1`. The backend base image is the same one 1.4.1-beta.12 and beta.13 used (`offload-cspm-backend-base:03e51c003615`), so the pull is small. The two fixes that beta.13 carried only on its release branch (#2192, #2198) are now in the main build.
+All six images are tagged `1.5.0-beta.1`. Coming from 1.4.1-beta.12 or beta.13, the pull is small. This release includes the two fixes that first shipped in beta.13.
 
 ## Highlights
 
@@ -47,8 +47,8 @@ All six images are tagged `1.5.0-beta.1`. The backend base image is the same one
 
 ### Kubernetes scans
 
-- **Trivy runs configuration checks only** (`--scanners misconfig,rbac`). It no longer pulls every workload image to match CVEs. On large clusters that step ran the scan worker out of memory and into its timeout. Vulnerabilities inside workload images come from [Container Security](../security-scanning/containers/index.md); each Kubernetes scan record says so (`not_covered`). A failed scan's stored error now starts with Trivy's FATAL line.
-- **A refused write is no longer a coverage gap.** Kubescape's refused `create events` call used to mark every scan partial and stopped that namespace's findings from auto-resolving. Only refused reads count now. A refused impersonation still counts.
+- **The misconfiguration scan runs configuration checks only.** It no longer pulls every workload image to match CVEs. On large clusters that step ran the scan out of memory and into its timeout. Vulnerabilities inside workload images come from [Container Security](../security-scanning/containers/index.md); each Kubernetes scan record says so (`not_covered`). A failed scan's stored error now starts with the scanner's fatal error line.
+- **A refused write is no longer a coverage gap.** A refused `create events` call used to mark every scan partial and stopped that namespace's findings from auto-resolving. Only refused reads count now. A refused impersonation still counts.
 - A cluster-wide `secrets` read denial still makes a scan partial. Granting that permission gives the scan credential every Secret in the cluster, so decide per cluster.
 
 ### Newest-image registry scans
@@ -60,8 +60,8 @@ All six images are tagged `1.5.0-beta.1`. The backend base image is the same one
 ### Other fixes
 
 - **Code findings reach the findings lake.** On large teams the per-team sync ran the code steps last, behind a long cloud step, and they were cut off on every run. Repository scan findings then never reached consolidated reports or Vulnerability Management. They now run as their own task with every per-team sync and about a minute after each Code Command Center scan.
-- **Report downloads no longer time out at 30 seconds.** Report generation now has its own timeout: 500 s soft (logged as over budget) and 870 s hard, under nginx's 900 s. See [Deployment & Operations](../on-premises/deployment.md#request-timeouts).
-- **Prowler:** a run that reaches its time limit also stops its container.
+- **Report downloads no longer time out at 30 seconds.** Report generation now has its own timeout: 500 s soft (logged as over budget) and 870 s hard, under the front end's 900 s. See [Deployment & Operations](../on-premises/deployment.md#request-timeouts).
+- **Cloud compliance checks:** a run that reaches its time limit also stops its container.
 
 ## Upgrade notes
 
@@ -70,7 +70,7 @@ All six images are tagged `1.5.0-beta.1`. The backend base image is the same one
 | **New notifications** | Eleven new monitors run on the maintenance worker: ten daily, plus an hourly platform-health monitor. Each team's first run is quiet (one summary per module). After that, new gaps notify and reminders follow. Check that your notification channels are the ones you want before upgrading. |
 | **New optional settings** | All are documented blank in `.env.example`; blank keeps the default. See [Proactive Monitoring](../introduction/proactive-monitoring.md#settings) and [Deployment & Operations](../on-premises/deployment.md#request-timeouts). Nothing needs to be set to upgrade. |
 | **Code Command Center schedules** | If you have not done so since 1.4.1-beta.13: open each schedule saved while running 1.4.1-beta.12 and save it again. Those schedules ran as Full scans on GitHub whatever was chosen. |
-| **Large cloud accounts** | The `DISCOVERY_*` and `PROWLER_*` limits from 1.4.1-beta.13 still apply. See the [1.4.1-beta.13 notes](./v1-4-1-beta-13.md#upgrade-notes). |
+| **Large cloud accounts** | The `DISCOVERY_*` and `PROWLER_*` limit settings from 1.4.1-beta.13 still apply. See the [1.4.1-beta.13 notes](./v1-4-1-beta-13.md#upgrade-notes). |
 | **Compose and database** | No compose change and no database migration in this release. |
 
 ## Known issues

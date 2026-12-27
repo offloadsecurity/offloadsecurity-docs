@@ -31,9 +31,9 @@ The flag (`is_platform_admin`) is set once, on the first registration; it is not
 
 ## Platform Setup
 
-![Platform Setup: Reconfigure Platform Settings — what you can reconfigure (MongoDB and Redis connectivity, cryptographic keys, object storage, platform name / URL / environment, email / SMTP); Launch Setup Wizard](/img/screenshots/platform-security/platform-setup.webp)
+![Platform Setup: Reconfigure Platform Settings — what you can reconfigure (service connectivity, cryptographic keys, object storage, platform name / URL / environment, email / SMTP); Launch Setup Wizard](/img/screenshots/platform-security/platform-setup.webp)
 
-The setup wizard that ran on first boot can be relaunched at any time by an account with the **Admin** role. Its steps: **Welcome → Service Connectivity** (MongoDB, Redis) → **Security Keys** (generated secrets for sessions, credential encryption, webhooks) → **Storage** (object storage for evidence and reports) → **Platform Settings** (name, public URL, environment) → **Email / SMTP** → **Admin Account** (first run only) → **Complete**. Each step validates before saving — the SMTP step authenticates to the server, the storage step writes and reads a test object.
+The setup wizard that ran on first boot can be relaunched at any time by an account with the **Admin** role. Its steps: **Welcome → Service Connectivity** → **Security Keys** (generated secrets for sessions, credential encryption, webhooks) → **Storage** (object storage for evidence and reports) → **Platform Settings** (name, public URL, environment) → **Email / SMTP** → **Admin Account** (first run only) → **Complete**. Each step validates before saving — the SMTP step authenticates to the server, the storage step writes and reads a test object.
 
 Keys the wizard generates should not stay in the platform database: copy them into the deployment's `.env` (see [Deployment security settings](#deployment-security-settings) below).
 
@@ -59,9 +59,9 @@ These are set by the operator in the deployment's `.env`, not in the UI. They ar
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `ENABLE_API_DOCS` | On outside production; **off** when `ENVIRONMENT=production` | Serves the OpenAPI schema, Swagger UI (`/api/docs`) and ReDoc. Set `true` to expose them in production |
+| `ENABLE_API_DOCS` | On outside production; **off** when `ENVIRONMENT=production` | Serves the OpenAPI schema and the interactive reference (`/api/docs`). Set `true` to expose them in production |
 | `API_KEY_SCOPE_MODE` | `enforce` | API keys are limited to their scopes; `warn` / `off` are opt-outs — see [What a key can reach](./rbac-team-management.md#what-a-key-can-reach) |
-| `METRICS_TOKEN` | unset | Bearer token for Prometheus `/metrics`; when unset, `/api/platform/metrics` needs the platform administrator's session |
+| `METRICS_TOKEN` | unset | Bearer token for the `/metrics` endpoint; when unset, `/api/platform/metrics` needs the platform administrator's session |
 | `REQUIRE_EXTERNALIZED_SECRETS` | `auto` | Whether the platform may still read encryption keys from its database. `auto` is strict for new installs; `true` refuses to start while a key exists only in the database |
 | `CLOUD_ENCRYPTION_KEY` · `CLOUD_ENCRYPTION_KEY_PREVIOUS` | — | The key that encrypts stored credentials; during a rotation the previous value(s) decrypt while credentials are re-encrypted |
 | `AUDIT_CHAIN_HMAC_KEY` · `AUDIT_CHAIN_HMAC_KEY_PREVIOUS` | derived from `SECRET_KEY` | Signs the [audit hash chains](./audit-trail.md#integrity-and-siem-export); set a dedicated value |

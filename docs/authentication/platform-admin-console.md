@@ -46,10 +46,11 @@ Every action is written to the authentication event log.
 | Add an existing user to a team, with a role | The deployment's allowed email domain applies, as for invitations | ✓ |
 | **Create user** directly in a team | Same password rules and domain rule as registration. The user must change the password you set at first sign-in | ✓ |
 | Change a member's role · remove a member | Removing or demoting a team's only admin is refused. The member is signed out everywhere, and removal revokes their API keys for that team | ✓ |
+| Restore a deleted team | Within 7 days of its deletion, with its data, members, schedules and integrations. Invitations revoked by the deletion stay revoked | ✓ |
 | Delete a team | Shows what would be removed first. A team with members or data needs its exact name typed to confirm. The default team cannot be deleted | ✓ |
 
-:::warning[Deleting a team deletes its data]
-Deleting a team permanently removes that team's module data: findings, scans, cloud accounts and their credentials, evidence, risks and schedules. Export anything you need first.
+:::warning[A deleted team is removed for good after 7 days]
+From 1.6.0-beta.4 a deleted team can be restored here for 7 days (`TEAM_SOFT_DELETE_GRACE_DAYS`). Until then its members have no access, nothing new runs for it and its API keys are refused. After that, the team and its data are deleted for good: findings, scans, cloud accounts and their credentials, evidence, report files, risks and schedules. Audit records and closed vulnerability records are kept. Export anything you need first.
 :::
 
 Every change is written to the authentication event log.
@@ -76,7 +77,7 @@ If a CSV export reaches the 10,000-entry limit, the page warns that the export i
 - **Data-sync watchdog**
 - **Scan queue**
 - **Dead letters**
-- **Prometheus metrics (summary)**
+- **Platform metrics (summary)**
 
 The page reads the platform's existing health endpoints. A failed or refused request shows as **Error** or **Unknown**, never as healthy.
 
@@ -110,7 +111,7 @@ On the same page you can list up to 100 IP addresses or CIDR ranges allowed to u
 - When SSO is enforced, the platform administrator's password sign-in only works from inside the allowlist.
 - Other users are not affected. Signing in still works from anywhere, so you can reach the page to fix the list. The metrics scrape token is not covered.
 
-Saving refuses a list that does not include your current address. It also refuses when the request reached the backend through a proxy that the backend does not trust. Behind nginx or a load balancer, the operator must set `TRUSTED_PROXIES` first (see [Deployment security settings](./platform-administration.md#deployment-security-settings)).
+Saving refuses a list that does not include your current address. It also refuses when the request reached the backend through a proxy that the backend does not trust. Behind a reverse proxy or load balancer, the operator must set `TRUSTED_PROXIES` first (see [Deployment security settings](./platform-administration.md#deployment-security-settings)).
 
 :::warning[Break-glass for a lockout]
 If the allowlist locks every platform administrator out, the operator can set `ADMIN_IP_ALLOWLIST_ENFORCE=false` in `.env` and restart the backend. The stored list is kept but not enforced.

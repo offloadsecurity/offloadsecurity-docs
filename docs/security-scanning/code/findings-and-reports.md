@@ -30,7 +30,7 @@ The Findings tab is the cross-repository triage list. Pick a **repository** (or 
 
 In the rule view, ticking a rule **selects every finding it produced** into the bulk bar, and **Triage all N** opens one decision for exactly those findings. Expand a rule to see its individual findings.
 
-Each row shows severity, source, the identifier (rule, CVE/GHSA, detector or Checkov check), the location (file and line, or package and version) and, for dependencies, the **fixed version** plus **KEV** (actively exploited) and **EPSS** badges. Secrets carry their [validation badge](./secret-detection.md#live-validation) (*verified live* / *inactive*) and, when found in git history rather than at HEAD, **history only** with the introducing commit. Open a row for the code context or advisory text, the remediation, the **activity** history and comments.
+Each row shows severity, source, the identifier (rule, CVE/GHSA, detector or IaC check), the location (file and line, or package and version) and, for dependencies, the **fixed version** plus **KEV** (actively exploited) and **EPSS** badges. Secrets carry their [validation badge](./secret-detection.md#live-validation) (*verified live* / *inactive*) and, when found in git history rather than at HEAD, **history only** with the introducing commit. Open a row for the code context or advisory text, the remediation, the **activity** history and comments.
 
 ### Lifecycle
 
@@ -98,7 +98,7 @@ Open a run for the detail view:
 
 ### The frozen report
 
-When a scan completes, its report — findings, the triage state at that moment, and the SonarQube artifact — is **frozen** to object storage with a SHA-256. **Export Report (PDF)** renders that frozen copy, so one scan always produces the same document, however the findings are triaged later. The PDF's *Scan Details* state the report basis and the run's provenance: scanner versions, the OpenGrep rules commit, path exclusions, the branch actually scanned (and any fallback), an upload's hash, submodule / LFS gaps and the hashes of the kept raw tool outputs.
+When a scan completes, its report — findings, the triage state at that moment, and the SonarQube artifact — is **frozen** to object storage with a SHA-256. **Export Report (PDF)** renders that frozen copy, so one scan always produces the same document, however the findings are triaged later. The PDF's *Scan Details* state the report basis and the run's provenance: scanner and rule versions, path exclusions, the branch actually scanned (and any fallback), an upload's hash, submodule / LFS gaps and the hashes of the kept raw tool outputs.
 
 | Need | How |
 | --- | --- |

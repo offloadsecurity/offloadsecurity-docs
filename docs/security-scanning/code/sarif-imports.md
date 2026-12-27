@@ -93,7 +93,7 @@ Over a limit the upload is **refused whole**, with the limit named; a log is nev
 | Results per upload | 50,000 (413) | `SARIF_INGEST_MAX_RESULTS` |
 | Uploads parsed at once per API process | 2 (429) | `SARIF_UPLOAD_MAX_CONCURRENCY` |
 | Time for the body to arrive | 300 s (408) | `SARIF_UPLOAD_BODY_TIMEOUT_SECONDS` |
-| Uploads per hour per API key or user | 60 (429, when Redis is configured) | — |
+| Uploads per hour per API key or user | 60 (429) | — |
 | JSON nesting | 64 levels (400) | — |
 
 ## If something goes wrong

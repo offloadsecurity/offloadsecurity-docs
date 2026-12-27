@@ -43,9 +43,9 @@ An existing account that accepts an Admin invitation keeps its current deploymen
 
 ## Platform Setup
 
-![Platform Setup: Reconfigure Platform Settings — what you can reconfigure (MongoDB and Redis connectivity, cryptographic keys, object storage, platform name / URL / environment, email / SMTP); Launch Setup Wizard](/img/screenshots/platform-security/platform-setup.webp)
+![Platform Setup: Reconfigure Platform Settings — what you can reconfigure (service connectivity, cryptographic keys, object storage, platform name / URL / environment, email / SMTP); Launch Setup Wizard](/img/screenshots/platform-security/platform-setup.webp)
 
-The setup wizard that ran on first boot can be relaunched at any time by a **platform administrator**; the **Platform Setup** item appears in the account menu for platform administrators only. Since 1.4.1 an org Admin can no longer reopen it, and the wizard's writes after a reopen need the platform administrator too. Setup on a fresh install still needs no sign-in, and a completed setup stays locked until it is reopened. Its steps: **Welcome → Service Connectivity** (MongoDB, Redis) → **Security Keys** (generated secrets for sessions, credential encryption, webhooks) → **Storage** (object storage for evidence and reports) → **Platform Settings** (name, public URL, environment) → **Email / SMTP** → **Admin Account** (first run only) → **Complete**. Each step validates before saving — the SMTP step authenticates to the server, the storage step writes and reads a test object.
+The setup wizard that ran on first boot can be relaunched at any time by a **platform administrator**; the **Platform Setup** item appears in the account menu for platform administrators only. Since 1.4.1 an org Admin can no longer reopen it, and the wizard's writes after a reopen need the platform administrator too. Setup on a fresh install still needs no sign-in, and a completed setup stays locked until it is reopened. Its steps: **Welcome → Service Connectivity** → **Security Keys** (generated secrets for sessions, credential encryption, webhooks) → **Storage** (object storage for evidence and reports) → **Platform Settings** (name, public URL, environment) → **Email / SMTP** → **Admin Account** (first run only) → **Complete**. Each step validates before saving — the SMTP step authenticates to the server, the storage step writes and reads a test object.
 
 Keys the wizard generates should not stay in the platform database: copy them into the deployment's `.env` (see [Deployment security settings](#deployment-security-settings) below). To recover lost keys without the wizard, restore them in the host `.env` and recreate the services.
 
@@ -81,15 +81,15 @@ These are set by the operator in the deployment's `.env`, not in the UI. They ar
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `ENABLE_API_DOCS` | On outside production; **off** when `ENVIRONMENT=production` | Serves the OpenAPI schema, Swagger UI (`/api/docs`) and ReDoc. Set `true` to expose them in production |
+| `ENABLE_API_DOCS` | On outside production; **off** when `ENVIRONMENT=production` | Serves the OpenAPI schema and the interactive reference (`/api/docs`). Set `true` to expose them in production |
 | `API_KEY_SCOPE_MODE` | `enforce` | API keys are limited to their scopes; `warn` / `off` are opt-outs — see [What a key can reach](./rbac-team-management.md#what-a-key-can-reach) |
-| `METRICS_TOKEN` | unset | Bearer token for Prometheus `/metrics`; when unset, `/api/platform/metrics` needs the platform administrator's session |
+| `METRICS_TOKEN` | unset | Bearer token for the `/metrics` endpoint; when unset, `/api/platform/metrics` needs the platform administrator's session |
 | `REQUIRE_EXTERNALIZED_SECRETS` | `auto` | Whether the platform may still read encryption keys from its database. `auto` is strict for new installs; `true` refuses to start while a key exists only in the database |
 | `CLOUD_ENCRYPTION_KEY` · `CLOUD_ENCRYPTION_KEY_PREVIOUS` | — | The key that encrypts stored credentials; during a rotation the previous value(s) decrypt while credentials are re-encrypted |
 | `AUDIT_CHAIN_HMAC_KEY` · `AUDIT_CHAIN_HMAC_KEY_PREVIOUS` | derived from `SECRET_KEY` | Signs the [audit hash chains](./audit-trail.md#integrity-and-siem-export); set a dedicated value |
 | `AUDIT_HEAD_WITNESS_DIR` · `AUDIT_HEAD_WITNESS_SYSLOG` | off | Opt-in copy of each audit chain's signed head outside the database |
 | `OIDC_*` | SSO off | Single sign-on, enforcement and group-to-role mapping — see [Signing In & Sessions](./session-management.md#single-sign-on-oidc) |
-| `TRUSTED_PROXIES` | empty (no proxy trusted) | The exact address(es) of the reverse proxy in front of the backend. Only then is `X-Forwarded-For` used to find the client address. API key IP allowlists and the platform-admin IP allowlist depend on it behind nginx. Never trust a whole Docker range |
+| `TRUSTED_PROXIES` | empty (no proxy trusted) | The exact address(es) of the reverse proxy in front of the backend. Only then is `X-Forwarded-For` used to find the client address. API key IP allowlists and the platform-admin IP allowlist depend on it behind a reverse proxy. Never trust a whole Docker range |
 | `AUTH_PASSWORD_MIN_LENGTH` · `AUTH_LOCKOUT_THRESHOLD` · `AUTH_LOCKOUT_DURATION_SECONDS` · `AUTH_SESSION_LIFETIME_SECONDS` · `AUTH_MAX_SESSIONS_PER_USER` | built-in values | Floors under the [Security Policy](./platform-admin-console.md#security-policy) page. An env value can only make a setting stricter |
 | `ADMIN_IP_ALLOWLIST_ENFORCE` | `true` | Set `false` and restart the backend to stop enforcing the platform-admin IP allowlist (break-glass) |
 | `STEP_UP_WINDOW_MINUTES` | `15` | How long a [step-up re-authentication](./platform-admin-console.md#step-up-re-authentication) lasts (1–60) |
@@ -97,7 +97,7 @@ These are set by the operator in the deployment's `.env`, not in the UI. They ar
 Procedures — moving keys out of the database, rotating the credential key, setting up the head witness — are in [Deployment & Operations](../on-premises/deployment.md#encryption-keys).
 
 :::note[Response headers in 1.4.1]
-The nginx front end and the backend no longer send `X-XSS-Protection`, which browsers have deprecated. Both now send `Cross-Origin-Resource-Policy: same-origin`, and nginx no longer reports its version in the `Server` header.
+The web front end and the backend no longer send `X-XSS-Protection`, which browsers have deprecated. Both now send `Cross-Origin-Resource-Policy: same-origin`, and the front end no longer reports its version in the `Server` header.
 :::
 
 ## Related

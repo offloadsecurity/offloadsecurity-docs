@@ -111,7 +111,7 @@ outside your team exists.
 ## Rate limits
 
 The API applies **per-client-IP** limits by path prefix, in a sliding
-one-minute window shared across workers (when Redis is configured):
+one-minute window shared across the deployment (when the shared cache is configured):
 
 | Path prefix | Requests per minute |
 | --- | --- |

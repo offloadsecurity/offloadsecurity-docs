@@ -2,7 +2,7 @@
 title: "1.4.1-beta.5 Release Notes"
 sidebar_label: "1.4.1-beta.5"
 slug: "/release-notes/1.4.1-beta.5"
-description: "Offload Security 1.4.1-beta.5 (13 November 2026, pre-release): credentialed OpenVAS scans, a Python dependency update that fixes CVE-2026-49272, and a new base image with fresh vulnerability databases."
+description: "Offload Security 1.4.1-beta.5 (13 November 2026, pre-release): credentialed OpenVAS scans, a dependency update that fixes CVE-2026-49272, and a new base image with fresh vulnerability databases."
 ---
 
 # 1.4.1-beta.5 Release Notes
@@ -13,7 +13,7 @@ description: "Offload Security 1.4.1-beta.5 (13 November 2026, pre-release): cre
 This beta is for testing, not for production. Credentialed scans are tested only against a simulated Greenbone; see [Known issues](#known-issues). The current documentation describes the latest pre-release, [1.4.1-beta.8](./v1-4-1-beta-8.md).
 :::
 
-This beta is 1.4.1-beta.4 plus the two changes that were still in review then: credentialed OpenVAS scans and the Python dependency update. **If you skipped beta.4, read [its notes](./v1-4-1-beta-4.md) too.** Its upgrade notes (scanner networking, ECR, OpenVAS, change monitoring) all still apply.
+This beta is 1.4.1-beta.4 plus the two changes that were still in review then: credentialed OpenVAS scans and the dependency update. **If you skipped beta.4, read [its notes](./v1-4-1-beta-4.md) too.** Its upgrade notes (scanner networking, ECR, OpenVAS, change monitoring) all still apply.
 
 ## Install or upgrade
 
@@ -37,13 +37,13 @@ Check the installer's SHA-256 before you run it: `2278d2299dfeb9fc081f8b1e8d5c86
 - **Package details:** package CVEs found by a local check now show the installed and the fixed package version.
 - **Edit & re-run** repeats a scan setup.
 
-### Python dependency update
+### dependency update
 
-About 120 minor and patch upgrades, including starlette 1.9, fastapi 0.141.1, pydantic 2.14.1, google-auth 2.62, litellm 1.100.4 and portalocker 4.4.1. It includes **oauthlib 4.0.1**, which fixes CVE-2026-49272 (High).
+About 120 minor and patch upgrades. They fix CVE-2026-49272 (High).
 
 ### Fresh vulnerability databases
 
-The images use a new base image with the Trivy and Grype databases baked in again, so air-gapped installs can run Trivy scans.
+The images use a new base image with fresh vulnerability databases included, so air-gapped installs can run container vulnerability scans.
 
 ## Upgrade notes
 
@@ -58,6 +58,6 @@ The images use a new base image with the Trivy and Grype databases baked in agai
 - **Not tested against live services:**
   - **Credentialed scans** are tested only against a simulated Greenbone. On a beta instance, check: SSH with a password and with a key, SMB, a deliberately wrong password, SNMP, and deleting a credential.
   - **Carried over from beta.4:** the OpenVAS scan launch, ECR sign-in and bridge networking for scanner containers.
-- **Areas to watch after the dependency update:** Checkov and Bandit scans, the AI fix worker, background tasks (starlette 1.9) and log rotation (portalocker). If one of them breaks, report it, so that package can be pinned back to its earlier version.
+- **Areas to watch after the dependency update:** code scans, the AI fix worker, background tasks and log rotation. If one of them breaks, report it.
 
 The full commit list is in the [GitHub release](https://github.com/offloadsecurity/offload-cspm/releases/tag/v1.4.1-beta.5).

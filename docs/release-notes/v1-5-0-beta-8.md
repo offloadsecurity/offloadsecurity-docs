@@ -13,7 +13,7 @@ description: "Offload Security 1.5.0-beta.8 (22 December 2026, pre-release): scr
 This beta is for testing, not for production.
 :::
 
-All six images are tagged `1.5.0-beta.8`. The backend base image is unchanged from 1.5.0-beta.7 (`offload-cspm-backend-base:49ea3dde54ae`), so an install already on beta.7 pulls only the app layers. `/api/health` reports `1.5.0-beta.8`.
+All six images are tagged `1.5.0-beta.8`. An install already on beta.7 downloads only what changed. `/api/health` reports `1.5.0-beta.8`.
 
 **Eighth beta of the 1.5 line.** Linux patching through your own Jenkins now has screens, and vulnerabilities from **Wazuh 5** are now read.
 
@@ -38,8 +38,8 @@ To upgrade an existing install, follow the upgrade steps in [Deployment & Operat
 
 ## Changes
 
-- **Patching screens** (#2381), under **Infra Command Center → Patching**. Connect Jenkins once, create a campaign from a preview, approve it, give the go, follow the builds, resume or cancel. The person who created or submitted a campaign can't approve it, give the go or resume it.
-- **Wazuh 5: agents and vulnerabilities** (#2380). A connected Wazuh 5 showed agents but no vulnerabilities, so there was nothing to patch.
+- **Patching screens**, under **Infra Command Center → Patching**. Connect Jenkins once, create a campaign from a preview, approve it, give the go, follow the builds, resume or cancel. The person who created or submitted a campaign can't approve it, give the go or resume it.
+- **Wazuh 5: agents and vulnerabilities**. A connected Wazuh 5 showed agents but no vulnerabilities, so there was nothing to patch.
 
 ## Known limits
 

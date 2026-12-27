@@ -32,7 +32,8 @@ Each hit becomes a **discovered** entry in the [model registry](./ai-governance.
 | **Unacceptable** (Prohibited) | Social scoring, manipulation, subliminal techniques, real-time biometric identification |
 | **High-Risk** | High-risk sectors (healthcare, finance, employment, education, law enforcement, critical infrastructure…) and uses (credit, hiring, biometric identification…), or sensitive data (PII, PHI, biometric, health, financial, criminal) with high decision impact |
 | **Limited Risk** | Chatbots and conversational systems, emotion recognition, deepfake / synthetic content — transparency obligations |
-| **Minimal Risk** | Everything else |
+| **Minimal Risk** | Everything else, when all the needed facts are recorded |
+| **Not classified** | Facts are missing; the result lists what to add |
 
 The tier is a starting point for the owner's own risk assessment, not a legal determination.
 

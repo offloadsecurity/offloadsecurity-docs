@@ -119,7 +119,7 @@ Keys created before scopes existed were given scopes automatically on upgrade (f
 ### Use, rotate, revoke
 
 - Send the key as `X-API-Key: osk_…`. Endpoints accept a session or a key; a key is refused for any endpoint outside its scopes, its team, or its IP allowlist, and after its expiry. Since 1.4.1 the IP allowlist and the rotation grace period are enforced on the CI/CD endpoints (`/api/cicd/*`) too.
-- **Rate limit.** Since 1.4.1 each key's `rate_limit_per_minute` is enforced across every route, in one 60-second bucket per key. Over the limit, the API answers **429** with `Retry-After` and `X-RateLimit-*` headers. The platform's per-IP limits still apply as well, so the effective limit can be lower. The count is shared across workers through Redis; without Redis it is counted per worker process.
+- **Rate limit.** Since 1.4.1 each key's `rate_limit_per_minute` is enforced across every route, in one 60-second bucket per key. Over the limit, the API answers **429** with `Retry-After` and `X-RateLimit-*` headers. The platform's per-IP limits still apply as well, so the effective limit can be lower. The count is shared across the deployment; if the shared cache is unavailable, it is counted per API process.
 - **Edit** a key's name, description, scopes, IP allowlist, environment or rate limit (`PATCH /api/api-keys/{key_id}`).
 - **Rotate** issues a new key with the same scopes and keeps the old one working for a **grace period — 48 hours by default, 0–168 over the API** — so pipelines can be updated without downtime. After the grace period the old key stops working everywhere, and an hourly job revokes it.
 - **Revoke** disables a key immediately and permanently; keys can be revoked in bulk, and a team Admin can see and revoke any key in the team (`/api/api-keys/admin/team-keys`).
@@ -128,7 +128,7 @@ Keys created before scopes existed were given scopes automatically on upgrade (f
 - Deactivating a user revokes all of their keys. Reactivating the user does not restore them.
 
 :::note[Behind a reverse proxy]
-IP allowlists compare the client address the backend sees. Behind nginx or a load balancer, the operator must set `TRUSTED_PROXIES` to the proxy's exact address. Otherwise every request appears to come from the proxy, and allowlisted keys are refused. See [Deployment security settings](./platform-administration.md#deployment-security-settings).
+IP allowlists compare the client address the backend sees. Behind a reverse proxy or load balancer, the operator must set `TRUSTED_PROXIES` to the proxy's exact address. Otherwise every request appears to come from the proxy, and allowlisted keys are refused. See [Deployment security settings](./platform-administration.md#deployment-security-settings).
 :::
 
 ## Related

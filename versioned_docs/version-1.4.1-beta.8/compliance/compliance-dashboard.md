@@ -81,11 +81,11 @@ Users with **Manage Assessments** can edit a requirement's justification; everyt
 
 ## What cloud checks can and can't evidence
 
-This panel shows, per cloud provider, how many Prowler checks have a **reviewed mapping** to SCF controls (a pass can mark a control implemented), a **derived** mapping (gaps only: a fail records a gap, a pass earns no credit), or none, with the reason each unmapped check is unmapped. See [How control status is decided](./control-status.md#reviewed-and-derived-mappings).
+This panel shows, per cloud provider, how many cloud checks have a **reviewed mapping** to SCF controls (a pass can mark a control implemented), a **derived** mapping (gaps only: a fail records a gap, a pass earns no credit), or none, with the reason each unmapped check is unmapped. See [How control status is decided](./control-status.md#reviewed-and-derived-mappings).
 
 ## Evidence sources, evidence per framework, SCF domains
 
-- **Evidence Sources**: where the evidence store's items came from, for example Prowler (cloud), container and Kubernetes scans, cloud API captures, Wazuh, manual uploads, assessment answers and policy acknowledgements.
+- **Evidence Sources**: where the evidence store's items came from, for example cloud, container and Kubernetes scans, cloud API captures, Wazuh, manual uploads, assessment answers and policy acknowledgements.
 - **Evidence per Framework**: distinct current evidence items linked to each active framework's controls; inactive frameworks are collapsed.
 - **SCF domains (34)**: the catalog's domains; the [Evidence Hub](./evidence-hub.md) breaks coverage down by these.
 - **Search controls**: text search across the SCF catalog (control name, SCF ID, description), filterable by framework and domain; each result shows its status for your team and the frameworks it maps to.

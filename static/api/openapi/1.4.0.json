@@ -3295,7 +3295,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/routes__cicd_integration_routes__TriggerScanRequest"
+        "$ref": "#/components/schemas/IntegrationScanRequest"
        }
       }
      },
@@ -3596,7 +3596,7 @@
      "CI/CD Pipeline Integration"
     ],
     "summary": "Upload Sarif",
-    "description": "Ingest a SARIF 2.1.0 log from a third-party scanner (Semgrep, CodeQL, Trivy, Grype, Snyk, gitleaks, Checkov, ...) into the findings lake.\n\nAPI-key scope required: `scans:trigger`.",
+    "description": "Ingest a SARIF 2.1.0 log from a third-party scanner (CodeQL, Semgrep, Snyk Code and others).\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "upload_sarif_api_cicd_sarif_upload_post",
     "parameters": [
      {
@@ -3803,7 +3803,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/routes__cicd_scan_routes__TriggerScanRequest"
+        "$ref": "#/components/schemas/PipelineScanRequest"
        }
       }
      }
@@ -4514,7 +4514,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/main_models__TestConnectionRequest"
+        "$ref": "#/components/schemas/TestConnectionRequest"
        }
       }
      },
@@ -5232,7 +5232,7 @@
       "schema": {
        "anyOf": [
         {
-         "$ref": "#/components/schemas/models__cloud_credential__CloudProvider"
+         "$ref": "#/components/schemas/CloudCredentialProvider"
         },
         {
          "type": "null"
@@ -6448,7 +6448,7 @@
      "Code Security Scanning"
     ],
     "summary": "Upload and scan a compiled artifact (async)",
-    "description": "Upload a compiled build artifact (JAR, WAR, Python wheel, Node tarball) and scan it for vulnerabilities using Syft + Grype.\n\nAPI-key scope required: `scans:trigger`.",
+    "description": "Upload a compiled build artifact (JAR, WAR, Python wheel, Node tarball) and scan it for vulnerabilities.\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "scan_artifact_api_code_scan_artifact_post",
     "requestBody": {
      "content": {
@@ -6542,7 +6542,7 @@
      "Code Security Scanning"
     ],
     "summary": "Scan a compiled container image (async)",
-    "description": "Scan a compiled container image for vulnerabilities using Trivy + Grype.\n\nAPI-key scope required: `scans:trigger`.",
+    "description": "Scan a compiled container image for vulnerabilities.\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "scan_container_image_api_code_scan_image_post",
     "requestBody": {
      "content": {
@@ -6803,7 +6803,7 @@
      "Code Command Center"
     ],
     "summary": "Branch Hygiene",
-    "description": "Branch Hygiene & Cleanup Intelligence (Phase 0 spike, GitHub-first).\n\nAPI-key scope required: `scans:read`.",
+    "description": "Branch Hygiene & Cleanup Intelligence (GitHub).\n\nAPI-key scope required: `scans:read`.",
     "operationId": "branch_hygiene_api_code_branch_hygiene_get",
     "security": [
      {
@@ -8339,7 +8339,7 @@
      "Code Command Center"
     ],
     "summary": "Get Report Artifact",
-    "description": "Fetch a scan's Sonar / OpenGrep report JSON by ``scan_id``.\n\nAPI-key scope required: `scans:read`.",
+    "description": "Fetch a scan's SonarQube or static-analysis report JSON by ``scan_id``.\n\nAPI-key scope required: `scans:read`.",
     "operationId": "get_report_artifact_api_code_reports__scan_id__artifact__kind__get",
     "security": [
      {
@@ -8715,7 +8715,7 @@
      "Code Command Center"
     ],
     "summary": "Generate Sbom",
-    "description": "Generate a Software Bill of Materials + OSS license-compliance verdict for a repo (Syft SBOM + license-policy evaluation).\n\nAPI-key scope required: `scans:trigger`.",
+    "description": "Generate a Software Bill of Materials + OSS license-compliance verdict for a repo.\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "generate_sbom_api_code_sbom_post",
     "security": [
      {
@@ -8885,7 +8885,7 @@
      "Code Command Center"
     ],
     "summary": "Upload Sbom",
-    "description": "Upload a CycloneDX (JSON or XML) or SPDX (JSON) SBOM and get the full SCA analysis \u2014 no repo clone or Syft run required. The report appears in the same SBOM & Licenses list (provider=upload).\n\nAPI-key scope required: `scans:trigger`.",
+    "description": "Upload a CycloneDX (JSON or XML) or SPDX (JSON) SBOM and get the full SCA analysis \u2014 no repository scan required. The report appears in the same SBOM & Licenses list (provider=upload).\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "upload_sbom_api_code_sbom_upload_post",
     "requestBody": {
      "content": {
@@ -9089,7 +9089,7 @@
      "Code Command Center"
     ],
     "summary": "Export Sbom Analysis",
-    "description": "Export the stored SCA analysis. Formats: * ``csv`` \u2014 one row per package (license + vulns + KEV/EPSS + risk + health). * ``csv-vulns`` \u2014 one row per vulnerability with the file Location of the affected package (mirrors the grype csv_loc.tmpl columns), so a developer can jump straight to the manifest/lockfile to remediate.\n\nAPI-key scope required: `scans:read`.",
+    "description": "Export the stored SCA analysis. Formats: * ``csv`` \u2014 one row per package (license + vulns + KEV/EPSS + risk + health). * ``csv-vulns`` \u2014 one row per vulnerability with the file Location of the affected package, so a developer can jump straight to the manifest/lockfile to remediate.\n\nAPI-key scope required: `scans:read`.",
     "operationId": "export_sbom_analysis_api_code_sbom__scan_id__export_get",
     "security": [
      {
@@ -13998,7 +13998,7 @@
      "Container Registries"
     ],
     "summary": "Create Scan Job",
-    "description": "Create a bulk scan job for a registry. The job runs as a background process fanning out one scan per image to the scan worker. Returns immediately with job ID.\n\nAPI-key scope required: `scans:trigger`.",
+    "description": "Create a bulk scan job for a registry. The job scans each matching image in the background. Returns immediately with job ID.\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "create_scan_job_api_container_registries_saved__registry_id__scan_jobs_post",
     "security": [
      {
@@ -14506,7 +14506,7 @@
      "Container Registries"
     ],
     "summary": "Get Registry Scan History",
-    "description": "Get container registry scan history from MongoDB with vulnerability summaries.\n\nAPI-key scope required: `scans:read`.",
+    "description": "Get container registry scan history with vulnerability summaries.\n\nAPI-key scope required: `scans:read`.",
     "operationId": "get_registry_scan_history_api_container_registries_scan_history_get",
     "security": [
      {
@@ -14586,7 +14586,7 @@
      "Container Registries"
     ],
     "summary": "Get Scan Full Results",
-    "description": "Retrieve full scan results from object storage (not stored in MongoDB).\n\nAPI-key scope required: `scans:read`.",
+    "description": "Retrieve full scan results.\n\nAPI-key scope required: `scans:read`.",
     "operationId": "get_scan_full_results_api_container_registries_scan_history__scan_id__results_get",
     "security": [
      {
@@ -15231,7 +15231,7 @@
      "Container - Scanning"
     ],
     "summary": "Scan Image Secrets",
-    "description": "Scan a container image's layers for hardcoded secrets via TruffleHog.\n\nAPI-key scope required: `scans:trigger`.",
+    "description": "Scan a container image's layers for hardcoded secrets.\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "scan_image_secrets_api_container_security_image_secrets_post",
     "requestBody": {
      "content": {
@@ -15284,7 +15284,7 @@
      "Container - Scanning"
     ],
     "summary": "Verify Image Signature",
-    "description": "Verify a container image's Cosign / Sigstore signature.\n\nAPI-key scope required: `scans:trigger`.",
+    "description": "Verify a container image's Sigstore signature.\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "verify_image_signature_api_container_security_image_verify_signature_post",
     "requestBody": {
      "content": {
@@ -15968,7 +15968,7 @@
      "Container - SBOM & Compliance"
     ],
     "summary": "Generate Sbom",
-    "description": "Generate an SBOM for a container image using Syft.\n\nAPI-key scope required: `scans:trigger`.",
+    "description": "Generate an SBOM for a container image.\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "generate_sbom_api_container_security_sbom_generate_post",
     "requestBody": {
      "content": {
@@ -16931,10 +16931,10 @@
          "type": "null"
         }
        ],
-       "description": "Only Prowler findings or only custom-policy findings (default: both)",
+       "description": "Only built-in cloud findings or only custom-policy findings (default: both)",
        "title": "Source"
       },
-      "description": "Only Prowler findings or only custom-policy findings (default: both)"
+      "description": "Only built-in cloud findings or only custom-policy findings (default: both)"
      },
      {
       "name": "limit",
@@ -17015,7 +17015,7 @@
      "CSPM Findings"
     ],
     "summary": "Get Compliance Scores",
-    "description": "Get compliance scores calculated from Prowler scans\n\nAPI-key scope required: `cloud:read`.",
+    "description": "Get compliance scores calculated from cloud scans\n\nAPI-key scope required: `cloud:read`.",
     "operationId": "get_compliance_scores_api_cspm_findings_compliance_scores_get",
     "security": [
      {
@@ -17478,10 +17478,10 @@
          "type": "null"
         }
        ],
-       "description": "Only Prowler checks or only custom-policy findings (default: both)",
+       "description": "Only built-in checks or only custom-policy findings (default: both)",
        "title": "Source"
       },
-      "description": "Only Prowler checks or only custom-policy findings (default: both)"
+      "description": "Only built-in checks or only custom-policy findings (default: both)"
      },
      {
       "name": "excepted",
@@ -19152,7 +19152,7 @@
      "PDF Export"
     ],
     "summary": "Export App Security Pdf",
-    "description": "Application Security Report PDF (Trivy + Grype + Syft, KEV/EPSS/SBOM).\n\nAPI-key scope required: `reports:read`.",
+    "description": "Application Security Report PDF (vulnerabilities, KEV/EPSS, SBOM).\n\nAPI-key scope required: `reports:read`.",
     "operationId": "export_app_security_pdf_api_export_app_sec_get",
     "security": [
      {
@@ -19692,7 +19692,7 @@
      "PDF Export"
     ],
     "summary": "Export Network Security Pdf",
-    "description": "Network Security Report PDF (Nmap + testssl, TLS grading, cert expiry).\n\nAPI-key scope required: `reports:read`.",
+    "description": "Network Security Report PDF (ports and services, TLS grading, cert expiry).\n\nAPI-key scope required: `reports:read`.",
     "operationId": "export_network_security_pdf_api_export_network_get",
     "security": [
      {
@@ -19741,7 +19741,7 @@
      "PDF Export"
     ],
     "summary": "Export Network Vapt Pdf",
-    "description": "Network / infrastructure VAPT report PDF: scope & methodology (tools, versions, authenticated coverage per host), executive summary, risk-rated findings with affected hosts / evidence / remediation / retest status, annexures (host inventory, open ports, Wazuh host-side correlation). Greenbone OpenVAS + nmap, team-scoped.\n\nAPI-key scope required: `reports:read`.",
+    "description": "Network / infrastructure VAPT report PDF: scope & methodology (tools, versions, authenticated coverage per host), executive summary, risk-rated findings with affected hosts / evidence / remediation / retest status, annexures (host inventory, open ports, Wazuh host-side correlation). Greenbone OpenVAS and network discovery results, team-scoped.\n\nAPI-key scope required: `reports:read`.",
     "operationId": "export_network_vapt_pdf_api_export_network_vapt_get",
     "responses": {
      "200": {
@@ -19965,7 +19965,7 @@
      "PDF Export"
     ],
     "summary": "Export Web App Security Pdf",
-    "description": "Web Application Security Report PDF (ZAP + Nuclei, OWASP Top-10).\n\nAPI-key scope required: `reports:read`.",
+    "description": "Web Application Security Report PDF (OWASP Top 10).\n\nAPI-key scope required: `reports:read`.",
     "operationId": "export_web_app_security_pdf_api_export_web_app_get",
     "security": [
      {
@@ -20636,7 +20636,7 @@
      "gcp-organization"
     ],
     "summary": "Start Org Scan",
-    "description": "Start an org-wide scan (Layer 1: Asset Inventory + Layer 2: Prowler).\n\nAPI-key scope required: `cloud:manage`.",
+    "description": "Start an org-wide scan (asset inventory and compliance checks).\n\nAPI-key scope required: `cloud:manage`.",
     "operationId": "start_org_scan_api_gcp_org_connections__connection_id__scan_post",
     "security": [
      {
@@ -21086,7 +21086,7 @@
      "IaC Scanning"
     ],
     "summary": "Get Iac Scanner Status",
-    "description": "Check if the IaC scanner (Checkov) is available.\n\nAPI-key scope required: `scans:read`.",
+    "description": "Check if the IaC scanner is available.\n\nAPI-key scope required: `scans:read`.",
     "operationId": "get_iac_scanner_status_api_iac_status_get",
     "responses": {
      "200": {
@@ -24110,7 +24110,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/models__kubernetes_models__ScanResponse"
+         "$ref": "#/components/schemas/KubernetesScanResponse"
         }
        }
       }
@@ -24212,7 +24212,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/models__kubernetes_models__ScanResponse"
+         "$ref": "#/components/schemas/KubernetesScanResponse"
         }
        }
       }
@@ -25752,341 +25752,6 @@
     "x-offload-api-key-scope": "scans:read"
    }
   },
-  "/api/missing-tools/bandit": {
-   "post": {
-    "tags": [
-     "Missing Security Tools"
-    ],
-    "summary": "Run Bandit Scan",
-    "description": "Run Bandit Python security scan\n\nAPI-key scope required: `scans:trigger`.",
-    "operationId": "run_bandit_scan_api_missing_tools_bandit_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "additionalProperties": true,
-        "type": "object",
-        "title": "Scan Request"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {}
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:trigger"
-   }
-  },
-  "/api/missing-tools/checkov": {
-   "post": {
-    "tags": [
-     "Missing Security Tools"
-    ],
-    "summary": "Run Checkov Scan",
-    "description": "Run Checkov Infrastructure as Code scan\n\nAPI-key scope required: `scans:trigger`.",
-    "operationId": "run_checkov_scan_api_missing_tools_checkov_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "additionalProperties": true,
-        "type": "object",
-        "title": "Scan Request"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {}
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:trigger"
-   }
-  },
-  "/api/missing-tools/comprehensive": {
-   "post": {
-    "tags": [
-     "Missing Security Tools"
-    ],
-    "summary": "Run Comprehensive Scan",
-    "description": "Run comprehensive security scan with multiple tools\n\nAPI-key scope required: `scans:trigger`.",
-    "operationId": "run_comprehensive_scan_api_missing_tools_comprehensive_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "additionalProperties": true,
-        "type": "object",
-        "title": "Scan Request"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {}
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:trigger"
-   }
-  },
-  "/api/missing-tools/nuclei": {
-   "post": {
-    "tags": [
-     "Missing Security Tools"
-    ],
-    "summary": "Run Nuclei Scan",
-    "description": "Run Nuclei vulnerability scan\n\nAPI-key scope required: `scans:trigger`.",
-    "operationId": "run_nuclei_scan_api_missing_tools_nuclei_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "additionalProperties": true,
-        "type": "object",
-        "title": "Scan Request"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {}
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:trigger"
-   }
-  },
-  "/api/missing-tools/semgrep": {
-   "post": {
-    "tags": [
-     "Missing Security Tools"
-    ],
-    "summary": "Run Semgrep Scan",
-    "description": "Run Semgrep static analysis scan\n\nAPI-key scope required: `scans:trigger`.",
-    "operationId": "run_semgrep_scan_api_missing_tools_semgrep_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "additionalProperties": true,
-        "type": "object",
-        "title": "Scan Request"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {}
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:trigger"
-   }
-  },
-  "/api/missing-tools/trivy": {
-   "post": {
-    "tags": [
-     "Missing Security Tools"
-    ],
-    "summary": "Run Trivy Real",
-    "description": "Run real Trivy container vulnerability scan\n\nAPI-key scope required: `scans:trigger`.",
-    "operationId": "run_trivy_real_api_missing_tools_trivy_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "additionalProperties": true,
-        "type": "object",
-        "title": "Scan Request"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {}
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:trigger"
-   }
-  },
-  "/api/missing-tools/{scan_id}/status": {
-   "get": {
-    "tags": [
-     "Missing Security Tools"
-    ],
-    "summary": "Get Missing Tools Scan Status",
-    "description": "Get status of a missing tools scan\n\nAPI-key scope required: `scans:read`.",
-    "operationId": "get_missing_tools_scan_status_api_missing_tools__scan_id__status_get",
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "parameters": [
-     {
-      "name": "scan_id",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "string",
-       "title": "Scan Id"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {}
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    },
-    "x-offload-api-key-scope": "scans:read"
-   }
-  },
   "/api/native-scans/api-security-testing": {
    "post": {
     "tags": [
@@ -26111,7 +25776,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/routes__unified_native_scan_routes__ScanResponse"
+         "$ref": "#/components/schemas/TargetedScanResponse"
         }
        }
       }
@@ -26217,8 +25882,8 @@
     "tags": [
      "Native Security Scans"
     ],
-    "summary": "Kubernetes Manifest Scan (Trivy)",
-    "description": "Scan Kubernetes manifests for security misconfigurations using Trivy\n\nAPI-key scope required: `scans:trigger`.",
+    "summary": "Kubernetes Manifest Scan",
+    "description": "Scan Kubernetes manifests for security misconfigurations\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "scan_kubernetes_manifests_api_native_scans_kubernetes_manifests_post",
     "requestBody": {
      "content": {
@@ -26236,7 +25901,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/routes__unified_native_scan_routes__ScanResponse"
+         "$ref": "#/components/schemas/TargetedScanResponse"
         }
        }
       }
@@ -26265,8 +25930,8 @@
     "tags": [
      "Native Security Scans"
     ],
-    "summary": "Network Discovery Scan (Nmap)",
-    "description": "Start a network discovery scan using Nmap (runs asynchronously).\n\nAPI-key scope required: `scans:trigger`.",
+    "summary": "Network Discovery Scan",
+    "description": "Start a network discovery scan (runs asynchronously).\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "start_network_scan_api_native_scans_network_discovery_post",
     "requestBody": {
      "content": {
@@ -26284,7 +25949,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/routes__unified_native_scan_routes__ScanResponse"
+         "$ref": "#/components/schemas/TargetedScanResponse"
         }
        }
       }
@@ -26313,14 +25978,14 @@
     "tags": [
      "Native Security Scans"
     ],
-    "summary": "Nuclei Bulk URL Scan",
-    "description": "Start a bulk URL vulnerability scan using Nuclei\n\nAPI-key scope required: `scans:trigger`.",
-    "operationId": "start_nuclei_bulk_scan_api_native_scans_nuclei_bulk_scan_post",
+    "summary": "Template-based Bulk URL Scan",
+    "description": "Start a bulk URL vulnerability scan\n\nAPI-key scope required: `scans:trigger`.",
+    "operationId": "start_template_bulk_scan_api_native_scans_template_bulk_scan_post",
     "requestBody": {
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/NucleiBulkScanRequest"
+        "$ref": "#/components/schemas/TemplateBulkScanRequest"
        }
       }
      },
@@ -26332,7 +25997,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/routes__unified_native_scan_routes__ScanResponse"
+         "$ref": "#/components/schemas/TargetedScanResponse"
         }
        }
       }
@@ -26361,9 +26026,9 @@
     "tags": [
      "Native Security Scans"
     ],
-    "summary": "Get Nuclei Scan Types",
-    "description": "Get available Nuclei scan types and their descriptions\n\nAPI-key scope required: `scans:read`.",
-    "operationId": "get_nuclei_scan_types_api_native_scans_nuclei_scan_types_get",
+    "summary": "Get Template-based Scan Types",
+    "description": "Get available template-based scan types and their descriptions\n\nAPI-key scope required: `scans:read`.",
+    "operationId": "get_template_scan_types_api_native_scans_template_scan_types_get",
     "responses": {
      "200": {
       "description": "Successful Response",
@@ -26387,14 +26052,14 @@
     "tags": [
      "Native Security Scans"
     ],
-    "summary": "Nuclei URL Vulnerability Scan",
-    "description": "Start a URL vulnerability scan using Nuclei (runs asynchronously)\n\nAPI-key scope required: `scans:trigger`.",
-    "operationId": "start_nuclei_url_scan_api_native_scans_nuclei_url_scan_post",
+    "summary": "Template-based URL Vulnerability Scan",
+    "description": "Start a URL vulnerability scan (runs asynchronously)\n\nAPI-key scope required: `scans:trigger`.",
+    "operationId": "start_template_url_scan_api_native_scans_template_url_scan_post",
     "requestBody": {
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/routes__unified_native_scan_routes__NucleiScanRequest"
+        "$ref": "#/components/schemas/TemplateScanRequest"
        }
       }
      },
@@ -26406,7 +26071,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/routes__unified_native_scan_routes__ScanResponse"
+         "$ref": "#/components/schemas/TargetedScanResponse"
         }
        }
       }
@@ -26741,7 +26406,7 @@
      "Native Security Scans"
     ],
     "summary": "Download a kept raw tool output",
-    "description": "The tool's own output for this run (nmap XML, Nuclei JSONL, testssl JSON, ZAP report) as kept at scan time, credential headers masked.\n\nAPI-key scope required: `scans:read`.",
+    "description": "The tool's own output for this run (XML, JSON or JSONL) as kept at scan time, credential headers masked.\n\nAPI-key scope required: `scans:read`.",
     "operationId": "download_scan_artifact_api_native_scans_results__scan_id__artifacts__name__get",
     "security": [
      {
@@ -27060,7 +26725,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/routes__unified_native_scan_routes__ScanResponse"
+         "$ref": "#/components/schemas/TargetedScanResponse"
         }
        }
       }
@@ -27259,8 +26924,8 @@
     "tags": [
      "Native Security Scans"
     ],
-    "summary": "Security Headers Analysis (shcheck)",
-    "description": "Scan HTTP security headers using shcheck\n\nAPI-key scope required: `scans:trigger`.",
+    "summary": "Security Headers Analysis",
+    "description": "Scan HTTP security headers\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "scan_security_headers_api_native_scans_security_headers_post",
     "requestBody": {
      "content": {
@@ -27278,7 +26943,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/routes__unified_native_scan_routes__ScanResponse"
+         "$ref": "#/components/schemas/TargetedScanResponse"
         }
        }
       }
@@ -27307,8 +26972,8 @@
     "tags": [
      "Native Security Scans"
     ],
-    "summary": "SSL/TLS Security Test (testssl.sh)",
-    "description": "Start an SSL/TLS security test using testssl.sh (runs asynchronously).\n\nAPI-key scope required: `scans:trigger`.",
+    "summary": "SSL/TLS Security Test",
+    "description": "Start an SSL/TLS security test (runs asynchronously).\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "start_ssl_test_api_native_scans_ssl_security_post",
     "requestBody": {
      "content": {
@@ -27326,7 +26991,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/routes__unified_native_scan_routes__ScanResponse"
+         "$ref": "#/components/schemas/TargetedScanResponse"
         }
        }
       }
@@ -27439,146 +27104,6 @@
     "x-offload-api-key-scope": "scans:read"
    }
   },
-  "/api/native-scans/tools/api-security/info": {
-   "get": {
-    "tags": [
-     "Native Security Scans"
-    ],
-    "summary": "Get API Security Tool Info",
-    "description": "Get API Security Testing tool information and availability\n\nAPI-key scope required: `scans:read`.",
-    "operationId": "get_api_security_info_api_native_scans_tools_api_security_info_get",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ToolInfoResponse"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:read"
-   }
-  },
-  "/api/native-scans/tools/nmap/info": {
-   "get": {
-    "tags": [
-     "Native Security Scans"
-    ],
-    "summary": "Get Nmap Info",
-    "description": "Get Nmap tool information and availability\n\nAPI-key scope required: `scans:read`.",
-    "operationId": "get_nmap_info_api_native_scans_tools_nmap_info_get",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ToolInfoResponse"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:read"
-   }
-  },
-  "/api/native-scans/tools/nuclei/info": {
-   "get": {
-    "tags": [
-     "Native Security Scans"
-    ],
-    "summary": "Get Nuclei Tool Info",
-    "description": "Get Nuclei tool information and availability\n\nAPI-key scope required: `scans:read`.",
-    "operationId": "get_nuclei_info_api_native_scans_tools_nuclei_info_get",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ToolInfoResponse"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:read"
-   }
-  },
-  "/api/native-scans/tools/testssl/info": {
-   "get": {
-    "tags": [
-     "Native Security Scans"
-    ],
-    "summary": "Get testssl.sh Info",
-    "description": "Get testssl.sh tool information and availability\n\nAPI-key scope required: `scans:read`.",
-    "operationId": "get_testssl_info_api_native_scans_tools_testssl_info_get",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ToolInfoResponse"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:read"
-   }
-  },
-  "/api/native-scans/tools/zap/info": {
-   "get": {
-    "tags": [
-     "Native Security Scans"
-    ],
-    "summary": "Get OWASP ZAP Info",
-    "description": "Get OWASP ZAP tool information and availability\n\nAPI-key scope required: `scans:read`.",
-    "operationId": "get_zap_info_api_native_scans_tools_zap_info_get",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ToolInfoResponse"
-        }
-       }
-      }
-     }
-    },
-    "security": [
-     {
-      "ApiKeyAuth": []
-     }
-    ],
-    "x-offload-api-key-scope": "scans:read"
-   }
-  },
   "/api/native-scans/validate-auth": {
    "post": {
     "tags": [
@@ -27630,8 +27155,8 @@
     "tags": [
      "Native Security Scans"
     ],
-    "summary": "Web Vulnerability Scan (ZAP)",
-    "description": "Start a web vulnerability scan using OWASP ZAP.\n\nAPI-key scope required: `scans:trigger`.",
+    "summary": "Web Vulnerability Scan",
+    "description": "Start a web vulnerability scan.\n\nAPI-key scope required: `scans:trigger`.",
     "operationId": "start_web_vulnerability_scan_api_native_scans_web_vulnerability_post",
     "requestBody": {
      "content": {
@@ -27649,7 +27174,7 @@
       "content": {
        "application/json": {
         "schema": {
-         "$ref": "#/components/schemas/routes__unified_native_scan_routes__ScanResponse"
+         "$ref": "#/components/schemas/TargetedScanResponse"
         }
        }
       }
@@ -28666,7 +28191,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/routes__risk_exception_routes__RevokeRequest"
+        "$ref": "#/components/schemas/RevokeRequest"
        }
       }
      }
@@ -30103,7 +29628,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/routes__unified_risk_routes__CreateWorkflowRequest"
+        "$ref": "#/components/schemas/CreateWorkflowRequest"
        }
       }
      },
@@ -30933,8 +30458,8 @@
     "tags": [
      "Scan Data Retention"
     ],
-    "summary": "Cleanup Collection",
-    "description": "Manually trigger cleanup for a specific collection\n\nAPI-key scope required: `scans:manage`.",
+    "summary": "Clean Up Scan History",
+    "description": "Manually trigger cleanup for one scan-history store\n\nAPI-key scope required: `scans:manage`.",
     "operationId": "cleanup_collection_api_scan_retention_cleanup__collection_name__delete",
     "security": [
      {
@@ -31310,8 +30835,8 @@
     "tags": [
      "Scan Data Retention"
     ],
-    "summary": "Summarize Collection",
-    "description": "Manually trigger summarization for a specific collection\n\nAPI-key scope required: `scans:manage`.",
+    "summary": "Summarize Scan History",
+    "description": "Manually trigger summarization for one scan-history store\n\nAPI-key scope required: `scans:manage`.",
     "operationId": "summarize_collection_api_scan_retention_summarize__collection_name__post",
     "security": [
      {
@@ -31627,7 +31152,7 @@
      "Scan Tool Containers"
     ],
     "summary": "Scan Metrics",
-    "description": "Get scan container metrics (for Prometheus/monitoring).\n\nAPI-key scope required: `scans:read`.",
+    "description": "Get scan container metrics for monitoring.\n\nAPI-key scope required: `scans:read`.",
     "operationId": "scan_metrics_api_scan_tools_metrics_get",
     "responses": {
      "200": {
@@ -35281,10 +34806,10 @@
          "type": "null"
         }
        ],
-       "description": "Reporting tool (sources.scanner_type), e.g. trivy; 'sarif:*' = every SARIF-imported tool",
+       "description": "Reporting tool, as shown on the finding; 'sarif:*' = every SARIF-imported tool",
        "title": "Source"
       },
-      "description": "Reporting tool (sources.scanner_type), e.g. trivy; 'sarif:*' = every SARIF-imported tool"
+      "description": "Reporting tool, as shown on the finding; 'sarif:*' = every SARIF-imported tool"
      },
      {
       "name": "module",
@@ -36692,7 +36217,7 @@
    "AddCloudAccountRequest": {
     "properties": {
      "provider": {
-      "$ref": "#/components/schemas/main_models__CloudProvider"
+      "$ref": "#/components/schemas/CloudProvider"
      },
      "account_id": {
       "type": "string",
@@ -37423,7 +36948,7 @@
       "title": "Account Id"
      },
      "provider": {
-      "$ref": "#/components/schemas/main_models__CloudProvider"
+      "$ref": "#/components/schemas/CloudProvider"
      },
      "account_name": {
       "type": "string",
@@ -37613,7 +37138,7 @@
    "CloudCredentialCreate": {
     "properties": {
      "cloud_provider": {
-      "$ref": "#/components/schemas/models__cloud_credential__CloudProvider"
+      "$ref": "#/components/schemas/CloudCredentialProvider"
      },
      "account_identifier": {
       "type": "string",
@@ -37744,7 +37269,7 @@
       "title": "Team Id"
      },
      "cloud_provider": {
-      "$ref": "#/components/schemas/models__cloud_credential__CloudProvider"
+      "$ref": "#/components/schemas/CloudCredentialProvider"
      },
      "account_identifier": {
       "type": "string",
@@ -40168,7 +39693,7 @@
      },
      "recent_scans": {
       "items": {
-       "$ref": "#/components/schemas/models__kubernetes_models__ScanResponse"
+       "$ref": "#/components/schemas/KubernetesScanResponse"
       },
       "type": "array",
       "title": "Recent Scans"
@@ -40896,7 +40421,7 @@
      "manifests"
     ],
     "title": "KubernetesManifestRequest",
-    "description": "Kubernetes manifest scanning request (Trivy)"
+    "description": "Kubernetes manifest scanning request"
    },
    "ManualRescanRequest": {
     "properties": {
@@ -40964,7 +40489,7 @@
        }
       ],
       "title": "Exclude Hosts",
-      "description": "Hosts / CIDRs inside the target range nmap must not touch (--exclude)"
+      "description": "Hosts / CIDRs inside the target range the scan must not touch"
      },
      "skip_host_discovery": {
       "type": "boolean",
@@ -40990,9 +40515,9 @@
      "target"
     ],
     "title": "NetworkScanRequest",
-    "description": "Network discovery scan request (Nmap)"
+    "description": "Network discovery scan request"
    },
-   "NucleiBulkScanRequest": {
+   "TemplateBulkScanRequest": {
     "properties": {
      "target_urls": {
       "items": {
@@ -41013,8 +40538,8 @@
     "required": [
      "target_urls"
     ],
-    "title": "NucleiBulkScanRequest",
-    "description": "Request model for Nuclei bulk URL scan"
+    "title": "TemplateBulkScanRequest",
+    "description": "Template-based bulk URL scan request"
    },
    "OnboardMethod": {
     "type": "string",
@@ -41622,7 +41147,7 @@
        }
       ],
       "title": "Auth Config",
-      "description": "Optional authentication configuration forwarded to ZAP + Nuclei. Shape matches zap_service.start_web_vulnerability_scan: {auth_type: 'bearer'|'cookie'|'header'|'form', token/cookie_string/... }. Nuclei silently ignores 'form' (no login-flow automation)."
+      "description": "Optional authentication configuration used by the web and template-based scans. Shape: {auth_type: 'bearer'|'cookie'|'header'|'form', token/cookie_string/... }. The template-based scan ignores 'form' and runs unauthenticated."
      }
     },
     "type": "object",
@@ -41670,7 +41195,7 @@
      "target"
     ],
     "title": "SSLTestRequest",
-    "description": "SSL/TLS security test request (testssl.sh)"
+    "description": "SSL/TLS security test request"
    },
    "SaveLinkagesRequest": {
     "properties": {
@@ -42235,7 +41760,7 @@
      "target_url"
     ],
     "title": "SecurityHeadersRequest",
-    "description": "Security headers analysis request (shcheck)"
+    "description": "Security headers analysis request"
    },
    "SecurityScore": {
     "properties": {
@@ -42486,52 +42011,6 @@
      "enabled"
     ],
     "title": "ToggleProjectRequest"
-   },
-   "ToolInfoResponse": {
-    "properties": {
-     "tool": {
-      "type": "string",
-      "title": "Tool"
-     },
-     "version": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Version"
-     },
-     "available": {
-      "type": "boolean",
-      "title": "Available"
-     },
-     "capabilities": {
-      "items": {
-       "type": "string"
-      },
-      "type": "array",
-      "title": "Capabilities"
-     },
-     "scan_types": {
-      "items": {
-       "type": "string"
-      },
-      "type": "array",
-      "title": "Scan Types"
-     }
-    },
-    "type": "object",
-    "required": [
-     "tool",
-     "available",
-     "capabilities",
-     "scan_types"
-    ],
-    "title": "ToolInfoResponse",
-    "description": "Tool information response"
    },
    "TreatmentPlanRequest": {
     "properties": {
@@ -43110,7 +42589,7 @@
      "auth_config"
     ],
     "title": "ValidateAuthRequest",
-    "description": "Synchronously verify an ``auth_config`` against a target URL.\n\nUsed by the standalone-scan UI launchers (ZAP-only, Nuclei-only,\nAPI-only, etc.) to render the same \"\ud83d\udd10 Verifying credentials\u2026\"\ngate as the consolidated AppScan flow \u2014 ``ok=True`` enables the\nStart button, ``ok=False`` blocks submission and surfaces the\nprobe ``reason`` to the operator."
+    "description": "Synchronously verify an ``auth_config`` against a target URL.\n\nReturns ``ok`` and, when the check fails, the ``reason``."
    },
    "ValidateCredentialsRequest": {
     "properties": {
@@ -43318,7 +42797,7 @@
      "auth_type"
     ],
     "title": "WebVulnerabilityAuthConfig",
-    "description": "Authentication configuration for authenticated ZAP scans"
+    "description": "Authentication configuration for authenticated web scans"
    },
    "WebVulnerabilityRequest": {
     "properties": {
@@ -43370,7 +42849,7 @@
        }
       ],
       "title": "Exclude Paths",
-      "description": "Paths ZAP must not touch (/logout, /admin/**) \u2014 same syntax as App Scan"
+      "description": "Paths the scan must not touch (/logout, /admin/**) \u2014 same syntax as App Scan"
      }
     },
     "type": "object",
@@ -43378,9 +42857,9 @@
      "target_url"
     ],
     "title": "WebVulnerabilityRequest",
-    "description": "Web vulnerability scan request (OWASP ZAP)"
+    "description": "Web vulnerability scan request"
    },
-   "main_models__CloudProvider": {
+   "CloudProvider": {
     "type": "string",
     "enum": [
      "aws",
@@ -43389,10 +42868,10 @@
     ],
     "title": "CloudProvider"
    },
-   "main_models__TestConnectionRequest": {
+   "TestConnectionRequest": {
     "properties": {
      "provider": {
-      "$ref": "#/components/schemas/main_models__CloudProvider"
+      "$ref": "#/components/schemas/CloudProvider"
      },
      "credentials": {
       "additionalProperties": {
@@ -43414,7 +42893,7 @@
     ],
     "title": "TestConnectionRequest"
    },
-   "models__cloud_credential__CloudProvider": {
+   "CloudCredentialProvider": {
     "type": "string",
     "enum": [
      "aws",
@@ -43424,7 +42903,7 @@
     "title": "CloudProvider",
     "description": "Supported cloud providers"
    },
-   "models__kubernetes_models__ScanResponse": {
+   "KubernetesScanResponse": {
     "properties": {
      "scan_id": {
       "type": "string",
@@ -43581,7 +43060,7 @@
     "title": "ScanResponse",
     "description": "Scan response"
    },
-   "routes__cicd_integration_routes__TriggerScanRequest": {
+   "IntegrationScanRequest": {
     "properties": {
      "target": {
       "type": "string",
@@ -43643,7 +43122,7 @@
     ],
     "title": "TriggerScanRequest"
    },
-   "routes__cicd_scan_routes__TriggerScanRequest": {
+   "PipelineScanRequest": {
     "properties": {
      "scan_type": {
       "type": "string",
@@ -43727,7 +43206,7 @@
     "title": "TriggerScanRequest",
     "description": "Request to trigger a scan from CI/CD pipeline"
    },
-   "routes__risk_exception_routes__RevokeRequest": {
+   "RevokeRequest": {
     "properties": {
      "reason": {
       "type": "string",
@@ -43738,7 +43217,7 @@
     "type": "object",
     "title": "RevokeRequest"
    },
-   "routes__unified_native_scan_routes__NucleiScanRequest": {
+   "TemplateScanRequest": {
     "properties": {
      "target_url": {
       "type": "string",
@@ -43762,7 +43241,7 @@
        }
       ],
       "title": "Auth Config",
-      "description": "Optional authentication configuration.  Shape matches the run-all endpoint: {auth_type: 'bearer'|'cookie'|'header', token/cookie_string/header_name/header_value}.  Nuclei has no login-flow automation so ``form`` auth is silently ignored by the service (scan runs unauthenticated)."
+      "description": "Optional authentication configuration.  Shape matches the run-all endpoint: {auth_type: 'bearer'|'cookie'|'header', token/cookie_string/header_name/header_value}.  ``form`` auth is not supported here: it is ignored and the scan runs unauthenticated."
      },
      "engagement": {
       "anyOf": [
@@ -43782,10 +43261,10 @@
     "required": [
      "target_url"
     ],
-    "title": "NucleiScanRequest",
-    "description": "Request model for Nuclei URL scan"
+    "title": "TemplateScanRequest",
+    "description": "Template-based URL scan request"
    },
-   "routes__unified_native_scan_routes__ScanResponse": {
+   "TargetedScanResponse": {
     "properties": {
      "success": {
       "type": "boolean",
@@ -43874,7 +43353,7 @@
     "title": "ScanResponse",
     "description": "Generic scan response"
    },
-   "routes__unified_risk_routes__CreateWorkflowRequest": {
+   "CreateWorkflowRequest": {
     "properties": {
      "risk_id": {
       "type": "string",

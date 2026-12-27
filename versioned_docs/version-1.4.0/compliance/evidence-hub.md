@@ -17,7 +17,7 @@ Posture says *what* you claim; evidence is *why an auditor should believe you*. 
 
 | Source | How it gets here | Typical quality score |
 | --- | --- | --- |
-| **Scan evidence**: cloud posture (Prowler), Kubernetes, container, vulnerability and web scans | Written automatically as scans correlate to controls, and by **Collect All Evidence** | 85–95 |
+| **Scan evidence**: cloud posture, Kubernetes, container, vulnerability and web scans | Written automatically as scans correlate to controls, and by **Collect All Evidence** | 85–95 |
 | **API evidence**: raw, read-only cloud API responses. AWS: S3 encryption, logging, versioning and public-access block, EBS default encryption, RDS encryption / public access / backups, IAM summary and password policy, Access Analyzer, security groups, VPC flow logs, CloudTrail, GuardDuty, Config, Security Hub, KMS rotation. GCP: project IAM bindings, firewall rules, Cloud SQL, GKE, audit-log sinks, Cloud Storage buckets. Azure: storage accounts, NSGs, SQL servers, Key Vaults, Defender plans, AKS. | **Collect API Evidence** for all connected accounts, or per account | scan-grade |
 | **Wazuh fleet evidence**: Wazuh SCA (configuration assessment) results per check across your agents | The Wazuh sync, when the [Wazuh integration](../integrations/wazuh.md) is connected | gaps only (see below) |
 | **Policy acknowledgements**: a campaign asking team members to acknowledge a policy version | [Policy Acknowledgement](./policy-attestation.md) in the Knowledge Base | credited only when complete |

@@ -67,7 +67,7 @@ For GCP and Azure, breadth comes from onboarding **more projects or subscription
 
 1. **Queued.** The platform checks that no other scan is running for the account, resolves the authorization and region scope, records the run and creates its jobs.
 2. **Discovery** jobs enumerate resources per region (or per project/subscription) through the provider's native APIs and write them to [Asset Inventory](./asset-inventory.md). On AWS, untagged EC2 instances, security groups, volumes, VPCs, RDS instances and Lambda functions are listed too, and encryption-at-rest status is collected for encryptable resources.
-3. **Compliance** jobs evaluate configuration with the check engine (Prowler 5.44.0) for the same scope. They are lightly staggered so the run stays under your cloud provider's API rate limits. The raw Prowler output of each region is kept with its SHA-256.
+3. **Compliance** jobs evaluate configuration for the same scope. They are lightly staggered so the run stays under your cloud provider's API rate limits. The raw output of each region is kept with its SHA-256.
 4. **Results stream in** per job. Findings appear on the **Findings** tab and assets in the inventory before the whole run has finished.
 5. **Delta ingestion.** Every repeat scan is compared against the previous state for the same scope: new failures open as findings, and failures that are no longer reported are **auto-resolved** — but only for checks this run actually evaluated (pass or fail). Checks that errored, were denied access or returned *manual* leave existing findings open. Findings you resolved or suppressed keep their status. A region that unexpectedly reports **zero** results is treated as unverified and resolves nothing — a broken credential can never make an account look clean.
 6. **Completion.** Once every job has finished, the run gets its final status (below), its findings are frozen into a snapshot for [point-in-time reports](./point-in-time-reports.md), and your [custom policies](./custom-policies.md) are evaluated against the refreshed inventory.
@@ -91,7 +91,7 @@ Completed and Partial runs also offer **PDF**, **Word** and **Compare** — see 
 | **Queued** | Accepted and waiting for a worker. |
 | **Running** | Jobs are discovering assets and running checks. The account card shows the overall percentage; Cloud Scans shows progress per region. |
 | **Completed** | Every job finished and every region returned verified results. |
-| **Partial** | The run finished but is incomplete: a job failed or was cancelled, Prowler reported check errors in a region (for example access denied), or a region returned no results it could verify. You have usable results but incomplete coverage, so it is deliberately not shown as a clean run, and nothing is marked fixed for the parts that failed. |
+| **Partial** | The run finished but is incomplete: a job failed or was cancelled, some checks returned errors in a region (for example access denied), or a region returned no results it could verify. You have usable results but incomplete coverage, so it is deliberately not shown as a clean run, and nothing is marked fixed for the parts that failed. |
 | **Failed** | No usable result — almost always a credentials or permissions problem. Previous findings stay as they were. |
 | **Cancelled** | Stopped before finishing (via the API `DELETE /api/cloud-scans/{run_id}`). |
 
@@ -118,6 +118,6 @@ If an account fails **three times in a row**, further scheduled runs are paused 
 
 - [Reviewing & Triaging Findings](./findings.md) — what to do with the results.
 - [Point-in-Time Reports](./point-in-time-reports.md) — a reproducible report per run, and run comparison.
-- [Compliance & Benchmark Checks](./prowler-integration.md) — the checks behind the findings.
+- [Compliance & Benchmark Checks](./benchmark-checks.md) — the checks behind the findings.
 - [Cloud Security API](./api.md#scans) — start, poll and cancel scans programmatically.
 - [Troubleshooting](./troubleshooting.md#scans) — scans that will not start, stay queued, or come back partial.

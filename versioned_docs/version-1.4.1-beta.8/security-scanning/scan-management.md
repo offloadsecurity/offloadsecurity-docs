@@ -35,15 +35,15 @@ At the top of the page, status cards summarize your schedules at a glance: total
 | --- | --- |
 | Cloud Security, Kubernetes | Dispatched to the onboarded accounts or clusters you pick |
 | Application Scan (App Scan) | Dispatched with the same options as a manual App Scan, including OAuth2 authentication |
-| Web Application | Dispatched as a Nuclei URL scan per target URL |
-| **Network** | One Nmap scan per target (IP, CIDR range or host name), started through the same path as a manual **Network Discovery** scan |
+| Web Application | Runs as a template-based vulnerability scan per target URL |
+| **Network** | One network discovery scan per target (IP, CIDR range or host name), started through the same path as a manual **Network Discovery** scan |
 | **Container Registry** | One image-scan job per registry you pick, the same job as scanning a registry's images in Container Security |
 | **OpenVAS (Greenbone)** | Re-runs the OpenVAS tasks you pick, the same call as **Scan now** on the task |
 | Other scan types in the list (API Security, API Discovery, Domain Recon, Lightweight Scan, SSL/TLS Monitor, code and IaC types) | Dispatched to the targets you enter |
 
 ### Scheduled network, container registry and OpenVAS scans
 
-- **Network.** The **Weekly Network Scan** template runs an Nmap service-detection scan; other network schedules run a port scan. Targets start a few minutes apart, and a manual scan always starts first. Each run appears under **Scanning → Targeted runs** (tool `nmap`). A target whose scan is still running is not started twice. If you scan a target by hand while its scheduled scan is still waiting to start, your scan starts at once and the scheduled one is recorded as skipped.
+- **Network.** The **Weekly Network Scan** template runs a service-detection scan; other network schedules run a port scan. Targets start a few minutes apart, and a manual scan always starts first. Each run appears under **Scanning → Targeted runs**. A target whose scan is still running is not started twice. If you scan a target by hand while its scheduled scan is still waiting to start, your scan starts at once and the scheduled one is recorded as skipped.
 - **Container Registry.** A schedule scans the registry's images that have not been scanned yet; the **Weekly Container Audit** template re-scans every image. A run scans images already synced into the platform; it does not sync the registry first. A registry whose previous job is still queued or running is skipped as "already running", and one with no new images is skipped as "no new images". The jobs appear on the registry in [Container Security](./containers/index.md).
 - **OpenVAS (Greenbone).** Pick tasks that were created from Offload (**Infra Command Center → Network VAPT (OpenVAS)**, or **Schedule…** on a task there). Each run re-checks the task's target hosts against the OpenVAS target rules, refuses a task that was not created from Offload, and does not start a task that is already running. Results are imported like any other OpenVAS scan. Creating an OpenVAS schedule needs **Manage Scans**; see [OpenVAS scanning](../on-premises/openvas-scanning.md).
 
@@ -115,7 +115,7 @@ Creating, editing, pausing, and deleting schedules requires the **Manage Scans**
 
 A schedule simply runs a scan on your behalf — so once it fires, the resulting scan behaves exactly like one you started manually.
 
-- **Scan history (results):** Scheduled App Scans appear on **Scanning → Assessments**, marked **scheduled**; scheduled single-tool web scans and scheduled network (Nmap) scans appear on **Scanning → Targeted runs** alongside manual scans; scheduled registry scans appear as scan jobs on the registry in Container Security; scheduled OpenVAS runs are imported into Vulnerability Management; cloud, Kubernetes and code scans appear in their own modules.
+- **Scan history (results):** Scheduled App Scans appear on **Scanning → Assessments**, marked **scheduled**; scheduled single-tool web scans and scheduled network scans appear on **Scanning → Targeted runs** alongside manual scans; scheduled registry scans appear as scan jobs on the registry in Container Security; scheduled OpenVAS runs are imported into Vulnerability Management; cloud, Kubernetes and code scans appear in their own modules.
 - **Scheduler execution history:** The Unified Scheduler's **History** tab records every time a schedule ran — when it started, how long it took, its status and a short result summary. Filter by status: **Succeeded**, **Partial** (some targets failed; each is listed with its reason), **Failed**, **Running**, **Queued** or **Missed** (due but never fired, for example while the scheduler was stopped). A queued run that waits too long is marked expired with the reason. Select any row to expand it for the full configuration and result details (for example, how many accounts or clusters were scanned, and which targets were refused or skipped). If the history cannot be read, the tab shows an error rather than an empty list, and malformed records are skipped and counted on the page.
 - **Code Command Center:** a repository schedule's **Run once now** (or the immediate first scan of a new schedule) says when the scan was queued or skipped because a run is already in progress, instead of reporting it as started.
 
@@ -125,7 +125,7 @@ Together, these give you two complementary views: the **History** tab tells you 
 
 ## Reviewing scan history
 
-**Scanning → Targeted runs** shows every single-tool run as a **target tree** (target → scan type → runs) by default, with an **All runs** table one click away. Three tabs separate **Completed** (including partial runs), **Running** (refreshes on its own) and **Failed** runs (for example a target refused by the safety checks), so problems aren't hidden. Summary cards show **Total Scans**, **Total Findings**, and counts of **Completed** and **Failed** runs, and you can filter by **Tool Type** (such as ZAP, Nmap, or Nuclei). App Scan assessments are listed separately under **Scanning → Assessments**.
+**Scanning → Targeted runs** shows every single-tool run as a **target tree** (target → scan type → runs) by default, with an **All runs** table one click away. Three tabs separate **Completed** (including partial runs), **Running** (refreshes on its own) and **Failed** runs (for example a target refused by the safety checks), so problems aren't hidden. Summary cards show **Total Scans**, **Total Findings**, and counts of **Completed** and **Failed** runs, and you can filter by **Tool Type** (such as web, network or TLS). App Scan assessments are listed separately under **Scanning → Assessments**.
 
 From a completed run you can:
 

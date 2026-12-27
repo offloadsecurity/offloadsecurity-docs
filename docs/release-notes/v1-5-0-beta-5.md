@@ -13,9 +13,9 @@ description: "Offload Security 1.5.0-beta.5 (16 December 2026, pre-release): pag
 This beta is for testing, not for production. Upgrading adds a `cspm-scheduler` container: see the upgrade notes below.
 :::
 
-All six images are tagged `1.5.0-beta.5`. The backend base image is unchanged from 1.5.0-beta.4 (`offload-cspm-backend-base:49ea3dde54ae`), so an install already on beta.4 pulls only the app layers. `/api/health` reports `1.5.0-beta.5`.
+All six images are tagged `1.5.0-beta.5`. An install already on beta.4 downloads only what changed. `/api/health` reports `1.5.0-beta.5`.
 
-**Fifth beta of the 1.5 line.** It fixes the "timeout of 60000ms exceeded" boxes and the "Connection problem" banner seen on busy installs, at the root rather than by raising timeouts. Measurements showed pages timing out because their requests never got a turn, not because they were slow. A few heavy reads, such as a Cloud Coverage load, filled the shared database worker threads. Abandoned requests kept their MongoDB queries running. The schedulers shared the web process. Every check, including the session check, then queued behind them. **Upgrading adds a container: see the upgrade notes.**
+**Fifth beta of the 1.5 line.** It fixes the "timeout of 60000ms exceeded" boxes and the "Connection problem" banner seen on busy installs, at the root rather than by raising timeouts. Measurements showed pages timing out because their requests never got a turn, not because they were slow. A few heavy reads, such as a Cloud Coverage load, held up everything behind them, including the session check, and abandoned requests kept working in the background. **Upgrading adds a container: see the upgrade notes.**
 
 ## Install or upgrade
 
@@ -29,24 +29,24 @@ To upgrade an existing install, follow the upgrade steps in [Deployment & Operat
 
 ## Pages no longer time out under load
 
-- **Each read request has a database time budget** (#2352).
-  - On the default 30-second tier, a page read gives MongoDB at most 20 seconds in total (`REQUEST_DB_BUDGET_SECONDS`).
-  - MongoDB stops the query at that point, so its worker thread is freed instead of running on after the browser has given up.
+- **Each read request has a database time budget**.
+  - On the default 30-second tier, a page read gets at most 20 seconds of database time in total (`REQUEST_DB_BUDGET_SECONDS`).
+  - The query stops at that point instead of running on after the browser has given up.
   - The answer is a 503 "server busy, try again" with `Retry-After`, not a hang.
   - An answer that arrives after the budget is never passed off as complete. It is replaced by the same 503, so a part that could not be read never shows as a zero.
-- **Heavy reports take turns** (#2352). At most 4 heavy reads run at once per process (`HEAVY_READ_CONCURRENCY`). A further one waits up to 10 seconds for a slot (`HEAVY_READ_WAIT_SECONDS`), then answers "busy". The session check and ordinary pages are never stuck behind them.
-- **The API's event loop stays free** (#2352). Spreadsheet exports, the scheduler's job-store read and the rate limiter's Redis calls no longer block the event loop. Redis calls are capped at 250 ms, and after a Redis error the limiter uses its in-memory window for 30 seconds.
-- **Cloud Coverage loads at once** (#2352).
+- **Heavy reports take turns**. At most 4 heavy reads run at once per process (`HEAVY_READ_CONCURRENCY`). A further one waits up to 10 seconds for a slot (`HEAVY_READ_WAIT_SECONDS`), then answers "busy". The session check and ordinary pages are never stuck behind them.
+- **The API stays responsive.** Spreadsheet exports, scheduler reads and rate-limit checks no longer hold up other requests.
+- **Cloud Coverage loads at once**.
   - The Coverage tab is served from a stored summary, rebuilt in the background every 5 minutes. "Re-check now" rebuilds it straight away.
   - The first visit shows "Building…" for a few seconds, and the tab then says when it was last updated.
   - Nothing is capped. A fleet whose Action Required list is too large to store is served the full list live.
-- **Schedulers have their own container** (#2354). A new `scheduler` service (`cspm-scheduler`) runs the schedulers and the startup backfills, so they no longer compete with page requests in the `backend` container.
+- **Schedulers have their own container**. A new `scheduler` service (`cspm-scheduler`) runs the schedulers and the startup backfills, so they no longer slow down page requests.
 
 ## Clearer messages in the browser
 
-- **Friendly errors** (#2353). "timeout of 60000ms exceeded" is replaced by "The server is busy… your data is safe; try again in a moment".
-- **Session check** (#2353). The "can't reach the server" banner needs two failed session checks in a row, and the check has its own 15-second limit.
-- **Coverage** (#2353). Coverage dashboards show "Building…" while a summary is first computed, and "Updated … ago" afterwards.
+- **Friendly errors**. "timeout of 60000ms exceeded" is replaced by "The server is busy… your data is safe; try again in a moment".
+- **Session check**. The "can't reach the server" banner needs two failed session checks in a row, and the check has its own 15-second limit.
+- **Coverage**. Coverage dashboards show "Building…" while a summary is first computed, and "Updated … ago" afterwards.
 
 ## Measured (1M-finding test database)
 

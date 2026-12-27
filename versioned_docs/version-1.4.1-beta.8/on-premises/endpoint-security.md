@@ -49,7 +49,7 @@ Each panel says whether it is live from Wazuh or stored from the last sync, and 
 - **By vulnerability** ranks open endpoint vulnerabilities by triage priority (P1–P4), with filters for severity and KEV. Tiles show open vulnerabilities, KEV, P1 / P2 and past SLA.
 - **By upgrade** ranks package upgrades per distribution release by what they resolve: "Upgrading `<package>` from `<current>` to `<recommended>` resolves N vulnerabilities (x Critical, y High …)". Click a row to open the **Upgrade Impact** drawer: the CVEs, the affected hosts (each opens its Endpoint 360), the upgrade command for that distribution's package manager, and what stays unresolved.
 
-Wazuh does not report fixed versions. The platform looks them up from the distributions' security advisories via OSV.dev and matches them to each host's OS release:
+Wazuh does not report fixed versions. The platform looks them up from the distributions' security advisories through OSV.dev and matches them to each host's OS release:
 
 | Coverage | Detail |
 | --- | --- |

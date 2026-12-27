@@ -111,7 +111,7 @@ outside your team exists.
 ## Rate limits
 
 The API applies **per-client-IP** limits by path prefix, in a sliding
-one-minute window shared across workers (when Redis is configured):
+one-minute window shared across the deployment (when the shared cache is configured):
 
 | Path prefix | Requests per minute |
 | --- | --- |
@@ -128,7 +128,7 @@ headers. Your reverse proxy may apply its own limits as well.
 Each API key also has its own limit, `rate_limit_per_minute` (default 60,
 range 1–600). It is enforced on every request made with the key, whatever the
 route or scope, in one bucket per key over a 60-second window (shared across
-workers through Redis, per worker process if Redis is unavailable). Beyond it
+workers, per worker process if the shared cache is unavailable). Beyond it
 the API answers **429** with the same body, `Retry-After` and `X-RateLimit-*`
 headers as the per-IP limit. The per-IP limits above still apply, so the
 effective limit can be lower. Session callers are not affected by the per-key

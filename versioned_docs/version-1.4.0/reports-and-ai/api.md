@@ -7,7 +7,7 @@ description: "Executive dashboard, scheduled reports, consolidated and branded r
 
 # Reports & AI API
 
-Everything in this section is available over the REST API. [API Reference](../api-reference/index.md) covers authentication and conventions; Swagger at `https://<your-host>/api/docs` is exhaustive.
+Everything in this section is available over the REST API. [API Reference](../api-reference/index.md) covers authentication and conventions; the interactive reference at `https://<your-host>/api/docs` lists every endpoint.
 
 ```bash
 export OFFLOAD_HOST="https://your-instance.example.com"
@@ -45,7 +45,7 @@ Send the key as `X-API-Key`; calls are scoped to the key's team.
 | Container / Kubernetes | `GET /api/container/scans/{scan_id}/export?format=json\|csv\|cyclonedx` · `POST /api/container-security/compliance-report` · `POST /api/k8s/compliance/report` | |
 | Cloud findings | `GET /api/cspm/findings/export?format=csv\|xlsx` | Session-authenticated only. |
 | Risk | `GET /api/risk-management/reports/export?format=json\|csv` · `…/reports/executive-summary` · `…/reports/executive-pdf-data` | |
-| Network VAPT | `GET /api/export/network-vapt` · `.html` · `.docx` | Greenbone OpenVAS + nmap; any of **Vulnerability View**, **View Scans**, **View Assessments**. Wazuh host correlation only for callers with **View Integrations**. |
+| Network VAPT | `GET /api/export/network-vapt` · `.html` · `.docx` | Greenbone OpenVAS + network discovery; any of **Vulnerability View**, **View Scans**, **View Assessments**. Wazuh host correlation only for callers with **View Integrations**. |
 | Verify / re-download issued reports | `GET /api/native-scans/exports/verify?sha256=` · `GET /api/export/issued/{sha256}` · `GET /api/native-scans/results/{scan_id}/exports` · `…/exports/{sha256}` | Did your team receive exactly this file; the byte-for-byte issued copy (409 if the kept copy no longer matches). |
 | Compliance | `POST /api/compliance-engine/reports/generate` → `GET …/reports/{report_id}/download/{section}` · `GET /api/evidence-completion/auditor-package/{framework}` · `GET /api/common-controls/soa/{framework}` · `GET /api/assessments/{assessment_id}/download-pdf` · `GET /api/dpdp/audit/pack/{pack_id}/pdf` | See [Compliance & GRC API](../compliance/api.md). |
 

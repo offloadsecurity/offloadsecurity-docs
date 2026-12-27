@@ -17,11 +17,11 @@ Most of what this page describes is stored on the scan record and returned by th
 | Recorded | Detail |
 | --- | --- |
 | **Image identity** | The resolved digest, whether the scan was digest-pinned, and for multi-arch images the platform scanned. See [One digest, every tool](./image-scanning.md#digest-pinning). |
-| **Engines** | Each tool's version. Trivy: its report schema and time and the arguments used. Grype: its version. |
-| **Vulnerability database** | Trivy's database version and update time; Grype's database build time and schema. Each database's **age in days**, and **stale** when older than `CONTAINER_VULN_DB_MAX_AGE_DAYS` (default 7). |
+| **Engines** | The version of each scanner that ran. |
+| **Vulnerability database** | The version and date of each vulnerability database used, its **age in days**, and **stale** when older than `CONTAINER_VULN_DB_MAX_AGE_DAYS` (default 7). |
 | **Registry login** | The registry host and whether a login was used or not required — never a credential. ECR logins are made as the linked AWS account ([Registry sign-in](./registries.md#limits)). |
 | **Raw output** | For registry scans, each tool's original output is kept in object storage with its SHA-256. |
-| **Outcome per image** | Completed, partial or failed, from what Trivy and Grype actually returned. |
+| **Outcome per image** | Completed, partial or failed, from what the scanners actually returned. |
 | **What the scanners said** | Findings keep the scanner's own severity and fields; secrets and base-OS end-of-support are recorded on the scan. |
 | **Reuse source** | When results were reused or re-matched from an earlier scan of the same digest, which scan and when. See [Results reused by image digest](./image-scanning.md#digest-reuse). |
 

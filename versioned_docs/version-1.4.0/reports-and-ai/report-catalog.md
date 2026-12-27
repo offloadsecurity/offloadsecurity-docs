@@ -18,7 +18,7 @@ Before building a report, check whether it already exists. This page is the comp
 | **Per-scan report** | One web / API / network / TLS scan with findings, evidence and remediation | HTML · PDF · DOCX | Scanning → *Completed* → **View / HTML / PDF** per row · `GET /api/native-scans/results/{scan_id}/download?format=` |
 | **Consolidated security report** | Selected scans (or all completed scans of a target) merged into one executive document: risk matrix, findings by tool, optional **evidence screenshots** of affected URLs, remediation roadmap | HTML · PDF · DOCX | Scanning → **Consolidated Report** (tick scans first, or it takes all completed) · `POST /api/reports/consolidated` · `POST /api/reports/target` → job, then `GET /api/reports/{job_id}/download`; history at `GET /api/reports/history` |
 | **App Scan report** | The all-tools application assessment with standards mapping | HTML · PDF | App Scan → run → **Report** · `GET /api/app-scan/{app_scan_id}/report` |
-| **Network VAPT report** | Network / infrastructure assessment from the latest Greenbone OpenVAS and nmap results: scope and methodology, executive summary, risk-rated findings with affected hosts, evidence, remediation and retest status, annexures, integrity statement | PDF · DOCX · HTML | Audit Reports → **Network VAPT report** · `GET /api/export/network-vapt` · `.docx` · `.html` — see [below](#network-vapt-report) |
+| **Network VAPT report** | Network / infrastructure assessment from the latest Greenbone OpenVAS and network discovery results: scope and methodology, executive summary, risk-rated findings with affected hosts, evidence, remediation and retest status, annexures, integrity statement | PDF · DOCX · HTML | Audit Reports → **Network VAPT report** · `GET /api/export/network-vapt` · `.docx` · `.html` — see [below](#network-vapt-report) |
 | **Code report** | Per-repository / per-scan SAST, secrets, SCA, IaC findings with tool breakdown; rendered from the copy frozen when the scan completed (`live=true` for the current state) | PDF (+ raw artifacts per tool) | Code Command Center → Reports → **Export** · `GET /api/code/reports/{scan_id}/export?format=pdf` · `…/artifact/{kind}` |
 | **SBOM** | Components, licences, vulnerabilities for a code scan or image | CycloneDX / SPDX JSON · CSV · vulnerabilities CSV · licence notices | Code → SBOM & Licences → **Download / Export** · `GET /api/code/sbom/{scan_id}/download` · `…/export?format=csv\|csv-vulns\|json` · `…/report` |
 | **Container scan export** | Image vulnerabilities from a full analysis | JSON · CSV · CycloneDX | Container Security → scan → **Export** · `GET /api/container/scans/{scan_id}/export?format=json\|csv\|cyclonedx` |
@@ -77,7 +77,7 @@ All of them stream the file with a `Content-Disposition` attachment header; auth
 
 ## Network VAPT report
 
-The report an empanelled auditor can use for a network / infrastructure VAPT engagement, built from your Greenbone OpenVAS and nmap results. It is generated when you download it, from the latest OpenVAS report per task and the latest nmap scan per target.
+The report an empanelled auditor can use for a network / infrastructure VAPT engagement, built from your Greenbone OpenVAS and network discovery results. It is generated when you download it, from the latest OpenVAS report per task and the latest network discovery scan per target.
 
 **Where:** **Audit Reports** → *Network VAPT report* → **VAPT report (PDF)** or **VAPT report (Word)**. The section is shown to users with **Vulnerability View**, **View Scans** or **View Assessments**.
 
@@ -90,7 +90,7 @@ The report an empanelled auditor can use for a network / infrastructure VAPT eng
 | **Annexures** | Host inventory, open ports and services, host-side correlation |
 | **Integrity** | Last section: whether every source was read. A source that could not be read marks the report as degraded; it never says *Complete* |
 
-Failed nmap targets are listed, not dropped. The Word version is rendered from the same sections as the PDF, so it carries every row.
+Failed network discovery targets are listed, not dropped. The Word version is rendered from the same sections as the PDF, so it carries every row.
 
 ## Point-in-time and verifiable reports
 
@@ -102,7 +102,7 @@ A report handed to an auditor must stay the same document. Where noted below, th
 | **Code report** | Frozen at scan completion, including the triage state at that moment; the PDF renders from the frozen copy by default |
 | **Kubernetes compliance** | Frozen per scan with a scan manifest (scanners, versions, image digests, cluster identity, credential type) and a coverage statement |
 | **Container compliance** | The findings used are frozen with a manifest of every scan (image, digest, tools, scanner DB age) and a coverage statement naming unreadable, tag-only or degraded scans and caps |
-| **Native scan reports** and **consolidated reports** | Each export's SHA-256 is recorded; raw tool output (nmap XML, Nuclei JSONL, testssl / ZAP JSON) and run provenance are kept |
+| **Native scan reports** and **consolidated reports** | Each export's SHA-256 is recorded; raw tool output (XML, JSON or JSONL) and run provenance are kept |
 | **Audit reports** | PDF carries the report ID and content SHA-256 in the footer of every page |
 
 Reports built on the shared reporting layer (container and Kubernetes compliance, Network VAPT) end with an **integrity** section, and any table they truncate states the true total and where the full list is — nothing is cut silently.

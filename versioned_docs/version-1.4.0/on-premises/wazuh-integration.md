@@ -57,7 +57,7 @@ A link is used everywhere it matters: the agent's vulnerabilities and alert sign
 
 ## SCA results as control evidence
 
-Wazuh tags SCA checks with framework requirements. The platform maps those tags to SCF controls with the same consensus method it uses for Prowler, and records results as fleet evidence:
+Wazuh tags SCA checks with framework requirements. The platform maps those tags to SCF controls with the same consensus method it uses for cloud checks, and records results as fleet evidence:
 
 - A **failed** check adds a gap to the mapped controls; the Evidence Hub shows the Wazuh fleet evidence and the failing agents.
 - A **passing** check is shown but **never** raises a control's status or score — the mapping is derived, so it is not credited.
@@ -74,7 +74,7 @@ A Wazuh Manager is almost always on a private address. Integrations may reach pr
 
 ## The bundled Wazuh stack
 
-If you do not already run Wazuh, `docker-compose.integrations.yml` contains a single-node Wazuh 4.14.6 (manager, indexer, dashboard). The file is an integration test environment that also defines Jenkins, SonarQube and ZAP, so start only the Wazuh services:
+If you do not already run Wazuh, `docker-compose.integrations.yml` contains a single-node Wazuh 4.14.6 (manager, indexer, dashboard). The file is an integration test environment that also defines other services, so start only the Wazuh services:
 
 ```bash
 docker compose -f docker-compose.integrations.yml up -d wazuh-manager wazuh-indexer wazuh-dashboard

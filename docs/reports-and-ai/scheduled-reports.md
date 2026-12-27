@@ -25,7 +25,7 @@ The report nobody has to remember to generate is the one that actually reaches t
 
 ## What a run does
 
-Every 30 minutes the platform looks for schedules whose `next_run` has passed (the check runs on the `maintenance` queue, served by the `celery-maintenance-worker` container) and, for each:
+Every 30 minutes the platform looks for schedules whose `next_run` has passed (on-premises, in the `celery-maintenance-worker` container) and, for each:
 
 1. Builds the report from the live executive overview (the same scorer as the dashboard), with gap counts taken over every open gap.
 2. Renders it to **PDF** with the same builder as the dashboard's **Export PDF**, so the emailed copy matches what you see (falls back to a labelled text report if the PDF renderer is unavailable — never a silent empty file).

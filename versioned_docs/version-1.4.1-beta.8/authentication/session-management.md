@@ -88,7 +88,7 @@ Group mapping is configured **only in the environment** — there is no UI for i
 
 ## Sessions
 
-- A session is an opaque random token stored **hashed** server-side (Redis, with MongoDB as fallback); the browser holds the token and sends it as `Authorization: Bearer`.
+- A session is an opaque random token stored **hashed** server-side; the browser holds the token and sends it as `Authorization: Bearer`.
 - Sessions last **24 hours** from sign-in by default. There is no silent extension — sign in again when the session ends. The platform administrator can shorten the lifetime on [Security Policy](./platform-admin-console.md#security-policy); the change applies to new sign-ins.
 - A user may hold **5** sessions at once by default (laptop, phone, a second browser); the oldest is evicted when one more is created. The platform administrator can lower this limit. Since 1.4.1, ended and expired sessions are dropped from the count at each sign-in.
 - **Sign Out** deletes the session server-side. Switching teams re-issues the session bound to the new team.

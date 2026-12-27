@@ -7,7 +7,7 @@ description: "Every compliance workflow over REST: SCF controls, posture and sta
 
 # Compliance & GRC API
 
-Everything in this section is available over the REST API. [API Reference](../api-reference/index.md) covers authentication and conventions. Swagger at `https://<your-host>/api/docs` is exhaustive; in production it is served only when `ENABLE_API_DOCS` is enabled.
+Everything in this section is available over the REST API. [API Reference](../api-reference/index.md) covers authentication and conventions. The interactive reference at `https://<your-host>/api/docs` lists every endpoint; in production it is served only when `ENABLE_API_DOCS` is enabled.
 
 ```bash
 export OFFLOAD_HOST="https://your-instance.example.com"

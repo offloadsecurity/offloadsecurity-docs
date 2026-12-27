@@ -85,7 +85,7 @@ Expired (`expires_in_days`), revoked, past its rotation grace period (enforced o
 Sessions carry every scope; keys carry only theirs. The 403 names the missing scope — add it (`scans:manage`, `vulnerabilities:manage`, …) or choose a wider preset. If the message says the route is **session-only** or has **no scope mapping**, no key can call it; use a signed-in session. Also check the IP allowlist if the request comes from a new runner, and that the key's owner is still a member of the team (a key acts with its owner's *current* role).
 
 **Allowlisted keys are refused from the right address.**
-Behind nginx or a load balancer, the backend sees the proxy's address unless `TRUSTED_PROXIES` is set to the proxy's exact address. Since 1.4.1 the allowlist is also enforced on `/api/cicd/*`, so CI keys can start failing (403) after an upgrade when `TRUSTED_PROXIES` is unset.
+Behind a reverse proxy or load balancer, the backend sees the proxy's address unless `TRUSTED_PROXIES` is set to the proxy's exact address. Since 1.4.1 the allowlist is also enforced on `/api/cicd/*`, so CI keys can start failing (403) after an upgrade when `TRUSTED_PROXIES` is unset.
 
 **A key shows "review scopes" or "Will be refused".**
 It was created before scopes were enforced and was given scopes automatically on upgrade. Check them in the scope editor on the API Keys page; "Will be refused" lists calls the key made before that its scopes now block.
@@ -139,7 +139,7 @@ You can't deactivate yourself, a platform admin (revoke the role first), the las
 Intended: menu visibility is presentation only. Permissions are what stop an action; use roles for that.
 
 **`/api/docs` returns 404.**
-Swagger and ReDoc are off when `ENVIRONMENT=production`; the operator enables them with `ENABLE_API_DOCS=true`.
+The interactive reference is off when `ENVIRONMENT=production`; the operator enables them with `ENABLE_API_DOCS=true`.
 
 ## Frequently asked questions
 

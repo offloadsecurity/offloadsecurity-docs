@@ -56,8 +56,8 @@ it works in air-gapped deployments):
 
 | What | Where on your instance |
 |---|---|
-| **Swagger UI**: browse and try endpoints | `https://<your-offload-host>/api/docs` |
-| **ReDoc**: reference view | `https://<your-offload-host>/api/redoc` |
+| **Interactive reference**: browse and try endpoints | `https://<your-offload-host>/api/docs` |
+| **Reference view**: read-only | `https://<your-offload-host>/api/redoc` |
 | **OpenAPI schema (JSON)**: import into Postman or Insomnia, or generate a client | `https://<your-offload-host>/api/openapi.json` |
 
 :::note[Off by default in production]

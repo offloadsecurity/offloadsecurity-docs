@@ -21,7 +21,7 @@ App Scan is the platform's DAST assessment of one application. It runs every rel
 
 1. **Open the launcher.** **Scanning** → **New scan** (or **Launch App Scan** on the **Assessments** tab). **App Scan** is preselected.
 2. **Enter the application URL**, for example `https://app.example.com`.
-3. **Choose the tools.** Security Headers, SSL/TLS Config, OWASP Web Misconfiguration, OWASP API Top 10, Technology Fingerprint, Known CVEs in Stack (NVD + CISA KEV + FIRST EPSS), WAF Detection, Traffic Capture (headless browser recording of XHR / fetch calls), Information Disclosure, OWASP ZAP, Nuclei, Nmap and testssl.sh.
+3. **Choose the tools.** Security Headers, SSL/TLS Config, OWASP Web Misconfiguration, OWASP API Top 10, Technology Fingerprint, Known CVEs in Stack (NVD + CISA KEV + FIRST EPSS), WAF Detection, Traffic Capture (headless browser recording of XHR / fetch calls), Information Disclosure, the active web vulnerability scan, template-based vulnerability checks, the network port scan and the TLS test.
 4. **Choose standards to map to**: ASVS Level 1, ASVS Level 2, OWASP Web Top 10, OWASP API Top 10, NIST SSDF.
 5. **Set the scan intensity** (Quick, Standard, Comprehensive) and the **Scanner Resource Mode**:
    - **Gentle** — fragile target: tools run one after another at a low request rate with a pause between them.
@@ -58,7 +58,7 @@ If your identity provider rotates refresh tokens, **Test authentication** uses u
 
 ### Browser login (multi-step / MFA)
 
-**Browser Login** appears only when the deployment sets `DAST_BROWSER_AUTH=true` (default off). A real browser performs the login, so JavaScript logins, username-then-password pages and MFA test accounts work; the platform generates the TOTP code from the seed at login time. The harvested cookies and storage token feed Nuclei and the in-platform tools; ZAP uses its own browser-based authentication. With a logged-in indicator the scan re-logs in automatically if the session expires (at most 3 times by default). Without one, the result says the login was **inferred, not verified**.
+**Browser Login** appears only when the deployment sets `DAST_BROWSER_AUTH=true` (default off). A real browser performs the login, so JavaScript logins, username-then-password pages and MFA test accounts work; the platform generates the TOTP code from the seed at login time. The other checks then run with that session. With a logged-in indicator the scan re-logs in automatically if the session expires (at most 3 times by default). Without one, the result says the login was **inferred, not verified**.
 
 Use a test account whose TOTP seed you control. Never enter a real person's MFA seed.
 
@@ -81,7 +81,7 @@ Open the assessment on the **Assessments** tab:
 - **Progress** — while running, each tool shows as Queued, Running, Completed, Failed, Timed out, Cancelled or Skipped. A failed tool counts as done for the bar and is named.
 - **Security Score** — the A–F grade. A partial run's score is labeled **provisional**; a run where no tool completed has no grade.
 - **Overview** — target, duration, tools run, authentication verdict, excluded paths and which tools enforced them, session checks, the access-control outcome, the tool versions that ran, and the API surface (endpoints in the inventory, new since last scan, no longer seen).
-- **Findings** — filter by severity or **Confirmed** (findings the platform actively proved exploitable). Expand a finding for the evidence, the request to reproduce it (method, URL, parameter, payload, or Nuclei template and matcher, or a curl command) and the fix. The table shows the first 100 rows of a filter; the downloaded report has every finding.
+- **Findings** — filter by severity or **Confirmed** (findings the platform actively proved exploitable). Expand a finding for the evidence, the request to reproduce it (method, URL, parameter, payload, or template, or a curl command) and the fix. The table shows the first 100 rows of a filter; the downloaded report has every finding.
 - **Standards Coverage** — per standard: total, automated, passed, failed, manual and pass rate.
 
 Download the assessment as **HTML Report** or **PDF Report** from the page header once it has completed.
@@ -92,16 +92,12 @@ Expand a finding and select **Retest this finding**. The platform probes that on
 
 ## What App Scan records about its tools
 
-ZAP, Nuclei, testssl.sh and Nmap run from images pinned by tag and digest, and Nuclei runs a pinned template release installed once on the scan volume, with update checks off:
+Scanner versions are fixed per release, and update checks are off, so two runs on the same release use the same tools.
 
 | Tool | Pinned in 1.4.0 |
 | --- | --- |
-| OWASP ZAP | 2.17.0 |
-| Nuclei | v3.11.1, templates v10.4.9 |
-| testssl.sh | 3.2 |
-| Nmap | 7.98 |
 
-Each assessment records what the deployment pins and what each tool actually ran (image and digest, or local binary and the version it reported), and the report prints it per tool. If the template release cannot be installed, the scan still runs and records templates as **unpinned**. Operators can point a tool at a mirror with `SCANNER_IMAGE_<TOOL>` (for example `SCANNER_IMAGE_ZAP`) and change the template release with `NUCLEI_TEMPLATES_VERSION`.
+Each assessment records the version of each tool that ran, and the report prints it. If the template release for the template-based checks cannot be installed, the scan still runs and records templates as **unpinned**. On-premises, operators can point a tool at a mirror with the `SCANNER_IMAGE_<TOOL>` settings in `.env.example` and change the template release with `NUCLEI_TEMPLATES_VERSION`.
 
 ## If something goes wrong
 

@@ -146,13 +146,13 @@ Before 1.4.0, subscriptions with a secret were signed with an untimestamped `X-W
 
 ## Delivery, retries and the log
 
-- A delivery succeeds on any **2xx** within 10 seconds. Anything else is retried up to **3 more times** (after 5 s, 30 s and 120 s) — four attempts in all. A refused URL or a missing encryption key is not retried. The test send is a single attempt.
-- **Deliveries** on a webhook opens its delivery log: time, event type, delivered / failed, HTTP code (— when no answer came back), latency, attempt *n of 4* with the next retry, and the error (cut at 500 characters, and marked). Filter by Delivered / Failed and page through it; entries are kept **30 days**. Over the API: `GET /api/webhooks/{subscription_id}/deliveries?limit=50&offset=0&outcome=failed`.
+- A delivery succeeds on any **2xx** within 10 seconds. Anything else is retried up to **9 more times** over about 23 hours, at first after seconds and later after hours, across restarts of the platform. A refused URL or a missing encryption key is not retried. The test send is a single attempt.
+- **Deliveries** on a webhook opens its delivery log: time, event type, delivered / failed, HTTP code (— when no answer came back), latency, the attempt number with the next retry, and the error (cut at 500 characters, and marked). Filter by Delivered / Failed and page through it; entries are kept **30 days**. Over the API: `GET /api/webhooks/{subscription_id}/deliveries?limit=50&offset=0&outcome=failed`.
 - Each webhook shows Enabled / Disabled, its event types, the last delivery and HTTP code, attempt counts, failures in a row and the last error. Test sends are shown separately (*Last test …*) and do not change those counts.
 - **Auto-disable.** A webhook whose endpoint has failed every attempt for at least **24 hours** (50 or more attempts in a row) is disabled automatically — it reads *Disabled automatically* with the reason and last error, and an alert is raised. Fix the receiver, then click **Enable**; the failure count starts again from zero.
 - A retried delivery carries the same `X-Webhook-ID`; de-duplicate on it. Deliveries run concurrently (at most 8 in flight per webhook in each backend process; a burst queues behind them) and can arrive out of order — order one alert's events by `data.updated_at`, other events by `data.occurred_at`.
 
-Deliveries never delay the scan or the finding that produced the event. They are also **best effort, not a queue**: events are not stored for replay, so an event raised while the platform is restarting can be lost. Treat the platform pages or API as the source of truth.
+Deliveries never delay the scan or the finding that produced the event. An undelivered event is kept, encrypted, for **7 days** and can be sent again with `POST /api/webhooks/{subscription_id}/deliveries/{event_id}/redeliver`. A receiver can get the same event twice. Treat the platform pages or API as the source of truth.
 
 :::tip[Start with a wildcard in a sandbox]
 Subscribe `["*"]` to a request-capture endpoint for a day to see the real shapes and volumes for your tenant, then narrow to the families you will act on. A large cloud scan can produce hundreds of `finding.created` events in a minute.

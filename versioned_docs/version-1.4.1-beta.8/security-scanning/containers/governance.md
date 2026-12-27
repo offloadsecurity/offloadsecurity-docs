@@ -65,15 +65,15 @@ curl -s -X POST "$OFFLOAD_HOST/api/container-security/cicd/scan-and-validate" \
   }'
 ```
 
-The gate scans the image with **Trivy**. The response carries `scan_results`, `policy_validation` (each rule and whether it passed), `allowed` and an `exit_code` (0 pass, 1 fail) you can return from the step. The gate **fails closed**: when the scan did not complete, the vulnerability counts are unknown (`null` in the summary) and any policy with a vulnerability limit reports a violation. Pair it with the code-side gates in [CI/CD & Automation](../code/ci-cd-and-automation.md).
+The gate scans the image for known vulnerabilities. The response carries `scan_results`, `policy_validation` (each rule and whether it passed), `allowed` and an `exit_code` (0 pass, 1 fail) you can return from the step. The gate **fails closed**: when the scan did not complete, the vulnerability counts are unknown (`null` in the summary) and any policy with a vulnerability limit reports a violation. Pair it with the code-side gates in [CI/CD & Automation](../code/ci-cd-and-automation.md).
 
 What the CI gates (this call and the `container_image` scan from CI) check differently from the UI:
 
-- **Signatures.** When an enabled policy requires a signature, the gate runs a read-only keyless (Sigstore) `cosign verify` alongside the Trivy scan. A verified signature passes; *no signatures found* is a violation; anything inconclusive — registry sign-in, no route to Sigstore, or an image signed with a Cosign key pair (`cosign sign --key`), which is not checked — is reported as *signature not verified* and also counts as a violation. Any valid Sigstore signer is accepted; the signer and issuer are reported in `signature_verification`, not pinned.
+- **Signatures.** When an enabled policy requires a signature, the gate runs a read-only keyless (Sigstore) `cosign verify` alongside the vulnerability scan. A verified signature passes; *no signatures found* is a violation; anything inconclusive — registry sign-in, no route to Sigstore, or an image signed with a Cosign key pair (`cosign sign --key`), which is not checked — is reported as *signature not verified* and also counts as a violation. Any valid Sigstore signer is accepted; the signer and issuer are reported in `signature_verification`, not pinned.
 - **Labels and image age.** The gates do not read the image configuration, so **Required labels** and **Max image age** are listed under `rules_not_evaluated` with a reason, never checked against placeholder values.
 
 :::note[Air-gapped installs]
-The signature check runs a Cosign container and needs to reach the registry and Sigstore. On an install without that access, a policy that requires a signature reports *signature not verified* for every image.
+The signature check needs to reach the registry and Sigstore. On an install without that access, a policy that requires a signature reports *signature not verified* for every image.
 :::
 
 ## Registry webhooks

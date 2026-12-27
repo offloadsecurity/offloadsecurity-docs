@@ -25,7 +25,7 @@ Not every connection means the same thing. Each card in the catalog carries a **
 | **connection test only** | The connection is verified and recorded; no data flows | OWASP ZAP, Burp Suite, Nuclei, Snyk, CloudMapper, AWS Security Hub, Prowler |
 | **catalog only** *(shown as Planned)* | Listed for roadmap visibility; no Connect | PentestGPT, CodeQL, Datadog, Grafana, ServiceNow |
 
-Scanners in the *connection test only* group that the platform already **runs natively** — ZAP, Nuclei and Prowler — are built-in scan engines; the catalog entry only verifies a remote instance you may run elsewhere. Snyk, Burp Suite, CloudMapper and Security Hub are verified, but their findings are not imported.
+Entries in the *connection test only* group verify an instance you run yourself; their findings are not imported. The platform's web, API and cloud scans do not need them.
 
 Planned tools are hidden by default; the note above the cards counts them and **Show planned** lists them.
 

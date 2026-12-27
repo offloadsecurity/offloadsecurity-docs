@@ -2,7 +2,7 @@
 title: "Image Scanning"
 sidebar_label: "Image Scanning"
 sidebar_position: 2
-description: "Scan images by digest with Syft, Grype and Trivy, read vulnerabilities with fix versions, understand reused and superseded results, export, and grade Dockerfiles before you build."
+description: "Scan images by digest, read vulnerabilities with fix versions, understand reused and superseded results, export, and grade Dockerfiles before you build."
 ---
 
 # Image Scanning
@@ -16,7 +16,7 @@ Three ways to scan: **Quick Scan** for any image reference the platform can pull
 :::warning[Known issue in 1.4.0: Quick Scan fails on on-premises installs]
 **Fixed in 1.4.1:** from [1.4.1-beta.3](/release-notes/1.4.1-beta.3) Quick Scan runs on the scan worker.
 
-Quick Scan runs its scanners inside the API service, which has no Docker access in the on-premises deployment, so every Quick Scan ends **failed** with *Cannot connect to the Docker daemon*. Scan an image by reference on the scan workers instead: `POST /api/container-registries/scan-image` with `{ "image_uri": "nginx:1.27" }`. The results appear under **Scan Results** like any other image scan.
+In the on-premises deployment, every Quick Scan ends **failed** with *Cannot connect to the Docker daemon*. Scan an image by reference on the scan workers instead: `POST /api/container-registries/scan-image` with `{ "image_uri": "nginx:1.27" }`. The results appear under **Scan Results** like any other image scan.
 :::
 
 ![Quick Scan tab: SBOM / vulnerability detection / real-time integration cards, the container image name field (nginx:1.27), the Vulnerabilities and Full Analysis scan types, and the Start Security Scan button](/img/screenshots/security-scanning/ctr-quick-scan.webp)
@@ -26,8 +26,8 @@ Quick Scan runs its scanners inside the API service, which has no Docker access 
 
    | Type | Runs | Use when |
    | --- | --- | --- |
-   | **Full Analysis** (recommended) | Syft SBOM + Trivy vulnerabilities, recommendations | Default — what you need to decide whether an image may ship. Runs in the background. |
-   | **Vulnerabilities** | Trivy CVE scan with fix versions | Fast check of a base image. |
+   | **Full Analysis** (recommended) | SBOM + vulnerabilities, recommendations | Default — what you need to decide whether an image may ship. Runs in the background. |
+   | **Vulnerabilities** | CVE scan with fix versions | Fast check of a base image. |
 
 3. **Start Security Scan.** The result opens on **Scan Results**; a Full Analysis appears there when it completes.
 
@@ -39,11 +39,11 @@ A **Vulnerabilities** scan whose scanner failed can show zero counts instead of 
 
 ## Registry scans
 
-Registry scans (Browse → Scan, **Scan Existing Images**, scan jobs, schedules and webhooks) run three tools by default: **Syft** for the SBOM and two vulnerability engines, **Grype** and **Trivy**. Results are normalized to the same shape whichever engine reported them.
+Registry scans (Browse → Scan, **Scan Existing Images**, scan jobs, schedules and webhooks) build a software bill of materials and check the image with two independent vulnerability scanners by default. Results look the same whichever scanner reported them.
 
 ### One digest, every tool {#digest-pinning}
 
-Before any tool runs, the image tag is resolved **once** to its content digest (`sha256:…`), and Syft, Grype and Trivy all scan that exact digest. A tag that moves between tools can no longer produce a mixed result.
+Before any tool runs, the image tag is resolved **once** to its content digest (`sha256:…`), and every tool scans that exact digest. A tag that moves between tools can no longer produce a mixed result.
 
 - For a multi-architecture image, the scan records the index, its platforms, and the platform that was scanned.
 - If the digest cannot be resolved, the scan says so (*not digest-pinned*) rather than inventing one.
@@ -66,8 +66,8 @@ When an administrator sets it to `on`:
 | Situation | What happens |
 | --- | --- |
 | Same team, same digest, same scanner versions and vulnerability databases, earlier full scan less than 168 hours old (`CONTAINER_DIGEST_REUSE_MAX_AGE_HOURS`) | Earlier results reused — no pull, no scan. Badge **Reused**. |
-| Only Grype's database changed and the earlier scan has a Syft SBOM | Grype re-matches the stored SBOM against the current database. Badge **Re-matched**. |
-| Anything else (new digest, unpinned tag, scanner upgrade, changed Trivy database, any error) | Full scan. |
+| Only the vulnerability database changed and the earlier scan has an SBOM | The stored SBOM is matched again against the current database. Badge **Re-matched**. |
+| Anything else (new digest, unpinned tag, scanner upgrade, any other database change, any error) | Full scan. |
 
 A reused result shows a blue banner naming the scan it came from and when. Secrets and base-OS results in it are as of that original scan. Reuse never crosses teams, and results for one platform of a multi-arch image never serve another.
 
@@ -113,7 +113,7 @@ Paste a Dockerfile and select **Scan Dockerfile** to get a graded result in seco
 
 ![Dockerfile Security Scanner: a pasted example Dockerfile, scan results with Grade F and 16 findings, and the first rule card, DS004 (secrets in ENV, critical, line 3) with its fix](/img/screenshots/security-scanning/ctr-dockerfile-scan.webp)
 
-Two linters run on every Dockerfile: the platform's 14 native rules below, and **Hadolint** (2.15.1). The rule cards list the native findings; Hadolint's findings are added to the total and returned in full by the API (`POST /api/container-security/dockerfile/scan`, field `hadolint`).
+Two linters run on every Dockerfile: the platform's 14 built-in rules below, and a second general-purpose linter. The rule cards list the built-in findings; the second linter's findings are added to the total and returned in full by the API (`POST /api/container-security/dockerfile/scan`, field `hadolint`).
 
 | Rule | Severity | Checks |
 | --- | --- | --- |
@@ -132,18 +132,18 @@ Two linters run on every Dockerfile: the platform's 14 native rules below, and *
 | **DS013** | High | No non-root `USER` before `CMD` / `ENTRYPOINT` |
 | **DS014** | Medium | `VOLUME` on sensitive paths |
 
-Each finding shows the line, the rule and the fix. Dockerfiles committed to a repository are also covered by the **IaC** scan in the Code Command Center (Checkov's Dockerfile checks).
+Each finding shows the line, the rule and the fix. Dockerfiles committed to a repository are also covered by the **IaC** scan in the Code Command Center (Dockerfile checks).
 
 :::note[Fixed in 1.4.0]
-Before 1.4.0 the Hadolint step failed on every Dockerfile, so only the native rules were applied. It now runs.
+Before 1.4.0 the second linter failed on every Dockerfile, so only the built-in rules were applied. It now runs.
 :::
 
 ## Other image checks (API only)
 
 | Check | Endpoint | Notes |
 | --- | --- | --- |
-| Secrets in image layers (TruffleHog 3.97.9) | `POST /api/container-security/image/secrets` (`{ "image", "only_verified"? }`) | Returns detector type, file path and layer digest with a masked sample — never the secret value. An image TruffleHog could not read is reported as a failed scan, not as "no secrets". |
-| Signature verification (cosign 3.1.3) | `POST /api/container-security/image/verify-signature` (`{ "image", "identity"?, "oidc_issuer"? }`) | Read-only `cosign verify`. Without `identity` / `oidc_issuer` any valid Sigstore signature passes; set both for production. Not connected to image policies — see [Require signature](./governance.md#image-admission-policies). |
+| Secrets in image layers | `POST /api/container-security/image/secrets` (`{ "image", "only_verified"? }`) | Returns detector type, file path and layer digest with a masked sample — never the secret value. An image that could not be read is reported as a failed scan, not as "no secrets". |
+| Signature verification (Sigstore, keyless) | `POST /api/container-security/image/verify-signature` (`{ "image", "identity"?, "oidc_issuer"? }`) | Read-only. Without `identity` / `oidc_issuer` any valid Sigstore signature passes; set both for production. Not connected to image policies — see [Require signature](./governance.md#image-admission-policies). |
 
 ## Related
 

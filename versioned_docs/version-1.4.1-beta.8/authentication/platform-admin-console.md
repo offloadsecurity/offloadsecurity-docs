@@ -76,7 +76,7 @@ If a CSV export reaches the 10,000-entry limit, the page warns that the export i
 - **Data-sync watchdog**
 - **Scan queue**
 - **Dead letters**
-- **Prometheus metrics (summary)**
+- **Platform metrics (summary)**
 
 The page reads the platform's existing health endpoints. A failed or refused request shows as **Error** or **Unknown**, never as healthy.
 
@@ -110,7 +110,7 @@ On the same page you can list up to 100 IP addresses or CIDR ranges allowed to u
 - When SSO is enforced, the platform administrator's password sign-in only works from inside the allowlist.
 - Other users are not affected. Signing in still works from anywhere, so you can reach the page to fix the list. The metrics scrape token is not covered.
 
-Saving refuses a list that does not include your current address. It also refuses when the request reached the backend through a proxy that the backend does not trust. Behind nginx or a load balancer, the operator must set `TRUSTED_PROXIES` first (see [Deployment security settings](./platform-administration.md#deployment-security-settings)).
+Saving refuses a list that does not include your current address. It also refuses when the request reached the backend through a proxy that the backend does not trust. Behind a reverse proxy or load balancer, the operator must set `TRUSTED_PROXIES` first (see [Deployment security settings](./platform-administration.md#deployment-security-settings)).
 
 :::warning[Break-glass for a lockout]
 If the allowlist locks every platform administrator out, the operator can set `ADMIN_IP_ALLOWLIST_ENFORCE=false` in `.env` and restart the backend. The stored list is kept but not enforced.

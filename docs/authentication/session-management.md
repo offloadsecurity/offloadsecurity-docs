@@ -56,6 +56,8 @@ While enforcement is on:
 
 When SSO is used and the identity provider already performs MFA, the operator can set `OIDC_TRUST_IDP_MFA=true` so SSO users are not asked twice. With it left at `false` (the default), an account that has platform MFA enabled gets the same MFA challenge after SSO as after a password.
 
+When enforcement is off, turning off your own MFA needs your password and a current authenticator or backup code, and you are told that it was turned off.
+
 A user who has lost both the authenticator and the backup codes cannot recover alone. The platform administrator can reset that user's MFA with **Reset MFA** on User Activity (step-up), or with `POST /api/auth/mfa/admin/reset/{user_id}`: MFA is cleared, the user is signed out everywhere and notified (in-app, and by email when SMTP is configured), and the reset is audited. Under enforcement their next sign-in is the restricted, enrol-only session.
 
 ## Single sign-on (OIDC)
@@ -88,7 +90,7 @@ Group mapping is configured **only in the environment** — there is no UI for i
 
 ## Sessions
 
-- A session is an opaque random token stored **hashed** server-side (Redis, with MongoDB as fallback); the browser holds the token and sends it as `Authorization: Bearer`.
+- A session is an opaque random token stored **hashed** server-side; the browser holds the token and sends it as `Authorization: Bearer`.
 - Sessions last **24 hours** from sign-in by default. There is no silent extension — sign in again when the session ends. The platform administrator can shorten the lifetime on [Security Policy](./platform-admin-console.md#security-policy); the change applies to new sign-ins.
 - A user may hold **5** sessions at once by default (laptop, phone, a second browser); the oldest is evicted when one more is created. The platform administrator can lower this limit. Since 1.4.1, ended and expired sessions are dropped from the count at each sign-in.
 - **Sign Out** deletes the session server-side. Switching teams re-issues the session bound to the new team.

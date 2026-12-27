@@ -35,7 +35,7 @@ To upgrade by hand, follow the new [upgrade steps](../on-premises/deployment.md#
 - **Modules you hide are refused by the API too.** Hiding a module in Client Menu Visibility used to only remove it from the sidebar. Its API routes now answer 403 `MODULE_DISABLED` for sessions and API keys. Platform admins are exempt.
 - **SSO links an existing account only on a verified email.** This closes an account-takeover path on IdPs that let users change their email address. See the [upgrade notes](#upgrade-notes) for Entra ID.
 - **Executive dashboard changes need the Manage Assessments permission.** Viewers and auditors can no longer change gap owners, status or roadmap progress, or schedule reports. Scheduled reports go only to team members or to addresses on an allowed domain.
-- **Rate limits are per user again behind the bundled nginx.** Before this, the whole install shared one bucket, so five failed sign-ins a minute from anyone blocked everyone.
+- **Rate limits are per user again behind the bundled web front end.** Before this, the whole install shared one bucket, so five failed sign-ins a minute from anyone blocked everyone.
 - **Logged-out sessions stay logged out.** Activity updates can no longer recreate a session after sign-out or undo a team switch. Only a 401 from the session check signs the browser out.
 - **Smaller fixes:**
   - Password hashes are compared in constant time.
@@ -47,9 +47,9 @@ To upgrade by hand, follow the new [upgrade steps](../on-premises/deployment.md#
 ### Scans that report what they did
 
 - **A scan that did not finish is never stored as clean.** A tool that exits with an error no longer gives a completed scan. This covers:
-  - Prowler checks that errored on part of their resources;
-  - Kubescape controls it skipped;
-  - osv-scanner's "no packages" message without its exit code;
+  - cloud checks that errored on part of their resources;
+  - Kubernetes controls the scan skipped;
+  - a dependency scan that found no packages to check;
   - a failed git-history fetch.
 
   The coverage shows as partial, and those findings stay open.
@@ -77,13 +77,13 @@ To upgrade by hand, follow the new [upgrade steps](../on-premises/deployment.md#
 
 ### Operations
 
-- **Renewed TLS certificates are picked up** without restarting nginx. certbot restarts with the stack.
+- **Renewed TLS certificates are picked up** without restarting the front end. Certificate renewal restarts with the stack.
 - **Deploys hand running work back to the queue.** Workers get enough time to finish their current task, so queued scans are not stranded for 24 hours.
 - **Failed boot migrations show up.** `/api/health/ready` answers 503 if a critical boot step failed.
 - **Containers run with fewer privileges.** All app containers drop every Linux capability. `agent-launcher` reaches Docker through the socket proxy instead of the raw socket.
 - **No analytics in shipped builds.**
 - **Unknown paths, such as scanner probes, get a 404** instead of the app page.
-- **Memory:** requests, scheduled jobs and Celery syncs no longer load a team's whole dataset at once.
+- **Memory:** requests, scheduled jobs and syncs no longer load a team's whole dataset at once.
 - **Kubernetes compliance evidence is one row per cluster and finding**, instead of a new copy for every scan.
 
 ## Upgrade notes
@@ -92,7 +92,7 @@ To upgrade by hand, follow the new [upgrade steps](../on-premises/deployment.md#
 
 | Change | What to do |
 | --- | --- |
-| **Upgrade steps changed** | Follow [Upgrades](../on-premises/deployment.md#upgrades): stop the writers (backend, Celery workers, `agent-launcher`, `backup`), take an encrypted backup, then set `IMAGE_TAG`, pull and `up -d`. To roll back, go to the previous `IMAGE_TAG` and restore that backup. |
+| **Upgrade steps changed** | Follow [Upgrades](../on-premises/deployment.md#upgrades): stop the writers (backend, `celery-*` workers, `agent-launcher`, `backup`), take an encrypted backup, then set `IMAGE_TAG`, pull and `up -d`. To roll back, go to the previous `IMAGE_TAG` and restore that backup. |
 | **Entra ID SSO, users with a password account** | Enable the optional `xms_edov` claim in the Entra app registration. Without it, an existing password user's first SSO sign-in is refused (403) and they are told to use their password. Accounts already linked to SSO are unaffected. |
 | **ECR registry webhooks** | Recreate any ECR webhook that has no SNS topic ARN, this time with the ARN. With `CSPM_WEBHOOK_STRICT_AUTH=true`, events to a webhook without one are refused. |
 | **Partner tool API** | `/tool/api/v1/security` answers 404 until `TOOL_API_SHARED_SECRET` is set in `.env`. The partner then sends it as `X-Tool-Api-Key`. |
@@ -107,7 +107,7 @@ To upgrade by hand, follow the new [upgrade steps](../on-premises/deployment.md#
 | **Coverage** | Partial more often, wherever a tool did not finish. |
 | **Deploy time** | `docker compose up -d` can take up to 30 minutes while a busy worker finishes its task. `--timeout N` shortens it once. |
 | **Removed settings and routes** | `ALLOW_PUBLIC_REGISTRATION` was never read, so remove it from `.env`. `/api/ai-security-test/*` is gone. |
-| **Compose files** | Mongo and Redis healthchecks no longer contain passwords, and every container drops all Linux capabilities. If you keep a compose override for these services, update it. If your TLS certificate files are bind-mounted from the host, check that nginx can still read them. |
+| **Compose files** | Database and cache healthchecks no longer contain passwords, and every container drops all Linux capabilities. If you keep a compose override for these services, update it. If your TLS certificate files are bind-mounted from the host, check that the front end can still read them. |
 | **Frontend image** | Rebuild it for the TLS reload, the 404 handling and the analytics change. |
 | **Large `evidence_store`** | Before deploying, pre-build the new indexes off-peak with `docs/onbox/k8s-evidence-cleanup/01-indexes.js`. The same kit cleans up the per-scan rows already stored. |
 | **AI Access (GCP)** | After upgrading, re-run the identity analysis and click **Refresh now** on AI Access. |
@@ -121,8 +121,8 @@ These changes passed the full test suites but have not yet been checked on a liv
 - a TLS certificate renewal;
 - an upgrade and a restore rehearsal;
 - startup with the reduced container privileges;
-- a GCP Prowler scan;
-- Prowler error attribution on real output;
+- a GCP cloud scan;
+- cloud check error attribution on real output;
 - two PDF exports at the same time;
 - an AWS scan without us-east-1;
 - a deploy while a scan is running.

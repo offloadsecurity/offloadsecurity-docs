@@ -13,7 +13,7 @@ description: "Offload Security 1.5.0-beta.6 (18 December 2026, pre-release): Lin
 This beta is for testing, not for production. Several changes affect upgrades, sign-in and API clients: read the upgrade notes before upgrading. If backups are turned off on your install, the upgrade needs `--backup-age-recipient` or `--skip-backup`.
 :::
 
-All six images are tagged `1.5.0-beta.6`. The backend base image is unchanged from 1.5.0-beta.5 (`offload-cspm-backend-base:49ea3dde54ae`), so an install already on beta.5 pulls only the app layers. `/api/health` reports `1.5.0-beta.6`.
+All six images are tagged `1.5.0-beta.6`. An install already on beta.5 downloads only what changed. `/api/health` reports `1.5.0-beta.6`.
 
 **Sixth beta of the 1.5 line.** It adds **Linux patch management through your own Jenkins** (MVP) and ships the **wave-6 fix round**, about 90 fixes across authentication, cloud posture, AppSec, GRC, data correctness, runtime and the installer. **Several changes affect upgrades, sign-in and API clients: read the upgrade notes before upgrading.**
 
@@ -29,26 +29,26 @@ To upgrade an existing install, follow the upgrade steps in [Deployment & Operat
 
 ## Upgrade notes: read before upgrading
 
-- **The installer now takes a backup before it upgrades** (OPS-23). It pulls and verifies the new images while the current release keeps running. It then stops the API, scheduler and workers, runs a backup and starts the new release.
+- **The installer now takes a backup before it upgrades**. It pulls and verifies the new images while the current release keeps running. It then stops the API, scheduler and workers, runs a backup and starts the new release.
   - If the upgrade fails before the new release starts, it restores the previous release.
   - Once the new release has started, nothing is rolled back automatically. The installer names the backup to restore.
   - **If backups are turned off on your install, pass `--backup-age-recipient age1...` or `--skip-backup`**, or the upgrade stops.
   - After a healthy upgrade, image tags older than the previous release are removed (`--keep-old-images` keeps them).
-- **Users are signed out after 30 minutes of inactivity** (SEC-07). A warning appears one minute before. Platform admin → Security Policy can only shorten the limit; to lengthen it (up to 24 h) or turn it off, set `AUTH_SESSION_IDLE_TIMEOUT_SECONDS` (`0` turns it off). API keys are not affected.
-- **GCR / Artifact Registry webhooks must be recreated** (SEC-19). Existing ones without a Pub/Sub service account are refused until you recreate them. The CHANGELOG lists the four steps.
+- **Users are signed out after 30 minutes of inactivity**. A warning appears one minute before. Platform admin → Security Policy can only shorten the limit; to lengthen it (up to 24 h) or turn it off, set `AUTH_SESSION_IDLE_TIMEOUT_SECONDS` (`0` turns it off). API keys are not affected.
+- **GCR / Artifact Registry webhooks must be recreated**. Existing ones without a Pub/Sub service account are refused until you recreate them. The CHANGELOG lists the four steps.
 - **API changes for scripts:**
-  - `POST /api/executive-dashboard/schedule-report` takes a JSON body; query parameters now get 422 (GRC-02).
-  - "Sync All Sources" (`POST /api/vulnerabilities/sync`) answers 202 with a `job_id`; read the counts from `GET …/sync/status` → `manual_sync.result` (DATA-19).
-  - A wrong password on Disable MFA is 403, not 401 (FE-25).
-  - Enabling MFA and regenerating backup codes need re-authentication (SEC-18).
-  - `/api/platform/health-alert` is a platform-admin POST (SEC-21).
-- **`MONGO_URL` must be set when `ENVIRONMENT=production`** (OPS-12). The client compose already sets it.
+  - `POST /api/executive-dashboard/schedule-report` takes a JSON body; query parameters now get 422.
+  - "Sync All Sources" (`POST /api/vulnerabilities/sync`) answers 202 with a `job_id`; read the counts from `GET …/sync/status` → `manual_sync.result`.
+  - A wrong password on Disable MFA is 403, not 401.
+  - Enabling MFA and regenerating backup codes need re-authentication.
+  - `/api/platform/health-alert` is a platform-admin POST.
+- **`MONGO_URL` must be set when `ENVIRONMENT=production`**. The client compose already sets it.
 - **Expect some numbers to change after the next scans.** These are corrections, not new problems:
-  - container vulnerability counts drop where Grype and Trivy reported the same CVE (APP-12);
-  - CSPM and network scores can drop, because errored checks no longer hide earlier failures and exposure is verified (CLD-07, CLD-15);
-  - framework scores drop where assessments answered "No" (GRC-16);
+  - container vulnerability counts drop where two scanners reported the same CVE;
+  - CSPM and network scores can drop, because errored checks no longer hide earlier failures and exposure is verified;
+  - framework scores drop where assessments answered "No";
   - some release gates move from pass to review after a partial licence scan (REV-047);
-  - new risks appear for partially implemented controls (GRC-17).
+  - new risks appear for partially implemented controls.
 - **Image scans refuse loopback and cloud-metadata registries** (REV-029). Private LAN and VPC registries keep working.
 
 The CHANGELOG has the full list of upgrade notes, with every setting.
@@ -66,7 +66,7 @@ The CHANGELOG has the full list of upgrade notes, with every setting.
 
 - **Authentication and access:** idle sign-out, MFA re-authentication, only a team admin can demote another team admin, step-up for more platform-admin actions, the public demo serves only reviewed reads, and the DPDP lead endpoint is off by default.
 - **Cloud:** scores count the account's current state, GCP/Azure broad public sources are flagged as exposed, GuardDuty admin accounts show only their own detections, GCP org findings keep stable ids, and there is a new alert for bursts of denied API calls.
-- **AppSec and CI:** image-scan targets are validated, fix-PR git is hardened, Grype and Trivy duplicates are merged, Azure registry credentials are no longer passed on the command line, CI cloud scans actually run, and the CI gate grades only finished runs.
+- **AppSec and CI:** image-scan targets are validated, fix-PR git is hardened, duplicate container vulnerabilities are merged, Azure registry credentials are no longer passed on the command line, CI cloud scans actually run, and the CI gate grades only finished runs.
 - **GRC:** treatment-plan SLA escalations work, "No" answers no longer earn credit, the SOC 2 template is corrected, credentials are redacted before LLM calls, and scheduled-report recipients are kept out of URLs.
 - **Data:** open cloud findings match every stored status spelling, Wazuh multiarch packages are recorded once, the pipeline reads the canonical findings store, and Vulnerability Management sync runs as a background job.
 - **Runtime and ops:** redelivered native scans are not rerun, restarts no longer fail long scans, multi-target schedules start sooner, registry sync no longer blocks the API, worker healthchecks test their own worker, failed index rebuilds keep the old index, and there are new monitoring alerts.

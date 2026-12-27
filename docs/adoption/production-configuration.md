@@ -82,7 +82,7 @@ Then:
 
 - **Least role that works** ([Roles, Teams & API Keys](../authentication/rbac-team-management.md)): engineers get **Security Analyst**, leads get **Security Manager**, GRC gets **Compliance Officer**, executives get **Viewer**, external reviewers get **Auditor**. Keep **Admin** to a small number of people.
 - Use **teams** to separate environments or business units that shouldn't see each other's data.
-- **API keys**: use the scoped presets (CI/CD Basic for pipelines, Read Only for exports) rather than Full Access; keep the default 90-day expiry and rotate on schedule. Add IP allowlists for keys used from fixed infrastructure; behind nginx, the operator must set `TRUSTED_PROXIES` first, or allowlisted keys are refused ([CLI & CI/CD](../cli-and-cicd.md#rate-limit-ip-allowlist-and-rotation)).
+- **API keys**: use the scoped presets (CI/CD Basic for pipelines, Read Only for exports) rather than Full Access; keep the default 90-day expiry and rotate on schedule. Add IP allowlists for keys used from fixed infrastructure; behind a reverse proxy, the operator must set `TRUSTED_PROXIES` first, or allowlisted keys are refused ([CLI & CI/CD](../cli-and-cicd.md#rate-limit-ip-allowlist-and-rotation)).
 - **Platform admins** (self-hosted): keep at least two, so access does not depend on one person, and give each MFA. On **Security Policy**, tighten password, lockout and session settings to your policy, and consider the admin IP allowlist. Run an **Access Review** on a fixed cycle (the page reminds you after 90 days by default). See [Platform-admin controls](../trust-and-security.md#platform-admin-controls).
 
 ## CI/CD gates

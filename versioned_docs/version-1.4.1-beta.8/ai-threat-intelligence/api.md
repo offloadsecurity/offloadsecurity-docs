@@ -7,7 +7,7 @@ description: "Threat feeds, indicators, correlation, the open-CVE intelligence l
 
 # AI & Threat Intelligence API
 
-Everything in this section is available over the REST API. [API Reference](../api-reference/index.md) covers authentication and conventions. Swagger at `https://<your-host>/api/docs` lists every endpoint, but it is off in production unless the operator sets `ENABLE_API_DOCS=true`.
+Everything in this section is available over the REST API. [API Reference](../api-reference/index.md) covers authentication and conventions. The interactive reference at `https://<your-host>/api/docs` lists every endpoint, but it is off in production unless the operator sets `ENABLE_API_DOCS=true`.
 
 ```bash
 export OFFLOAD_HOST="https://your-instance.example.com"

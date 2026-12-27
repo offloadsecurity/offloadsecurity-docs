@@ -29,12 +29,12 @@ own endpoint under `/api/native-scans`:
 
 | Scan | Endpoint | Key body fields |
 | --- | --- | --- |
-| Web vulnerability (ZAP) | `POST /api/native-scans/web-vulnerability` | `target_url`, `scan_type` (`quick` / `standard` / `comprehensive`), `auth_config`, `exclude_paths`, `engagement` |
-| Network and ports (nmap) | `POST /api/native-scans/network-discovery` | `target`, `scan_type` (`port_scan` default, `ping_sweep`, `service_detection`, `comprehensive`, `vulnerability_scan`), `exclude_hosts`, `timing`, `engagement` |
-| SSL/TLS (testssl.sh) | `POST /api/native-scans/ssl-security` | `target`, `port` (`443`), `scan_type`, `engagement` |
+| Web vulnerability | `POST /api/native-scans/web-vulnerability` | `target_url`, `scan_type` (`quick` / `standard` / `comprehensive`), `auth_config`, `exclude_paths`, `engagement` |
+| Network and ports | `POST /api/native-scans/network-discovery` | `target`, `scan_type` (`port_scan` default, `ping_sweep`, `service_detection`, `comprehensive`, `vulnerability_scan`), `exclude_hosts`, `timing`, `engagement` |
+| SSL/TLS | `POST /api/native-scans/ssl-security` | `target`, `port` (`443`), `scan_type`, `engagement` |
 | API security | `POST /api/native-scans/api-security-testing` | `target_url`, `test_type` (`basic` / `standard` / `comprehensive`) |
 | Security headers | `POST /api/native-scans/security-headers` | `target_url`, `port`, `use_get` |
-| Nuclei | `POST /api/native-scans/nuclei/url-scan` | `target_url`, `scan_type` (`quick` / `standard` / `comprehensive` / `cve-focused`), `engagement` |
+| Template-based vulnerability scan | `POST /api/native-scans/nuclei/url-scan` | `target_url`, `scan_type` (`quick` / `standard` / `comprehensive` / `cve-focused`), `engagement` |
 | Run all | `POST /api/native-scans/run-all` | `target`, `tools[]`, `scan_intensity`, `ssl_port`, `engagement` |
 
 ```bash
@@ -62,7 +62,7 @@ pass/fail gate; see [CLI & CI/CD](../cli-and-cicd.md).
 
 ### Engagement record
 
-*New in 1.4.0.* ZAP, nmap, testssl.sh, Nuclei, run-all, App Scan, Kubernetes,
+*New in 1.4.0.* Web, network, TLS, template-based, run-all, App Scan, Kubernetes,
 cloud and container scans accept an `engagement` object that records who
 authorized testing the target:
 
@@ -128,11 +128,11 @@ read and export.
 
 ### Provenance and raw evidence
 
-*New in 1.4.0.* Each nmap, Nuclei, testssl.sh and ZAP run records how it was
+*New in 1.4.0.* Each network, template-based, TLS and web run records how it was
 produced in `metadata.provenance`: tool, engine (container image, local binary,
-or the built-in fallback when ZAP did not run), pinned version, Nuclei
+or the built-in fallback when the main web scan did not run), version,
 templates version, profile settings, the redacted command line (not recorded
-for ZAP), exit code and UTC start and end times.
+for web scans), exit code and UTC start and end times.
 
 The tool's own output is kept in object storage and listed in
 `metadata.artifacts` (name, SHA-256, size). Download one with:
@@ -141,7 +141,7 @@ The tool's own output is kept in object storage and listed in
 GET /api/native-scans/results/{scan_id}/artifacts/{name}
 ```
 
-The response is the file (nmap XML, Nuclei JSONL, testssl JSON or ZAP report),
+The response is the file (XML, JSON or JSONL, depending on the scan type),
 with credential header values masked and the SHA-256 recorded at storage time
 in the `X-Content-SHA256` header. Files over 50 MB (`SCAN_ARTIFACT_MAX_BYTES`)
 are recorded as not kept, with the reason. `410` means the file is no longer

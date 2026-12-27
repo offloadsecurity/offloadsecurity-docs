@@ -22,7 +22,7 @@ The agent runs on its own fix worker, started only under the `agentic-fix` compo
 - only the scrubbed workspace mounted — no platform credentials in the environment; the model key is passed on stdin;
 - an internal network whose only exit is the **agent-egress** proxy, which allows connections only to `AGENT_EGRESS_ALLOW` (by default the Anthropic and OpenAI APIs and PyPI) and always refuses private, loopback and cloud-metadata addresses.
 
-The fix worker itself holds **no Docker socket**. It asks the **agent-launcher** service — the only component with the socket — to start a sandbox; the launcher accepts only "run the sandbox on this workspace" and builds the container itself, so a caller cannot choose an image, mount, capability or network.
+The fix worker itself has **no Docker access**. It asks the **agent-launcher** service to start a sandbox. The launcher accepts only "run the sandbox on this workspace", so a caller cannot choose an image, mount, capability or network.
 
 ```bash
 # .env
@@ -40,7 +40,7 @@ This starts `celery-fix-worker`, `agent-launcher` and `agent-egress`; the `agent
 | Setting | Default | Meaning |
 | --- | --- | --- |
 | `AGENTIC_FIX_ENABLED` | `false` | Master switch. |
-| `AGENTIC_FIX_RUNNER` | `sandbox` on the fix worker (`none` elsewhere) | `none` fails every run with a clear error. `openhands_local` is a development-only in-process runner that also needs `AGENTIC_FIX_ALLOW_INPROCESS=true`; the Findings tab warns when it is in use. |
+| `AGENTIC_FIX_RUNNER` | `sandbox` on the fix worker (`none` elsewhere) | `none` fails every run with a clear error. Any other value is for development only; the Findings tab warns when one is in use. |
 | `AGENT_LAUNCHER_TOKEN` | — | Shared secret between the fix worker and the launcher; the launcher refuses everything without it. |
 | `AGENT_EGRESS_ALLOW` | `.anthropic.com,.openai.com,pypi.org,files.pythonhosted.org` | Where a sandbox may connect. Add your package registries if the repository's tests install from them. |
 | `AGENTIC_FIX_SANDBOX_MEMORY` / `_CPUS` / `_PIDS` / `_TMP` | `2g` / `2` / `512` / `1g` | Per-sandbox limits. |
@@ -112,7 +112,7 @@ When the PR merges, the platform scans **that merged commit** and looks for the 
 | **still present** | The finding is still reported. The finding stays open and says so. |
 | **verification inconclusive** | The verification scan could not prove anything: it ran on a different commit, its findings were truncated, or the scanner that produced the original finding did not complete. Nothing is closed. |
 
-The last row is deliberate. A clean scan from a *different* scanner in the same family — say, OpenGrep completing while Bandit failed — proves nothing about a Bandit finding, and the platform will not mark it fixed on that basis. Re-run the scan; a completed run of the right scanner turns *inconclusive* into a verdict.
+The last row is deliberate. A clean scan from a *different* scanner in the same family — say, one static analysis scanner completing while another failed — proves nothing about the failed scanner's finding, and the platform will not mark it fixed on that basis. Re-run the scan; a completed run of the right scanner turns *inconclusive* into a verdict.
 
 ## Campaigns (API only)
 

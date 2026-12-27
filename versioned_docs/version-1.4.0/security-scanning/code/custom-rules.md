@@ -11,9 +11,9 @@ The bundled rule sets know the public mistakes. Your codebase has its own: an in
 
 | Engine | Directory | Format |
 | --- | --- | --- |
-| **SAST** (OpenGrep) | `sast/` | Semgrep rule files (`*.yml`, `*.yaml`) — rules from the Semgrep registry or an existing `.semgrep/` directory work unchanged |
-| **Secrets** (Gitleaks) | `secrets/gitleaks.toml` | One Gitleaks configuration: extra rules and allowlists |
-| **IaC** (Checkov) | `iac/` | Checkov YAML custom policies (`*.yml`, `*.yaml`) |
+| **SAST** | `sast/` | Semgrep rule files (`*.yml`, `*.yaml`) — rules from the Semgrep registry or an existing `.semgrep/` directory work unchanged |
+| **Secrets** | `secrets/gitleaks.toml` | One Gitleaks configuration: extra rules and allowlists |
+| **IaC** | `iac/` | Checkov YAML custom policies (`*.yml`, `*.yaml`) |
 
 ## Where the rules live
 
@@ -32,7 +32,7 @@ Rules apply to **every repository** scanned by the deployment. Repository-specif
 
 Every scan fingerprints the directory. If anything changed since the last scan, the rules are **re-validated and staged again**; otherwise the previous validated set is reused. Adding, editing or deleting a file is live on the **next scan** — no container restart, no image rebuild.
 
-Validation is per file and a bad file is **quarantined, not fatal**: the valid ones still run, and the scan is never failed by a rule. This matters because one malformed YAML would otherwise make OpenGrep abort and silently zero the SAST results.
+Validation is per file and a bad file is **quarantined, not fatal**: the valid ones still run, and the scan is never failed by a rule. This matters because one malformed YAML could otherwise stop the scanner and silently zero the SAST results.
 
 What the last scan used — and which files were rejected, with the reason — is one call away:
 
@@ -91,7 +91,7 @@ description = "Test fixtures"
 paths = ['''tests/fixtures/.*''']
 ```
 
-Two things Gitleaks is strict about: write `[extend]` as a table header (not `extend.useDefault = true`), and remember that a regex with capture groups reports the **first group** as the secret unless `secretGroup` says otherwise. A repository whose own `.gitleaks.toml` already extends another file keeps that configuration as is — Gitleaks caps the extend chain at two levels, and the repository's committed configuration wins.
+Two things the format is strict about: write `[extend]` as a table header (not `extend.useDefault = true`), and remember that a regex with capture groups reports the **first group** as the secret unless `secretGroup` says otherwise. A repository whose own `.gitleaks.toml` already extends another file keeps that configuration as is — the format caps the extend chain at two levels, and the repository's committed configuration wins.
 
 ### IaC
 

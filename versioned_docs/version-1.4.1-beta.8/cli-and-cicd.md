@@ -55,7 +55,7 @@ These controls apply on every route that accepts an API key, including the `/api
 - **Rotation.** **Rotate** issues a new key; the old one keeps working for a grace period (48 hours from the screen; `grace_period_hours`, 0–168, on `POST /api/api-keys/{key_id}/rotate`). After the grace period the old key gets `401` and an hourly task revokes it.
 
 :::warning[Allowlists behind a reverse proxy]
-The platform reads the client address from `X-Forwarded-For` only when the request comes through a proxy listed in `TRUSTED_PROXIES` in `.env`. It is empty by default, so behind nginx the backend sees the proxy's own address and an allowlisted key can get `403`. Set `TRUSTED_PROXIES` to the exact address of the proxy in front of the backend (for example the nginx container), never a whole Docker range. Before 1.4.1, allowlists and rotation grace were not enforced on `/api/cicd/*`; check keys that have an allowlist before you upgrade.
+The platform reads the client address from `X-Forwarded-For` only when the request comes through a proxy listed in `TRUSTED_PROXIES` in `.env`. It is empty by default, so behind a reverse proxy the backend sees the proxy's own address and an allowlisted key can get `403`. Set `TRUSTED_PROXIES` to the exact address of the proxy in front of the backend (for example the bundled front end container), never a whole Docker range. Before 1.4.1, allowlists and rotation grace were not enforced on `/api/cicd/*`; check keys that have an allowlist before you upgrade.
 :::
 
 ---
@@ -95,16 +95,16 @@ curl -s -X POST "$OFFLOAD_API_URL/api/cicd/scans/trigger" \
 | `scan_type` | Scans | Typical `scan_profile` |
 |---|---|---|
 | `nuclei` | Fast template-based vulnerability scan | `quick`, `standard`, `comprehensive`, `cve`, `misconfig` |
-| `web_vulnerability` | Web application (OWASP ZAP) | `quick`, `standard`, `comprehensive` |
-| `network_discovery` | Network discovery / port scan (Nmap) | `ping_sweep`, `port_scan`, `service_detection`, `comprehensive`, `vulnerability_scan` |
-| `ssl_security` | SSL/TLS configuration (testssl.sh) | `quick`, `standard`, `comprehensive`, `vulnerability` |
+| `web_vulnerability` | Web application scan | `quick`, `standard`, `comprehensive` |
+| `network_discovery` | Network discovery / port scan | `ping_sweep`, `port_scan`, `service_detection`, `comprehensive`, `vulnerability_scan` |
+| `ssl_security` | SSL/TLS configuration | `quick`, `standard`, `comprehensive`, `vulnerability` |
 | `security_headers` | HTTP security headers | `standard` |
 | `api_security` | API security testing | `standard` |
-| `container_image` / `compiled_image` | Container image vulnerabilities (Trivy + Grype, SBOM with Syft) | `standard` |
+| `container_image` / `compiled_image` | Container image vulnerabilities and software bill of materials | `standard` |
 | `kubernetes_manifest` | Kubernetes manifest checks | `standard` |
 | `lightweight_comprehensive` | Combined lightweight scans with scoring | `standard` |
-| `code_security` | SAST (OpenGrep, Bandit) + dependencies (OSV) + secrets (Gitleaks) + IaC (Checkov) | `standard` |
-| `sast` / `dependency_scan` / `secret_scan` / `iac_scan` / `sbom` | Individual code-security scans (`sbom` uses Syft) | `standard` |
+| `code_security` | Static analysis, dependencies, secrets and infrastructure as code | `standard` |
+| `sast` / `dependency_scan` / `secret_scan` / `iac_scan` / `sbom` | Individual code-security scans | `standard` |
 
 :::tip[Discover scan types programmatically]
 `GET /api/cicd/scan-types` (with your `X-API-Key`) returns the live list of supported scan types, their available profiles, and descriptions — handy for keeping pipeline config in sync.
@@ -309,7 +309,7 @@ The upload job needs `security-events: write`. On a private repository, GitHub r
 
 ### Import SARIF from other scanners
 
-The platform also **imports** SARIF 2.1.0 from other tools (CodeQL, Semgrep, Checkmarx, Snyk Code, Trivy, gitleaks and others). The results become findings in Code Command Center and the Vulnerability Management triage queue, beside the platform's own. Use an API key with the `scans:trigger` scope:
+The platform also **imports** SARIF 2.1.0 from other tools (CodeQL, Semgrep, Checkmarx, Snyk Code and others). The results become findings in Code Command Center and the Vulnerability Management triage queue, beside the platform's own. Use an API key with the `scans:trigger` scope:
 
 ```bash
 curl -s -X POST \
@@ -347,7 +347,7 @@ curl -s -X PUT "$OFFLOAD_API_URL/api/ci/gate/policy" \
 curl -s "$OFFLOAD_API_URL/api/ci/gate?scan_id=$SCAN_ID" -H "X-API-Key: $OFFLOAD_API_KEY"
 ```
 
-The policy caps findings by severity (`max_critical`, `max_high`, `max_medium`, `max_low`; `-1` means no limit) and can **block on any critical** finding or on any finding in the **CISA KEV** (Known Exploited Vulnerabilities) catalog. It also sets a minimum score (`min_score`), what to do when the vulnerability database is stale (`stale_advisories`: `review`, `block` or `ignore`) and whether IaC that Checkov could not assess fails the gate (`fail_on_unassessed_iac`, off by default). Fields you leave out keep their stored values. Past evaluations are available at `GET /api/ci/gate/history` (up to 200 per page; `paged=true` returns the true total).
+The policy caps findings by severity (`max_critical`, `max_high`, `max_medium`, `max_low`; `-1` means no limit) and can **block on any critical** finding or on any finding in the **CISA KEV** (Known Exploited Vulnerabilities) catalog. It also sets a minimum score (`min_score`), what to do when the vulnerability database is stale (`stale_advisories`: `review`, `block` or `ignore`) and whether IaC that could not be assessed fails the gate (`fail_on_unassessed_iac`, off by default). Fields you leave out keep their stored values. Past evaluations are available at `GET /api/ci/gate/history` (up to 200 per page; `paged=true` returns the true total).
 
 ### Status badges
 
@@ -396,10 +396,10 @@ Scans triggered from CI/CD are first-class citizens in the platform:
 | Symptom | Likely cause |
 |---|---|
 | `401 Unauthorized` | Missing/invalid `X-API-Key`, an expired or revoked key, a rotated key past its grace period, or a key without the required scope. |
-| `403` with an allowlisted key | The request's address is not in the key's IP allowlist. Behind nginx, check `TRUSTED_PROXIES` (see [Rate limit, IP allowlist and rotation](#rate-limit-ip-allowlist-and-rotation)). |
+| `403` with an allowlisted key | The request's address is not in the key's IP allowlist. Behind a reverse proxy, check `TRUSTED_PROXIES` (see [Rate limit, IP allowlist and rotation](#rate-limit-ip-allowlist-and-rotation)). |
 | `429 Too Many Requests` | The key's per-minute limit or a per-IP limit was reached. Wait for `Retry-After`. |
 | `400 Unknown scan_type` | The `scan_type` isn't one of the supported values — check `GET /api/cicd/scan-types`. |
-| Status stays `pending`/`running` | The scan is still in progress; keep polling. Large scans (full ZAP) can take 20+ minutes. |
+| Status stays `pending`/`running` | The scan is still in progress; keep polling. Large scans (comprehensive web scans) can take 20+ minutes. |
 | GitHub Action: no PR comment | The job is missing `permissions: pull-requests: write`. |
 | Scan can't reach the target | The target isn't reachable from the platform (private/`localhost` address). |
 

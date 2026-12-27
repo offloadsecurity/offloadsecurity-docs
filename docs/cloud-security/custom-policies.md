@@ -2,13 +2,13 @@
 title: "Custom Cloud Policies"
 sidebar_label: "Custom Policies"
 sidebar_position: 5.5
-description: "Write your own cloud posture check as a JSON condition, have it evaluated against the cloud inventory after every scan, and triage its violations alongside Prowler findings."
+description: "Write your own cloud posture check as a JSON condition, have it evaluated against the cloud inventory after every scan, and triage its violations alongside the built-in cloud findings."
 new_in: 1.4.0
 ---
 
 # Custom Cloud Policies
 
-A custom policy is your own check — "every S3 bucket must carry an `owner` tag", "production databases must be encrypted" — evaluated against the cloud inventory that scans already collect. Violations become findings labeled **Custom policy**, next to the Prowler checks. Writing one takes a few minutes.
+A custom policy is your own check — "every S3 bucket must carry an `owner` tag", "production databases must be encrypted" — evaluated against the cloud inventory that scans already collect. Violations become findings labeled **Custom policy**, next to the built-in checks. Writing one takes a few minutes.
 
 ## Before you begin
 
@@ -50,7 +50,7 @@ Violations appear on the **Findings** tab as groups labeled **Custom policy** wi
 
 ## Working with custom-policy findings
 
-Custom-policy findings live in the platform's unified findings store rather than the Prowler findings store, so the Findings tab's **Resolve All**, **Suppress…** and **Fix** buttons are not offered on them. Instead:
+Custom-policy findings are handled separately from the built-in checks, so the Findings tab's **Resolve All**, **Suppress…** and **Fix** buttons are not offered on them. Instead:
 
 - **Triage** them in [Vulnerability Management](../vulnerability-risk/vulnerability-management/index.mdx) — owner, status, risk exceptions and SLAs apply as for any other finding.
 - **Edit** the policy to change what counts as compliant; it is re-evaluated on save.

@@ -49,7 +49,7 @@ An API key carries its scopes' permissions for your team. If a key is exposed, r
 
 ## The API reference
 
-**Start with the [published API reference](pathname:///api/reference/?version=1.5.0-beta.1)**: every operation an API key can call in this release, with the scope each needs, generated from the platform at the release tag ([OpenAPI JSON](pathname:///api/openapi/1.4.1-beta.8.json)). See [API Reference](../api-reference/index.md#openapi-reference).
+**Start with the [published API reference](pathname:///api/reference/?version=1.6.0-beta.4)**: every operation an API key can call in this release, with the scope each needs, generated from the platform at the release tag ([OpenAPI JSON](pathname:///api/openapi/1.6.0-beta.4.json)). See [API Reference](../api-reference/index.md#openapi-reference).
 
 The platform can also serve its own interactive reference, covering the full route map including internal routes, generated from the
 running server and self-hosted on your instance (no external dependencies, so
@@ -57,8 +57,8 @@ it works in air-gapped deployments):
 
 | What | Where on your instance |
 |---|---|
-| **Swagger UI**: browse and try endpoints | `https://<your-offload-host>/api/docs` |
-| **ReDoc**: reference view | `https://<your-offload-host>/api/redoc` |
+| **Interactive reference**: browse and try endpoints | `https://<your-offload-host>/api/docs` |
+| **Reference view**: read-only | `https://<your-offload-host>/api/redoc` |
 | **OpenAPI schema (JSON)**: import into Postman or Insomnia, or generate a client | `https://<your-offload-host>/api/openapi.json` |
 
 :::note[Off by default in production]

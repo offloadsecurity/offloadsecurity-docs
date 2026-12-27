@@ -50,7 +50,7 @@ Ask in plain language and the assistant retrieves the most relevant passages acr
 The same tab hosts **AI Configuration** — the team's providers for every AI feature on the platform (Anthropic, OpenAI, Google: Add Key → Test → Activate). The operator can instead set one deployment-wide key. See [AI Assistant](../reports-and-ai/ai-assistant.md) for the full picture.
 
 :::warning[Retrieval needs an OpenAI key]
-Document retrieval uses OpenAI embeddings (`text-embedding-3-small`) — the team's own OpenAI key, or else the deployment's `OPENAI_API_KEY`. With only an Anthropic or Google key available, uploads cannot be searched: answers come back with **0 % confidence and no sources**, which means "retrieval unavailable", not "your documents don't cover this" (that case is about 25 %). Configure an OpenAI key alongside your preferred answering model.
+Document search uses OpenAI embeddings — the team's own OpenAI key, or else the deployment's `OPENAI_API_KEY`. With only an Anthropic or Google key available, uploads cannot be searched: answers come back with **0 % confidence and no sources**, which means "retrieval unavailable", not "your documents don't cover this" (that case is about 25 %). Configure an OpenAI key alongside your preferred answering model.
 :::
 
 ## Questionnaire auto-fill

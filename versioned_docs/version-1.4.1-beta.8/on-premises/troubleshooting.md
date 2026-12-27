@@ -2,7 +2,7 @@
 title: "On-Premises Troubleshooting & FAQ"
 sidebar_label: "Troubleshooting & FAQ"
 sidebar_position: 7
-description: "The failures operators hit on-premises — a private target refused as SSRF, a Docker socket proxy that will not start, Wazuh and OpenVAS connections, scans and syncs, installer warnings, quiet logs and API-key allowlists behind nginx, feeds stuck at degraded behind a proxy, TLS that never issues, mail that never sends, backups that refuse to run, missing encryption keys — and answers to frequent questions about air-gapped installs and sizing."
+description: "The failures operators hit on-premises — a private target refused as SSRF, a Docker socket proxy that will not start, Wazuh and OpenVAS connections, scans and syncs, installer warnings, quiet logs and API-key allowlists behind a proxy, feeds stuck at degraded behind a proxy, TLS that never issues, mail that never sends, backups that refuse to run, missing encryption keys — and answers to frequent questions about air-gapped installs and sizing."
 ---
 
 # On-Premises Troubleshooting & FAQ
@@ -19,13 +19,13 @@ Scanner containers use the host's resolver. Make the host resolve internal names
 A private CA is a TLS *finding*, not a scan failure, for web and TLS assessments. For integrations and mail, set `INTEGRATION_VERIFY_SSL` / `SMTP_CA_CERT` or paste the CA into the tool's `ca_cert` field.
 
 **Scans queue forever / "no worker".**
-The queue worker for that scan type is down or cannot reach Redis. Check `docker compose -f docker-compose.client.yml ps` for `celery-worker` (scan orchestration, native scans, syncs, Docker housekeeping), `celery-maintenance-worker` (periodic sweeps, retention, notifications), `celery-scan-worker` (cloud scans, discovery), `celery-code-worker` (code, Kubernetes, container images) and `celery-long-worker` (App Scan / DAST and other long scans); logs with `docker compose -f docker-compose.client.yml logs --tail 200 <service>`. Stuck runs are reaped by the fleet-health sweeps and re-queued. `GET /api/health/integrity` (signed in) shows each queue lane under `scan_lanes`.
+The queue worker for that scan type is down or cannot reach the cache. Check `docker compose -f docker-compose.client.yml ps` for `celery-worker` (scan coordination, targeted scans, syncs), `celery-maintenance-worker` (retention, notifications), `celery-scan-worker` (cloud scans, discovery), `celery-code-worker` (code, Kubernetes, container images) and `celery-long-worker` (App Scan / DAST and other long scans); logs with `docker compose -f docker-compose.client.yml logs --tail 200 <service>`. Stuck runs are recovered automatically. `GET /api/health/integrity` (signed in) shows the state of the workers under `scan_lanes`.
 
 **Every Docker-backed scan fails; `docker-socket-proxy` restarts in a loop or is unhealthy.**
 The workers reach Docker only through `docker-socket-proxy`. Check, in order: `DOCKER_GID` in `.env` matches `stat -L -c '%g' /var/run/docker.sock` (the default 996 is often wrong; the installer sets it on every run); `deployment/docker-socket-proxy/haproxy.cfg` and `create_guard.lua` exist next to the compose file and are world-readable (`chmod 644`); on SELinux hosts they carry `container_file_t`. Then `docker compose -f docker-compose.client.yml up -d --force-recreate docker-socket-proxy`.
 
 **A scan is refused with a Docker API error after an upgrade.**
-The release changed the proxy allowlist but the proxy still runs the old one — HAProxy reads `haproxy.cfg` and `create_guard.lua` only at start. Recreate it with `--force-recreate docker-socket-proxy`. The proxy also refuses some container creates by design (privileged, added capabilities, binds of protected host paths); the refusal names the reason.
+The release changed the proxy allowlist but the proxy still runs the old one — it reads its configuration files only at start. Recreate it with `--force-recreate docker-socket-proxy`. The proxy also refuses some container creates by design (privileged, added capabilities, binds of protected host paths); the refusal names the reason.
 
 ## Wazuh and OpenVAS
 
@@ -80,7 +80,7 @@ The platform is running but HTTPS is not, so the UI is not reachable from outsid
 An older installer generated a password the backend rejects, so no admin was created. Set a stronger `DEFAULT_ADMIN_PASSWORD` in `.env` (12+ characters with upper, lower, digit and symbol; avoid `$`, `#` and quotes), then `docker compose -f docker-compose.client.yml up -d --force-recreate backend`. The backend creates the admin at startup only while it has no users; if sign-in already works, ignore the warning.
 
 **The installer warns that `CLOUD_ENCRYPTION_KEY` / `INTEGRATION_ENCRYPTION_KEY` are blank.**
-The keys may exist only in MongoDB from an older setup wizard. The installer never generates new ones on an upgrade. Export them as described in [Keep keys out of the database](./deployment.md#keep-keys-out-of-the-database).
+The keys may exist only in the database from an older setup wizard. The installer never generates new ones on an upgrade. Export them as described in [Keep keys out of the database](./deployment.md#keep-keys-out-of-the-database).
 
 **After an upgrade there are `*.bak-<tag>` files in the install directory.**
 You had edited those deploy files; the installer kept your copies (mode 600) before replacing them. Carry your changes into the new files, or into `.env`, then run `up -d`.
@@ -91,14 +91,14 @@ You had edited those deploy files; the installer kept your copies (mode 600) bef
 `LOG_LEVEL` defaults to `ERROR`, so only failures are logged. Set `LOG_LEVEL=INFO` in `.env` and run `docker compose -f docker-compose.client.yml up -d` while you troubleshoot; set it back afterwards.
 
 **A CI/CD API key with an IP allowlist gets 403 on every request.**
-Behind the bundled nginx the backend sees nginx's address, not your runner's, unless `TRUSTED_PROXIES` names nginx's exact address. See [Client addresses behind nginx](./deployment.md#client-addresses-behind-nginx). A key whose `last_used_ip` equals your proxy's address is the sign. Keys past their rotation grace also stop working on `/api/cicd/*` and are revoked within the hour; move the pipeline to the successor key.
+Behind the bundled web front end the backend sees the front end's address, not your runner's, unless `TRUSTED_PROXIES` names the front end's exact address. See [Client addresses behind a proxy](./deployment.md#client-addresses-behind-a-proxy). A key whose `last_used_ip` equals your proxy's address is the sign. Keys past their rotation grace also stop working on `/api/cicd/*` and are revoked within the hour; move the pipeline to the successor key.
 
-**The observability overlay (Prometheus, Grafana, Alertmanager) refuses to start.**
-`GRAFANA_ADMIN_PASSWORD` is not set; there is no shared default. The installer fills it in; on a manual install use `openssl rand -hex 16`. See [Upgrading to 1.4.1](./deployment.md#upgrading-to-141) for an existing Grafana.
+**The observability overlay refuses to start.**
+`GRAFANA_ADMIN_PASSWORD` is not set; there is no shared default. The installer fills it in; on a manual install use `openssl rand -hex 16`. See [Upgrading to 1.4.1](./deployment.md#upgrading-to-141) for an install that already runs the overlay.
 
 ## Egress, proxies and air gaps
 
-**Threat feeds stay *degraded*; Trivy / Grype say the database is old.**
+**Threat feeds stay *degraded*; container scans say the vulnerability database is old.**
 Both need outbound HTTPS from the worker containers. Behind a proxy, set `HTTP_PROXY` / `HTTPS_PROXY` / `NO_PROXY` in the compose environment for the backend and workers. Without egress, import indicators via STIX and mirror the vulnerability databases into an internal registry on your own schedule.
 
 **`docker compose pull` cannot reach `ghcr.io`.**
@@ -127,7 +127,7 @@ Stored credentials are encrypted under `CLOUD_ENCRYPTION_KEY` / `INTEGRATION_ENC
 The wizard's generated keys were never pasted into the host `.env`, or the stack was not recreated afterwards. Add the `KEY=value` lines and run `docker compose -f docker-compose.client.yml up -d` (`restart` does not re-read `.env`).
 
 **The backend logs `LEGACY SECRET STORAGE` at CRITICAL on every start.**
-Root keys still exist only in MongoDB from an older setup wizard. Move them out with `scripts.remove_db_persisted_setup_secrets` — see [Keep keys out of the database](./deployment.md#keep-keys-out-of-the-database).
+Root keys still exist only in the database from an older setup wizard. Move them out with `scripts.remove_db_persisted_setup_secrets` — see [Keep keys out of the database](./deployment.md#keep-keys-out-of-the-database).
 
 **The `backup` service logs a failure and `/api/health/status` (signed in) shows backup `failing` or `never_run`.**
 Usually `BACKUP_AGE_RECIPIENT` is not set: the service refuses to write unencrypted backups. Set it to your age public key and run `docker compose -f docker-compose.client.yml up -d backup`; check with `docker compose -f docker-compose.client.yml logs backup`.
@@ -135,8 +135,8 @@ Usually `BACKUP_AGE_RECIPIENT` is not set: the service refuses to write unencryp
 **Data disappears sooner than the documented retention.**
 Old `*_RETENTION_DAYS=90|180|365` lines from an earlier `.env.example` override the 1.4.0 defaults. Remove them and recreate the stack; `GET /api/scan-retention/policies` lists any value still below its default under `overrides_below_promise`.
 
-**MongoDB is OOM-killed, or uses more memory than the host has.**
-`MONGO_MEM_LIMIT` (8G) and `MONGO_WT_CACHE_GB` (3) are the defaults for a 16 GB host. Keep the cache at or below (limit − 1) ÷ 2, for example 3 in an 8G limit, because MongoDB also uses memory outside the cache. Values in `.env` override the defaults, so a `.env` that pins 4 with an 8G limit needs changing. Lower both together on smaller hosts. See [Memory and worker sizing](./deployment.md#memory-and-worker-sizing).
+**The database is OOM-killed, or uses more memory than the host has.**
+`MONGO_MEM_LIMIT` (8G) and `MONGO_WT_CACHE_GB` (3) are the defaults for a 16 GB host. Keep the cache at or below (limit − 1) ÷ 2, for example 3 in an 8G limit, because the database also uses memory outside the cache. Values in `.env` override the defaults, so a `.env` that pins 4 with an 8G limit needs changing. Lower both together on smaller hosts. See [Memory and worker sizing](./deployment.md#memory-and-worker-sizing).
 
 **Retention overrides set through the API are not applied.**
 Before 1.4.1, `PUT /api/scan-retention/policies/{name}` changed only the API process's memory. From 1.4.1 the override is stored and the workers apply it; set it again after upgrading if it was lost on a restart.
@@ -159,16 +159,16 @@ These are required from 1.4.0; there is no `latest` default. Set them in `.env`.
 ## Frequently asked questions
 
 **Can the platform run fully air-gapped?**
-The platform itself, yes — images loaded from an internal registry, no LLM provider, feeds imported via STIX, vulnerability databases mirrored. Each release's images carry Trivy and Grype databases from the image build, so container scans work offline, with findings as current as that build. Cloud modules need reachability to the cloud provider APIs by definition, and Endpoint Security's Fix first shows fixed versions for Linux packages only from cached or reachable OSV advisories. What works in each mode is in [Air-gapped, restricted-egress and connected installs](./deployment.md#air-gapped-restricted-egress-and-connected-installs).
+The platform itself, yes — images loaded from an internal registry, no LLM provider, feeds imported via STIX, vulnerability databases mirrored. Each release's images carry the container vulnerability databases from the image build, so container scans work offline, with findings as current as that build. Cloud modules need reachability to the cloud provider APIs by definition, and Endpoint Security's Fix first shows fixed versions for Linux packages only from cached or reachable OSV advisories. What works in each mode is in [Air-gapped, restricted-egress and connected installs](./deployment.md#air-gapped-restricted-egress-and-connected-installs).
 
 **Can the platform patch hosts for us?**
 No. Fix first shows which package upgrade resolves which CVEs and the command to run; applying it is done on the host or through your own patch tooling.
 
 **What sizes should I plan?**
-4 vCPU / 16 GB / 100 GB serves a team scanning a handful of accounts, a few clusters and a few hundred images comfortably; container-image and DAST volume drives memory on the workers, and MongoDB grows with retention (`*_RETENTION_DAYS`, 730 days for scans and findings by default) and with local backups when no backup bucket is set.
+4 vCPU / 16 GB / 100 GB serves a team scanning a handful of accounts, a few clusters and a few hundred images comfortably; container-image and DAST volume drives memory on the workers, and the database grows with retention (`*_RETENTION_DAYS`, 730 days for scans and findings by default) and with local backups when no backup bucket is set.
 
 **Is high availability supported?**
-The compose stack is single-host. For HA, run MongoDB and Redis as external managed or replicated services (`MONGO_URL`, `CELERY_BROKER_URL`) and place the stateless services behind your load balancer; scope it with your implementation team.
+The compose stack is single-host. For HA, run the database and cache as external managed or replicated services (`MONGO_URL`, `CELERY_BROKER_URL`) and place the stateless services behind your load balancer; scope it with your implementation team.
 
 **Does Offload Security see my data for support?**
 No. Support works from logs and exports you choose to share; the server sends nothing about your findings to Offload Security. One exception to note: the web UI loads PostHog analytics in users' browsers, which send usage analytics to PostHog's US region. Block `us.i.posthog.com` if your policy requires it; see [What needs outbound access](./deployment.md#what-needs-outbound-access).

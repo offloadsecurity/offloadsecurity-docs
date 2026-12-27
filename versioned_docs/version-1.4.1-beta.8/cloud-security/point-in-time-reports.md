@@ -31,9 +31,9 @@ When a run completes, the findings it observed are written as a snapshot with a 
 | **Authorization** | Who attested that testing was authorized, when, the reference and environment, whether it was a standing authorization — or that none was recorded or it had expired. See [Scan authorization](./scan-orchestration.md#scan-authorization). |
 | **Scan Runs** | Status and start → end time per account, and who launched it. |
 | **Regions Tested** / **Region Scope** | The regions that completed, and which scope was used (configured, every enabled region, the fallback list, or the single quick-scan region — with "other regions were NOT tested" where that applies). |
-| **Engine** | The Prowler version the run reported, how it was launched, and the image digest. |
+| **Engine** | The check engine and version the run reported, and its image digest. |
 | **Scan Identity** | The identity the scan ran as: the STS-verified role ARN on AWS, the service-account email and project on GCP, the client and tenant ID on Azure. No secrets. |
-| **Raw Evidence** | The SHA-256 of the raw Prowler output kept per region. |
+| **Raw Evidence** | The SHA-256 of the raw scan output kept per region. |
 | **Estate Coverage** | For AWS Organizations and Azure tenants visible to the credential: member accounts or subscriptions that are not onboarded, and onboarded ones not assessed in this report. |
 | Coverage gaps | Each region or job not tested or incomplete, regions with check errors, results that could not be saved, and where resolution by absence was withheld. |
 | **Scan Delta Basis** | Whether the "changes since last scan" section is exact (from the previous run's snapshot) or approximate. |
@@ -85,5 +85,5 @@ Kept copies follow the deployment's report retention (`REPORT_RETENTION_DAYS`, 1
 ## Next steps
 
 - [Running Cloud Scans](./scan-orchestration.md) — scan scope, authorization and status.
-- [Compliance & Benchmark Checks](./prowler-integration.md) — how scores are computed.
+- [Compliance & Benchmark Checks](./benchmark-checks.md) — how scores are computed.
 - [Report Catalog](../reports-and-ai/report-catalog.md) — the platform's other reports.

@@ -7,7 +7,7 @@ description: "Every App & Infrastructure Scanning workflow over REST — web/API
 
 # Scanning API
 
-Everything in this section can be driven over the REST API. This page maps each workflow to its endpoints; [API Reference](../api-reference/index.md) covers authentication and conventions, and [CLI & CI/CD](../cli-and-cicd.md) covers the pipeline contract in depth. The interactive Swagger UI at `https://<your-host>/api/docs` is exhaustive, but it is off in production unless the deployment sets `ENABLE_API_DOCS=true`.
+Everything in this section can be driven over the REST API. This page maps each workflow to its endpoints; [API Reference](../api-reference/index.md) covers authentication and conventions, and [CLI & CI/CD](../cli-and-cicd.md) covers the pipeline contract in depth. The interactive reference at `https://<your-host>/api/docs` lists every endpoint, but it is off in production unless the deployment sets `ENABLE_API_DOCS=true`.
 
 ```bash
 export OFFLOAD_HOST="https://your-instance.example.com"
@@ -21,15 +21,15 @@ Send the key as `X-API-Key`; calls are scoped to the key's team.
 | Task | Endpoint | Notes |
 | --- | --- | --- |
 | Start a targeted scan | `POST /api/native-scans/web-vulnerability` · `/network-discovery` · `/ssl-security` · `/security-headers` · `/api-security-testing` · `/nuclei/url-scan` (`/nuclei/bulk-scan` for many URLs) | Body per tool: `target_url` or `target`, `scan_type` (`quick` / `standard` / `comprehensive`; network: `ping_sweep` / `port_scan` / `service_detection` / `full_tcp` / `udp_top` / `comprehensive` / `vulnerability_scan`), optional auth. Returns `scan_id` and `status`. Headers scan completes inline. |
-| Engagement and scope | `engagement` object on App Scan, ZAP, Nmap, OpenVAS, testssl.sh and Nuclei requests | `{ "attested": true, "reference", "environment": "production" \| "staging" \| "development" \| "test" \| "unspecified", "valid_until": "YYYY-MM-DD" }`. Who / when are taken from the caller. Required (else 400) only when `SCAN_REQUIRE_AUTHORIZATION=true`. ZAP also takes `exclude_paths`; Nmap takes `exclude_hosts`, `skip_host_discovery` (`-Pn`) and `timing` (`polite` / `normal` / `aggressive`). |
+| Engagement and scope | `engagement` object on App Scan, web, network, OpenVAS, TLS and template-based scan requests | `{ "attested": true, "reference", "environment": "production" \| "staging" \| "development" \| "test" \| "unspecified", "valid_until": "YYYY-MM-DD" }`. Who / when are taken from the caller. Required (else 400) only when `SCAN_REQUIRE_AUTHORIZATION=true`. Web scans also take `exclude_paths`; network scans take `exclude_hosts`, `skip_host_discovery` (`-Pn`) and `timing` (`polite` / `normal` / `aggressive`). |
 | OpenVAS scan | `POST /api/native-scans/network-vulnerability` · scan credentials: `GET` · `POST /api/native-scans/network-credentials` · `PUT` · `DELETE …/{credential_id}` | Body `{ "targets": [up to 64], "exclude_hosts"?, "credential_ids"?, "engagement"? }`. Needs a Greenbone connection; credentials and credentialed scans need **Manage Scans**. Secrets are never returned. Greenbone tasks: `GET /api/integrations/greenbone-openvas/tasks`, `POST …/tasks/{id}/start` · `/stop`, `POST …/scans`, `PATCH` · `DELETE …/tasks/{id}` ([Network Scans](./network-scans.md#openvas-scans-from-the-platform)). |
 | Poll / read | `GET /api/native-scans/results/{scan_id}` | `status` (`running` → `completed` / `partial` / `failed`), `findings[]`, `findings_count`, `metadata.provenance`, `metadata.artifacts`, `metadata.engagement`. |
 | List | `GET /api/native-scans/results?tool_type=&status=&scan_type=&search=&exclude_app_scan_children=&limit=&skip=` | `total` is the true matching count; `limit` up to 500. |
 | History as a target tree | `GET /api/native-scans/scan-history?tool_type=&status=&exclude_app_scan_children=&runs_per_group=&max_targets=` | Target → scan type → runs. Each group has its true `run_count`; `runs_per_group` up to 200 (default 50), `max_targets` up to 300; `truncated`, `total_targets`, `total_scans`. |
 | Compare runs | `GET /api/native-scans/results/{scan_id}/compare[?baseline={scan_id}]` | `new`, `fixed`, `not_seen`, `severity_changed`, `unchanged`, `counts`, `caveats`. Default baseline: the latest earlier completed / partial run of the same tool on the same target. 409 if a run is not completed or partial. |
 | Download report | `GET /api/native-scans/results/{scan_id}/download?format=html\|pdf\|docx\|json\|csv[&include_screenshots=true]` | File stream with `X-Content-SHA256`; each download is logged and kept. |
-| Raw tool output | `GET /api/native-scans/results/{scan_id}/artifacts/{name}` | Nmap XML, Nuclei JSONL, testssl JSON, ZAP JSON; `X-Content-SHA256`. |
-| Re-scan / delete | `POST /api/native-scans/results/{scan_id}/rescan` · `DELETE /api/native-scans/results/{scan_id}` | Rescan carries profile, Nmap options, exclusions and attestation. Delete tombstones the run. |
+| Raw tool output | `GET /api/native-scans/results/{scan_id}/artifacts/{name}` | XML, JSON or JSONL depending on the scan; `X-Content-SHA256`. |
+| Re-scan / delete | `POST /api/native-scans/results/{scan_id}/rescan` · `DELETE /api/native-scans/results/{scan_id}` | Rescan carries profile, network options, exclusions and attestation. Delete tombstones the run. |
 | Statistics | `GET /api/native-scans/statistics` | Totals by tool and status. |
 | Reconnaissance & lightweight | `POST /api/domain-recon` · `POST /api/lightweight-scans/technologies` · `/waf` · `/subdomains` · `/comprehensive` | Domain OSINT, fingerprint, WAF detection, subdomains. |
 | API discovery / deep scan | `POST /api/api-scan/discover` · `POST /api/api-scan/deep-scan` · `POST /api/api-scan/upload-spec` · `POST /api/api-scan/upload-postman` | Endpoint discovery, then OWASP API Top 10 testing of discovered endpoints, an OpenAPI file or a Postman collection. |
@@ -58,7 +58,7 @@ Send the key as `X-API-Key`; calls are scoped to the key's team.
 | Exports issued for a scan | `GET /api/native-scans/results/{scan_id}/exports` | Format, SHA-256, size, who, when, whether the copy is kept. |
 | Re-download an issued report | `GET /api/native-scans/results/{scan_id}/exports/{sha256}` | The byte-for-byte copy as issued, not regenerated. |
 | Verify a report | `GET /api/native-scans/exports/verify?sha256=` | Matches the team's scan exports and consolidated reports. |
-| Network VAPT report | `GET /api/export/network-vapt` (PDF) · `/api/export/network-vapt.docx` · `/api/export/network-vapt.html` | Greenbone OpenVAS + Nmap; needs View Vulnerabilities, View Scans or View Assessments. Wazuh correlation only for users who can view integrations. |
+| Network VAPT report | `GET /api/export/network-vapt` (PDF) · `/api/export/network-vapt.docx` · `/api/export/network-vapt.html` | Greenbone OpenVAS + network discovery; needs View Vulnerabilities, View Scans or View Assessments. Wazuh correlation only for users who can view integrations. |
 | Retention | `GET /api/scan-retention/status` · `GET /api/scan-retention/policies` · `POST /api/scan-retention/run-cycle` | Run-cycle needs a team **Admin** or the platform admin; API keys are refused. |
 
 See [Engagement & Evidence](./scan-evidence.md) and [Network Scans & VAPT Report](./network-scans.md).

@@ -7,8 +7,8 @@ block) must match a route of the release those docs describe:
   docs/                         -> tools/openapi/routes/<CURRENT_RELEASE>.txt
   versioned_docs/version-X.Y.Z/ -> tools/openapi/routes/X.Y.Z.txt
 
-The route lists are exported from the platform at the release tag (see
-tools/openapi/README.md). A literal segment in the docs may stand in for a
+The lists hold the published operations plus the other endpoints the docs name
+(see tools/openapi/README.md). A literal segment in the docs may stand in for a
 path parameter (`/soa/iso_27001` matches `/soa/{framework}`). Paths
 abbreviated with `…` or `...` are skipped.
 
@@ -37,7 +37,7 @@ def segments(path):
 def load_routes(version):
     f = os.path.join(ROUTES, f"{version}.txt")
     if not os.path.exists(f):
-        sys.exit(f"missing route list {f} - export it from the platform at that tag")
+        sys.exit(f"missing route list {f} - see tools/openapi/README.md")
     out = []
     for line in open(f):
         method, _, path = line.strip().partition(" ")

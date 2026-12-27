@@ -17,7 +17,7 @@ A Software Bill of Materials answers "what exactly is in this build?" — and on
 
 | Path | How |
 | --- | --- |
-| **Generate** | Pick the provider and repository (leave the branch blank for the repository's default branch) and select **Generate SBOM**. Syft builds a CycloneDX SBOM from a fresh clone and the SCA analysis runs on it. |
+| **Generate** | Pick the provider and repository (leave the branch blank for the repository's default branch) and select **Generate SBOM**. The platform builds a CycloneDX SBOM from a fresh clone and runs dependency analysis on it. |
 | **Upload** | **Choose SBOM file** — CycloneDX (JSON or XML) or SPDX (JSON), up to 25 MB (`MAX_SBOM_UPLOAD_BYTES`) — and **Upload & Analyze**. You get the full analysis without connecting the repository; the report is listed with provider *upload*. |
 | **As part of a scan** | Every **Full Code Security** or **SBOM & License Scan** produces one ([Running Code Scans](./running-code-scans.md)). |
 
@@ -33,7 +33,7 @@ Package manifests often omit licences. **OSS licence enrichment via deps.dev** l
 | --- | --- |
 | **Packages** | Every component with version, ecosystem, licence, vulnerability count, KEV/EPSS flags, a **risk** rating and **health** signals (maintenance, age) where available. |
 | **Licence families** | Components grouped into permissive / weak-copyleft / strong-copyleft / network-copyleft / unknown, with **obligations by family** spelled out (attribution, source disclosure, network-use clauses). |
-| **Vulnerabilities** | Grype results per package with fixed versions, KEV and EPSS. |
+| **Vulnerabilities** | Known vulnerabilities per package with fixed versions, KEV and EPSS. |
 | **AI components** | The AI SDKs, frameworks, agent libraries, model runtimes and vector stores among the packages — by role and provider — and the external model providers the repository references. A dependency proves the SDK is present, not which model is called or what data reaches it; the section says so. The same components fold into the cross-repository [AI Bill of Materials](../../ai-threat-intelligence/ai-spm.md). |
 | **Licence governance** | The **active SCA policy** and how this SBOM fares against it (below). |
 | **Auto-Fix Plan** | **Fix Plan**: fixable vs unfixable vulnerable packages and the upgrade commands per ecosystem, from the same engine as [Upgrade Impact](./upgrade-impact.md), with **Copy Commands** and **Copy PR Body** ready for a pull request. A package's "⬆ version" or "resolves N" opens its upgrade drawer. |

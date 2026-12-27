@@ -40,11 +40,11 @@ export OFFLOAD_API_KEY="osk_xxxxxxxxxxxxxxxxxxxx"   # see Authentication
 
 ## Published OpenAPI reference {#openapi-reference}
 
-The **[API reference](pathname:///api/reference/?version=1.5.0-beta.1)** lists every operation an API key can call in this release, generated from the platform at the release tag, with the key scope each one needs (`x-offload-api-key-scope`). It is the contract for integrations: the operations in it are the ones the docs and the API-key scope checks cover. Download the schema for Postman, Insomnia or code generation: [`openapi/1.4.1-beta.8.json`](pathname:///api/openapi/1.4.1-beta.8.json). The version menu at the top of the reference switches between releases.
+The **[API reference](pathname:///api/reference/?version=1.6.0-beta.4)** lists every operation an API key can call in this release, generated from the platform at the release tag, with the key scope each one needs (`x-offload-api-key-scope`). It is the contract for integrations: the operations in it are the ones the docs and the API-key scope checks cover. Download the schema for Postman, Insomnia or code generation: [`openapi/1.6.0-beta.4.json`](pathname:///api/openapi/1.6.0-beta.4.json). The version menu at the top of the reference switches between releases.
 
 Routes that are not in it are the web interface's internal API. They accept only a signed-in session and can change between releases without notice.
 
-## Interactive reference on your own instance (Swagger)
+## Interactive reference on your own instance
 
 When enabled, the platform serves an interactive API explorer generated from
 the running server. The UI assets are self-hosted under `/api/static/apidocs`,
@@ -52,8 +52,8 @@ so it works in air-gapped deployments.
 
 | What | URL |
 | --- | --- |
-| Swagger UI (try requests in the browser) | `https://<your-offload-host>/api/docs` |
-| ReDoc (reference view) | `https://<your-offload-host>/api/redoc` |
+| Interactive reference (try requests in the browser) | `https://<your-offload-host>/api/docs` |
+| Reference view (read-only) | `https://<your-offload-host>/api/redoc` |
 | OpenAPI schema (JSON, for Postman, Insomnia or codegen) | `https://<your-offload-host>/api/openapi.json` |
 
 :::note[Off by default in production]
@@ -65,7 +65,7 @@ the backend environment and restart. The schema exposes the full route map, so
 enable it only where that is acceptable.
 :::
 
-Where it is enabled, Swagger UI shows the full route map of your instance, internal routes included; the [published reference](#openapi-reference) is the supported API. This
+Where it is enabled, the interactive reference also lists routes the web app uses for itself, which can change without notice; the [published reference](#openapi-reference) is the supported API. This
 documentation focuses on authentication, conventions and common workflows.
 
 ## Quick start

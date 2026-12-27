@@ -14,7 +14,7 @@ This beta is for testing, not for production. The [1.4.1-beta.8 documentation](/
 :::
 
 :::warning[Read the upgrade notes first]
-The first start drops some TTL indexes, and old resolved findings may be deleted once in bulk. Read [Upgrade notes](#upgrade-notes).
+The first start changes how some data expires, and old resolved findings may be deleted once in bulk. Read [Upgrade notes](#upgrade-notes).
 :::
 
 ## Install or upgrade
@@ -25,7 +25,7 @@ Download the one-file installer from the [GitHub release](https://github.com/off
 sudo bash offload-install-1.4.1-beta.9.sh --domain <your-domain>
 ```
 
-The images reuse the beta.8 base image. The compose files are unchanged. `/api/health` still reports `1.4.0`; go by the image tag.
+Coming from beta.8, the pull is small. The compose files are unchanged. `/api/health` still reports `1.4.0`; go by the image tag.
 
 ## Highlights
 
@@ -37,10 +37,10 @@ Every App Scan now records an OWASP coverage matrix: one row per category of the
 
 ### Data retention
 
-- **Open findings are never deleted by TTL.** Only resolved findings expire, `FINDING_RETENTION_DAYS` (730) after they were last seen. Before, the TTL counted from first seen, so a finding that was still failing could be deleted and re-created without its triage.
-- **Scan history** has no TTL any more. The retention tasks keep the latest completed scan per cluster, cloud account, image and target, plus any scan a report or run comparison points to.
-- **Audit and evidence collections** have no TTL any more. Sweeps delete at the same windows (1,825 days) and record each run.
-- **Date backfill:** the daily retention task fills in real dates on older documents so their TTLs can fire. On demand: `python scripts/backfill_retention_dates.py` is a dry run; `--apply` writes.
+- **Open findings are never deleted by age.** Only resolved findings expire, `FINDING_RETENTION_DAYS` (730) after they were last seen. Before, the window counted from first seen, so a finding that was still failing could be deleted and re-created without its triage.
+- **Scan history** no longer expires on a fixed timer. Retention keeps the latest completed scan per cluster, cloud account, image and target, plus any scan a report or run comparison points to.
+- **Audit and evidence records** no longer expire on a fixed timer. Retention deletes them at the same windows (1,825 days) and records each run.
+- **Date backfill:** the daily retention task fills in real dates on older records so they can expire. On demand: `python scripts/backfill_retention_dates.py` is a dry run; `--apply` writes.
 - **New optional setting:** `EVENT_BUS_AUDIT_RETENTION_DAYS` (default 90). It controls the event-bus delivery log, not the audit trail.
 
 ### Wazuh on large fleets
@@ -57,11 +57,11 @@ Fixed CVEs now resolve on large Wazuh fleets. Each sync used to restart the vuln
 | Change | What to do |
 | --- | --- |
 | **Alert burst** | On the first alert pass, every open medium or low KEV CVE group raises a new high finding alert, one per CVE per source. |
-| **Dropped TTL indexes** | On first start the backend logs `dropped TTL index <name>` for the old scan-history and audit TTLs. This is expected. |
+| **Log lines about dropped indexes** | On first start the backend logs `dropped TTL index <name>` for the old scan-history and audit TTLs. This is expected. |
 | **One-time bulk delete** | After the date backfill completes, resolved findings last seen more than 730 days ago are deleted. Open findings are never touched. |
 | **Large installs: build two indexes first** | A sparse `{team_id, linked_risk_id}` index on `vulnerability_occurrences` and on the cloud `findings` collection. On a small install they build at startup. |
 | **Retention "0" values** | `AGENT_AUDIT_RETENTION_DAYS=0` and `K8S_CREDENTIAL_AUDIT_RETENTION_DAYS=0` now mean "never delete". Before, the value was ignored and the default was used. |
 
 ## Not in this beta
 
-- The Offload access-control bypass checks for Nuclei are held for on-box testing.
+- The Offload access-control bypass checks are held for on-box testing.

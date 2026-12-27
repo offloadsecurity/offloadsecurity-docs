@@ -3,7 +3,7 @@ slug: "/security-scanning/container-security"
 title: "Container Security"
 sidebar_label: "Container Security"
 sidebar_position: 4
-description: "Connect ECR, Artifact Registry and ACR registries, scan images by digest with Syft, Grype and Trivy, check where images run, gate deployments with image policies, and keep SBOMs and frozen compliance reports."
+description: "Connect ECR, Artifact Registry and ACR registries, scan images by digest, check where images run, gate deployments with image policies, and keep SBOMs and frozen compliance reports."
 ---
 
 # Container Security
@@ -19,9 +19,9 @@ Container Security covers the images you build and pull: the registries they liv
 | Capability | Detail |
 | --- | --- |
 | **Registry connections** | AWS ECR, Google Artifact Registry (and legacy GCR) and Azure Container Registry, through a cloud account you have already connected. Images are synced, browsed and scanned in place. |
-| **Image scanning** | Registry scans run **Syft** (SBOM) plus two vulnerability engines, **Grype** and **Trivy**, against one resolved image digest. **Quick Scan** scans any image reference the platform can pull; its Full Analysis runs on the container scan worker. A scan whose vulnerability engine failed is shown as failed, never as clean. |
-| **Dockerfile scanning** | 14 native rules plus Hadolint — root user, `latest` tags, secrets in `ENV`, `ADD` from URLs, missing `HEALTHCHECK` — graded before the image is built. |
-| **Image policies** | Maximum critical/high/medium counts, image age, required signature and (from templates) allowed registries, blocked `latest` and required labels — validated in the UI or from CI with one call. CI gates verify keyless Cosign signatures. |
+| **Image scanning** | Registry scans build an SBOM and run two independent vulnerability scanners against one resolved image digest. **Quick Scan** scans any image reference the platform can pull; its Full Analysis runs in the background. A scan whose vulnerability check failed is shown as failed, never as clean. |
+| **Dockerfile scanning** | 14 built-in rules plus a second linter — root user, `latest` tags, secrets in `ENV`, `ADD` from URLs, missing `HEALTHCHECK` — graded before the image is built. |
+| **Image policies** | Maximum critical/high/medium counts, image age, required signature and (from templates) allowed registries, blocked `latest` and required labels — validated in the UI or from CI with one call. CI gates verify keyless Sigstore signatures. |
 | **Registry webhooks** | Signed push events queue a scan of the pushed image: ECR (via SNS), Artifact Registry/GCR, or a generic sender that signs its deliveries. ACR and Docker Hub do not sign their own deliveries — see [Governance](./governance.md). |
 | **Rollout** | Where an image runs in your onboarded Kubernetes clusters, matched by digest, and whether a fixed build has replaced the old one everywhere. |
 | **SBOM lifecycle** | Generate CycloneDX, SPDX or Syft JSON SBOMs per image, keep them, download them. |
@@ -57,7 +57,7 @@ flowchart LR
     P[Push webhook] --> I
     Q[Quick Scan<br/>any image ref] --> S
     I --> D[Resolve tag<br/>to digest]
-    D --> S[Scan the digest<br/>Syft · Grype · Trivy]
+    D --> S[Analyze the digest<br/>vulnerabilities · SBOM]
     S --> F[Vulnerabilities · SBOM<br/>run record]
     F --> PO[Policy validation<br/>UI or CI gate]
     F --> C[Compliance report<br/>frozen when issued]

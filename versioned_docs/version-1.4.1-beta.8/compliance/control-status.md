@@ -28,12 +28,12 @@ Scanner checks reach SCF controls in two ways:
 | Mapping | Source | A failing check | A passing check |
 | --- | --- | --- | --- |
 | **Reviewed** | A hand-reviewed check-to-control table | Records a gap | Can mark the control implemented |
-| **Derived** | Computed from the scanner's own framework tags (for Prowler: agreement between frameworks, or a corroborated NIST 800-53 / ISO 27001 pivot through the SCF crosswalk) | Records a gap | Earns no credit and never marks a control implemented |
+| **Derived** | Computed from the scanner's own framework tags (for cloud checks: agreement between frameworks, or a corroborated NIST 800-53 / ISO 27001 pivot through the SCF crosswalk) | Records a gap | Earns no credit and never marks a control implemented |
 
-Derived mappings are **fail-only**: they can add gaps and visibility but cannot raise a score. Kubernetes findings, Wazuh SCA results and Prowler checks without a reviewed mapping all use derived mappings. The **What cloud checks can and can't evidence** panel on the [Compliance Posture](./compliance-dashboard.md) tab shows, per cloud provider, how many Prowler checks have a reviewed mapping, a derived mapping or none, and why the unmapped ones are unmapped.
+Derived mappings are **fail-only**: they can add gaps and visibility but cannot raise a score. Kubernetes findings, Wazuh SCA results and cloud checks without a reviewed mapping all use derived mappings. The **What cloud checks can and can't evidence** panel on the [Compliance Posture](./compliance-dashboard.md) tab shows, per cloud provider, how many checks have a reviewed mapping, a derived mapping or none, and why the unmapped ones are unmapped.
 
 :::note
-The derived Prowler-to-SCF table is computed at runtime from the pinned Prowler release and the SCF 2026.2 catalog. It is not shipped as a file.
+The derived table is computed for the check set and SCF catalog (2026.2) in your release. It is not shipped as a file.
 :::
 
 ## Check why a control has its status

@@ -15,13 +15,13 @@ Cloud Security tells you how your accounts are configured. This section covers e
 
 | Workspace | Where | What you scan | Engines |
 | --- | --- | --- | --- |
-| **[Scanning](./native-scans.md)** | **Scanning** → **Assessments** · **Targeted runs** · **New scan** | URLs, APIs, hosts, networks, TLS endpoints, domains | OWASP ZAP, Nuclei, Nmap, testssl.sh, native header / API / fingerprint / recon analyzers |
-| **[Code Command Center](./code/index.md)** | **Code Command Center** | Git repositories, uploaded archives, build artifacts | OpenGrep + Bandit (SAST), OSV.dev (SCA), Gitleaks (secrets), Checkov (IaC), Syft + Grype (SBOM / images), SonarQube (integration) |
-| **[Container Security](./containers/index.md)** | **Container Security** | Images in Amazon ECR, Google Artifact Registry and Azure Container Registry; Dockerfiles | Trivy, Grype, Syft, native Dockerfile rules |
-| **[Kubernetes Security](./kubernetes/index.md)** | **Kubernetes Security** | EKS / GKE / AKS / on-prem clusters | Trivy, Polaris, Kubescape, kube-hunter (kube-bench does not apply to clusters scanned over the API and is reported as skipped) |
+| **[Scanning](./native-scans.md)** | **Scanning** → **Assessments** · **Targeted runs** · **New scan** | URLs, APIs, hosts, networks, TLS endpoints, domains | Web vulnerabilities, known CVEs and misconfigurations, open ports and services, TLS, security headers, API security, reconnaissance |
+| **[Code Command Center](./code/index.md)** | **Code Command Center** | Git repositories, uploaded archives, build artifacts | Static analysis, dependencies, secrets, infrastructure as code, SBOM and licences, images; SonarQube (integration) |
+| **[Container Security](./containers/index.md)** | **Container Security** | Images in Amazon ECR, Google Artifact Registry and Azure Container Registry; Dockerfiles | Image vulnerabilities, SBOM, Dockerfile rules, image policies |
+| **[Kubernetes Security](./kubernetes/index.md)** | **Kubernetes Security** | EKS / GKE / AKS / on-prem clusters | Workload misconfigurations, best practices, framework controls (node-level CIS checks do not apply to clusters scanned over the API and are reported as skipped) |
 | **[Infra Command Center](./infra-command-center.md)** | **Infra Command Center** | CI pipelines, WAF rules, API endpoints under load | CI/CD API keys, WAF test suite, load tester |
 
-**Scanning** is one module in 1.4.0. Its **Assessments** tab holds App Scan, the graded multi-tool DAST assessment of one application ([Run an App Scan](./app-scan.md)); **Targeted runs** holds single-tool runs such as one Nmap or testssl.sh scan ([Scan Results](./scan-results.md)); **New scan** is the one launcher for both. The other four workspaces keep their own results views and also feed the unified views.
+**Scanning** is one module in 1.4.0. Its **Assessments** tab holds App Scan, the graded multi-tool DAST assessment of one application ([Run an App Scan](./app-scan.md)); **Targeted runs** holds single-tool runs such as one network or TLS scan ([Scan Results](./scan-results.md)); **New scan** is the one launcher for both. The other four workspaces keep their own results views and also feed the unified views.
 
 ## How it fits together
 
@@ -53,7 +53,7 @@ Every Scanning run also records how it was produced and under what authorization
 | If you want to… | Go to |
 | --- | --- |
 | Test a web application or API, with login, before release | [Run an App Scan](./app-scan.md) |
-| Run one tool against a target (ZAP, Nuclei, testssl.sh, headers, recon) | [Running Web, API & Host Scans](./native-scans.md) |
+| Run one test against a target (web, template-based, TLS, headers, recon) | [Running Web, API & Host Scans](./native-scans.md) |
 | Port-scan hosts and produce a network VAPT report | [Network Scans & VAPT Report](./network-scans.md) |
 | Compare a run with the last one, download reports, prove what was issued | [Scan Results](./scan-results.md) · [Engagement & Evidence](./scan-evidence.md) |
 | Scan a repository or wire scans into CI | [Connecting Repositories](./code/connecting-repositories.md) → [Running Code Scans](./code/running-code-scans.md) → [CI/CD & Automation](./code/ci-cd-and-automation.md) |
@@ -63,7 +63,7 @@ Every Scanning run also records how it was produced and under what authorization
 | Automate over REST | [Scanning API](./api.md) |
 
 :::warning[Only scan what you own]
-Web, API, network and load tests send real traffic to the target, and an authenticated scan acts as the account you give it. Run them only against systems you own or are explicitly authorized to test, and use the gentler profiles on production. The launcher asks you to confirm that authorization for App Scan, ZAP, Nuclei, Nmap and testssl.sh runs and records it with the scan.
+Web, API, network and load tests send real traffic to the target, and an authenticated scan acts as the account you give it. Run them only against systems you own or are explicitly authorized to test, and use the gentler profiles on production. The launcher asks you to confirm that authorization for App Scan, web, template-based, network and TLS runs and records it with the scan.
 :::
 
 ## Prerequisites

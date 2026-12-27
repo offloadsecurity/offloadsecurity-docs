@@ -38,7 +38,7 @@ Then, in the same PR:
 
 ## API reference (every release)
 
-Export the published OpenAPI file and the route list for the new tag and add
+Add the published OpenAPI file and the endpoint list for the new tag, and add
 the version to the reference page's menu: see `tools/openapi/README.md`.
 `tools/openapi/check_doc_endpoints.py` (run on every pull request) then checks
 that every endpoint the docs name exists in that release.
@@ -69,6 +69,13 @@ Customers run betas, so the root follows the **latest published pre-release**:
 No snapshot. Patch releases share their minor version's docs: add the release
 notes entry and fix pages in place. Snapshot per **minor** version only, so the
 selector stays short.
+
+## What belongs in the public docs
+
+These docs are public. They describe what the platform does and how to install,
+connect, configure, use and secure it. How it is built belongs in the internal
+documentation, which also has the wording policy to apply before publishing.
+The same goes for screenshots, diagrams, release notes and API descriptions.
 
 ## Fixing a page in an older version
 
